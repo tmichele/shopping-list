@@ -1420,6 +1420,76 @@
 
         .aed-controls { margin-top: 12px }
 
+        /* Editor libero (touch): trascina e ridimensiona corsie/zone */
+        .fed-canvas {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 2;             /* negozio 3:2 (lati lunghi N/S) */
+            background: #fbfbfb;
+            border: 2px solid var(--gr);
+            border-radius: 8px;
+            touch-action: none;
+            overflow: hidden;
+            user-select: none
+        }
+
+        .fed-shape {
+            position: absolute;
+            box-sizing: border-box;
+            border: 1px solid var(--grl);
+            border-radius: 6px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: #333;
+            touch-action: none;
+            cursor: grab
+        }
+
+        .fed-shape.on { border-color: var(--g); color: var(--g) }
+        .fed-shape.zone { background: #E3F2FD }
+        .fed-shape.sel { outline: 3px solid var(--o); z-index: 5 }
+
+        .fed-hnd {
+            position: absolute;
+            right: -3px;
+            bottom: -3px;
+            width: 18px;
+            height: 18px;
+            border-radius: 5px;
+            background: var(--o);
+            touch-action: none;
+            cursor: nwse-resize
+        }
+
+        .fed-ent {
+            position: absolute;
+            right: 6px;
+            bottom: 2px;
+            font-size: 12px;
+            pointer-events: none
+        }
+
+        .fed-bar {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .fed-btn {
+            padding: 8px 10px;
+            border: 1px solid var(--grl);
+            border-radius: 8px;
+            background: #fff;
+            font-size: 13px;
+            cursor: pointer
+        }
+
         .mig-row {
             display: flex;
             align-items: center;
@@ -2043,7 +2113,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script>
         const DF = [{ n: "Tassoni", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Chinò Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Serprino", a: "4", c: "Bevande", pr: 3.50, no: "Vino frizzante" }, { n: "Birra piccola", a: "6", c: "Bevande", pr: 1.50, no: "" }, { n: "Aperitivo genziana Lurisia", a: "2", c: "Bevande", pr: 2.50, no: "" }, { n: "Lemonsoda Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Coca Cola Zero", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Acqua naturale", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Succhetti alla pera", a: "5", c: "Bevande", pr: 2.00, no: "" }, { n: "Birra IPA Moretti", a: "6", c: "Bevande", pr: 2.00, no: "" }, { n: "Succo pera 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Birra grande", a: "6", c: "Bevande", pr: 2.50, no: "" }, { n: "Succo Ace 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Acqua frizzante", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Menta Fabbri", a: "", c: "Bevande", pr: 4.00, no: "Sciroppo" }, { n: "Acqua demineralizzata", a: "", c: "Bevande", pr: 1.00, no: "" }, { n: "Diger", a: "", c: "Bevande", pr: 3.50, no: "" }, { n: "Tisane Pompadur", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Cialde caffè", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Cialde caffè deca", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Infuso Mela d'Oriente", a: "20", c: "Tè e Tisane", pr: 3.50, no: "" }, { n: "Tisane fredde", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Thè", a: "20", c: "Tè e Tisane", pr: 2.50, no: "" }, { n: "Té allo zenzero", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Gingerini", a: "1", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Farfalle integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Casarecce integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Sedanini integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Caserecce integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "I sedani rigati Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La mezza manica Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La linguina Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Il Fusillo Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Linguine", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Spaghetti", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Trofie", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Pasta generica", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Pasta integrale", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Riso carnaroli", a: "7", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Riso basmati", a: "", c: "Riso e Cereali", pr: 2.80, no: "" }, { n: "Avena", a: "", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Polenta", a: "", c: "Riso e Cereali", pr: 2.00, no: "" }, { n: "Fette biscottate", a: "24", c: "Pane e Forno", pr: 1.40, no: "" }, { n: "Macoritti integrali", a: "26", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Ricciolino olio/integrale", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Bruschette", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Piadelle", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crackers al riso", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Grissini grossi", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Pane", a: "", c: "Pane e Forno", pr: 1.80, no: "" }, { n: "Pane grattuggiato", a: "", c: "Pane e Forno", pr: 1.50, no: "" }, { n: "Pane integrale hamburger", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crostini insalate/vellutate", a: "28", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Taralli", a: "28", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Cioccolatini fondenti", a: "1", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Cioccolata nocciole Novi", a: "1", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Biscotti", a: "18", c: "Dolci e Snack", pr: 2.50, no: "Saracene, Bucaneve, Fagottini, Tre Marie" }, { n: "Digestives cioccolato", a: "18", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Fonzie", a: "28", c: "Dolci e Snack", pr: 1.50, no: "" }, { n: "Patatine", a: "28", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Biscotti per torta", a: "18", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Pop corn", a: "", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Cioccolata mandorle", a: "", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Crema Pistacchio", a: "", c: "Dolci e Snack", pr: 5.00, no: "" }, { n: "Crema cioccolato fondente", a: "22", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Marmellatine formaggi", a: "", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Mostarda", a: "", c: "Dolci e Snack", pr: 4.00, no: "" }, { n: "Cacao amaro", a: "29", c: "Farine e Ingredienti", pr: 3.00, no: "" }, { n: "Fecola di patate", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina di riso", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina integrale", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina manitoba/Caputo", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina 00", a: "29", c: "Farine e Ingredienti", pr: 1.00, no: "" }, { n: "Zucchero bianco", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Zucchero di canna", a: "29", c: "Farine e Ingredienti", pr: 1.80, no: "" }, { n: "Zucchero a velo", a: "", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Zucchero", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Vanillina", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Lievito pizza", a: "", c: "Farine e Ingredienti", pr: 0.50, no: "" }, { n: "Lievito dolci", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Colla di pesce", a: "", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Passata pizza", a: "14", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Aceto balsamico Due vittorie", a: "12", c: "Salse e Condimenti", pr: 3.50, no: "" }, { n: "Maionese", a: "12", c: "Salse e Condimenti", pr: 2.20, no: "" }, { n: "Maionese monoporzioni", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Salsa BBQ", a: "", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Aceto lavastoviglie", a: "12", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Funghi", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "In vasetto" }, { n: "Sottaceti", a: "", c: "Salse e Condimenti", pr: 2.00, no: "" }, { n: "Concentrato pomodoro", a: "", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Dadi Bauer", a: "14", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Pesto", a: "", c: "Salse e Condimenti", pr: 2.80, no: "" }, { n: "Curcuma", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Cumino", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Paprika", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Peperoncino oliera", a: "14", c: "Spezie", pr: 1.50, no: "" }, { n: "Chiodi di garofano", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Pepe da macinare", a: "14", c: "Spezie", pr: 3.00, no: "" }, { n: "Sale grosso", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Sale fino", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Tonno", a: "10", c: "Conserve", pr: 3.50, no: "" }, { n: "Tonno in vetro", a: "10", c: "Conserve", pr: 4.50, no: "" }, { n: "Acciughe", a: "10", c: "Conserve", pr: 3.00, no: "" }, { n: "Fagioli rossi", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Fagioli borlotti", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Pinoli", a: "", c: "Conserve", pr: 6.00, no: "" }, { n: "Olio cuore", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Olio con aglio", a: "10", c: "Olio", pr: 4.50, no: "" }, { n: "Olio oliva condire", a: "10", c: "Olio", pr: 6.50, no: "" }, { n: "Olio da cucina", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Mandorle sgusciate", a: "32", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Noci sgusciate", a: "32", c: "Frutta Secca", pr: 5.50, no: "" }, { n: "Anacardi", a: "", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Tortellini", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Veggy food", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Stracchini", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Ricottine", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Mozzarelle", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Sottilette Light", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Falafel", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Pasta sfoglia", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Pancetta cubetti", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Sfoglia pasticcio", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Burro", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Yogurt magro Tanja", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Yogurt per torta", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Yogurt per Michele", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Grana", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Grana da grattuggiare", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Busta grana", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Fiocchi di latte", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Gelato", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Gelato Loacker", a: "BF", c: "Banco Frigo", pr: 4.50, no: "" }, { n: "Maxibon", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Taleggio/Morlacco/Scamorza", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Ricotta", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Yogurt Vipiteno Magro", a: "BF", c: "Banco Frigo", pr: 3.50, no: "Frutti bosco, fragola, vaniglia" }, { n: "Pasta sfoglia senza glutine", a: "", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Mascarpone", a: "", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Panna per torta", a: "", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Prosciutto cotto", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Asiago", a: "", c: "Salumeria", pr: 4.00, no: "" }, { n: "Formaggio a fette", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Prosciutto crudo", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Provola/scamorza", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Brie", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Pecossi", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Salame", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Fette filanti s.lattosio", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Latte parz. scremato", a: "31", c: "Latte e Panna", pr: 1.60, no: "Brick rossi" }, { n: "Panna Light cucina", a: "31", c: "Latte e Panna", pr: 1.20, no: "" }, { n: "Besciamella s.glutine", a: "", c: "Latte e Panna", pr: 2.00, no: "" }, { n: "Sfoglia pasticcio s.glutine", a: "", c: "Latte e Panna", pr: 2.50, no: "" }, { n: "Uova", a: "31", c: "Uova", pr: 2.80, no: "" }, { n: "Salsiccia", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Petti di pollo", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Pollo", a: "", c: "Carne", pr: 7.00, no: "" }, { n: "Carne da grigliare", a: "", c: "Carne", pr: 10.00, no: "" }, { n: "Carne spezzatino", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Costicine", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Carne per ragù", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Hamburger", a: "", c: "Carne", pr: 6.00, no: "" }, { n: "Alette", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Cevapcici", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Pesce per sugo", a: "BP", c: "Banco Pesce", pr: 8.00, no: "" }, { n: "Gamberi", a: "BP", c: "Banco Pesce", pr: 12.00, no: "" }, { n: "Capesante", a: "BP", c: "Banco Pesce", pr: 15.00, no: "" }, { n: "Pesce da grigliare", a: "BP", c: "Banco Pesce", pr: 10.00, no: "" }, { n: "Salmone", a: "", c: "Pesce", pr: 12.00, no: "" }, { n: "Mele", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Banane", a: "", c: "Frutta", pr: 1.80, no: "" }, { n: "Mandarini", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Arance", a: "", c: "Frutta", pr: 2.20, no: "" }, { n: "Pere", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Lamponi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutti rossi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutta per torta", a: "", c: "Frutta", pr: 3.00, no: "" }, { n: "Limoni", a: "", c: "Frutta", pr: 1.50, no: "" }, { n: "Avocado", a: "", c: "Frutta", pr: 2.00, no: "" }, { n: "Patate", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Carote", a: "", c: "Verdura", pr: 1.20, no: "" }, { n: "Aglio", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Peperoni", a: "", c: "Verdura", pr: 3.00, no: "" }, { n: "Porro", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Finocchi", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Radicchio", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Zucchine", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Melanzane", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori passata", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Asparagi", a: "", c: "Verdura", pr: 3.50, no: "" }, { n: "Cipolle rosse", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Pomodorini", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Cipolle bianche", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Broccoli", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Cavolfiori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Spinaci", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Insalata", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Saponetta Nesti Firenze", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Elmex arancione", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Elmex verde", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Deodorante Dove", a: "11", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Crema mani L'Erboristica", a: "", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Sapone I provenzali", a: "9", c: "Igiene Persona", pr: 2.50, no: "" }, { n: "Sapone Fresh&Clean", a: "9", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Shampoo capelli mossi", a: "9", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Bagnoschiuma", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Labello", a: "", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Cotone struccante", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Rasoi", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Ceretta viso", a: "", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Crema dopo sole", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Acetone", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Fazzoletti", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Assorbenti giorno", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Assorbenti notte", a: "13", c: "Igiene Femminile", pr: 3.50, no: "" }, { n: "Salvaslip cotone", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Salvaslip perizoma", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Pastiglie lavastoviglie", a: "21", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Detersivo neonati Winni's", a: "", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Ammorbidente Chanteclair", a: "15", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Smacchiatore Omino Bianco", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Anticalcare Calgon", a: "15", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Detersivo piatti Svelto", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Spray sgrassante cucina", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Wc net candeggina", a: "17", c: "Pulizia Casa", pr: 2.50, no: "" }, { n: "Detersivo lavatrice Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Candeggina delicata", a: "15", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Candeggina", a: "15", c: "Pulizia Casa", pr: 1.50, no: "" }, { n: "Detersivo Perlana", a: "15", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Detersivo Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Sale lavastoviglie", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Viakal profumato", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Quasar vetri", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Quasar doccia", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray sgrassante bagno", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray multisuperficie", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Brillantante lavastoviglie", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Limone lavastoviglie", a: "", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Veleno formiche", a: "25", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Diavolina", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Carta igienica Sensitive", a: "", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Carta cucina Sensitive", a: "", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchetti 10L umido", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchi 46L plastica", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Guanti S piatti", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Spugne Vileda", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Pellicola trasparente", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchetti freezer piccoli", a: "21", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchetti freezer medi", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Vaschette freezer", a: "21", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Tovaglioli FATO grigi", a: "30", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Roll pelucchi", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Panno vetri Vileda", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Spugne Glitzi", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Spugne piatte", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Guanti S pulizie", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchi 50x60", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchi 40L pannolini", a: "19", c: "Carta e Casa", pr: 3.50, no: "" }, { n: "Sacchi 80L secco", a: "19", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Sacchetti di carta", a: "", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Carta forno", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Fiocchetti regalo", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Carta da regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Etichette", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Sacchetti regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Spruzzino", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Coperchi vasetti 70mm", a: "", c: "Regali e Varie", pr: 2.50, no: "" }, { n: "Pannolini", a: "22", c: "Bambini", pr: 8.00, no: "" }, { n: "Magretti", a: "0", c: "Animali", pr: 3.00, no: "" }, { n: "Ossetti", a: "", c: "Animali", pr: 3.00, no: "" }, { n: "Crocchette Churro", a: "27", c: "Animali", pr: 10.00, no: "Miglior cane Active" }, { n: "Crocchette Sancho", a: "27", c: "Animali", pr: 8.00, no: "Miglior gatto sterilizzato" }, { n: "Pile AA", a: "4", c: "Varie", pr: 4.00, no: "" }, { n: "Semi giardino", a: "", c: "Varie", pr: 3.00, no: "" }, { n: "Terriccio acidofile", a: "", c: "Varie", pr: 5.00, no: "" }];
-        const APP_VERSION = '1.4.2';
+        const APP_VERSION = '1.5.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -2761,13 +2831,34 @@
         let aisleLayout = null;
         let aisleRank = null; // cache: numero corsia → posizione nell'ordine di percorrenza
 
+        // Disposizione LIBERA: forme posizionate a piacere nel rettangolo 3:2 del negozio
+        // (unità 360×240, Est a destra). Ogni forma: { n: numero corsia | 'BF' | 'BP',
+        // x, y, w, h }. In modalità libera l'ordine di percorrenza è quello numerico
+        // delle corsie (si numerano nell'ordine in cui si percorrono).
+        const FREE_W = 360, FREE_H = 240;
+        let aisleFreeLayout = null;                       // { shapes: [...] }
+        let aisleLayoutMode = 'grid';                     // 'grid' | 'free'
+
         function loadAisleLayout() {
             try {
                 const raw = JSON.parse(localStorage.getItem('aLayout'));
                 aisleLayout = (Array.isArray(raw) && raw.length && raw.every(Array.isArray)) ? raw : null;
             } catch (e) { aisleLayout = null; }
+            try {
+                const rawF = JSON.parse(localStorage.getItem('aFree'));
+                aisleFreeLayout = (rawF && Array.isArray(rawF.shapes)) ? rawF : null;
+            } catch (e) { aisleFreeLayout = null; }
+            aisleLayoutMode = localStorage.getItem('aMode') === 'free' && aisleFreeLayout ? 'free' : 'grid';
             rebuildAisleRank();
         }
+
+        function saveFreeLayoutData() {
+            if (aisleFreeLayout && aisleFreeLayout.shapes.length) localStorage.setItem('aFree', JSON.stringify(aisleFreeLayout));
+            else { localStorage.removeItem('aFree'); if (aisleLayoutMode === 'free') aisleLayoutMode = 'grid'; }
+            localStorage.setItem('aMode', aisleLayoutMode);
+        }
+
+        function freeModeActive() { return aisleLayoutMode === 'free' && !!aisleFreeLayout; }
 
         // Ordine di percorrenza a serpentina di una disposizione: colonna 0 (Est) da Sud
         // a Nord, colonna 1 da Nord a Sud, ecc.
@@ -2793,12 +2884,23 @@
         }
 
         function aisleOrder(aisle) {
+            // Modalità libera con un percorso calcolato: la Lista segue l'ordine
+            // ottimizzato delle tappe (incluse le zone BF/BP quando hanno pezzi).
+            if (freeModeActive()) {
+                const r = getFreeRoute();
+                if (r) {
+                    const key = (aisle === 'BF' || aisle === 'BP') ? aisle : String(parseInt(aisle));
+                    if (r.rank[key] != null) return r.rank[key];
+                }
+            }
             if (aisle === '') return 9990;
             if (aisle === 'BF') return 9991;
             if (aisle === 'BP') return 9992;
             const n = parseInt(aisle);
             if (isNaN(n)) return 9989;
             if (n < 1) return n - 1;
+            // Modalità libera, corsia fuori dal percorso corrente: ordine numerico
+            if (freeModeActive()) return getFreeRoute() ? 2000 + n : n;
             if (aisleRank) {
                 // Disposizione personalizzata: usa l'ordine dell'editor; le corsie non
                 // ancora posizionate finiscono dopo quelle disposte, ordinate per numero.
@@ -2824,6 +2926,7 @@
         // true se la corsia n si percorre Sud→Nord (colonna pari nel serpentine):
         // in quel caso si incontra prima l'Inizio; altrimenti prima la Fine.
         function aisleWalkUp(n) {
+            if (freeModeActive()) return true;           // libera: Inizio sempre per primo
             const layout = aisleLayout || autoAisleLayout(Math.max(1, aisleCols));
             for (let c = 0; c < layout.length; c++) {
                 if (layout[c].some(a => a === n)) return c % 2 === 0;
@@ -2831,10 +2934,22 @@
             return true;
         }
 
-        // Posizione del settore nell'ordine di percorrenza della corsia
+        // Posizione del settore nell'ordine di percorrenza della corsia.
+        // Senza indicazione si assume il Centro.
         function sectorOrder(item) {
             const rank = { I: 0, C: 1, F: 2 };
-            if (!(item.se in rank)) return 3;                // senza settore: in fondo alla corsia
+            if (freeModeActive()) {
+                const r = getFreeRoute();
+                if (r) {
+                    const a = item.a || '';
+                    const key = (a === 'BF' || a === 'BP') ? a : String(parseInt(a));
+                    const se = rank[item.se] != null ? item.se : 'C';   // default Centro
+                    const sr = r.sectorRank[key];
+                    if (sr && sr[se] != null) return sr[se];
+                    return 99;
+                }
+            }
+            if (!(item.se in rank)) return 3;
             const n = parseInt(item.a);
             const up = isNaN(n) ? true : aisleWalkUp(n);
             return up ? rank[item.se] : 2 - rank[item.se];
@@ -3698,6 +3813,8 @@
 
         function renderAisleMap() {
             if (aisleEditing) return renderAisleEditor();
+            if (freeEditing) return renderFreeEditor();
+            if (freeModeActive()) return renderFreePreview();
             const cols = Math.max(1, parseInt(($('aColsI') || {}).value) || aisleCols);
             const present = presentAisleSet();
             const layout = currentLayoutForMap(cols);
@@ -3731,6 +3848,7 @@
             h += '</div>';
             h += '<div class="aed-controls">'
                 + '<button class="mb" onclick="enterAisleEdit()">✏️ Modifica disposizione</button>'
+                + '<button class="mb s" onclick="enterFreeEdit()">🎨 Disposizione libera (touch)…</button>'
                 + (custom ? '<button class="mb s" onclick="resetAisleLayoutSaved()">↺ Torna all\'automatica</button>' : '')
                 + '</div>';
             h += '<div class="amap-legend">'
@@ -3923,6 +4041,7 @@
         // rettangolari a 3 settori, corridoi, ingresso a SE e percorso a serpentina.
         // Le corsie con prodotti della Lista corrente mostrano un badge col conteggio.
         function renderMapTab() {
+            if (freeModeActive()) return renderMapTabFree();
             const el = $('maC');
             const cols = Math.max(1, aisleCols);
             const layout = currentLayoutForMap(cols);
@@ -4049,6 +4168,504 @@
                 + 'La disposizione si modifica da ⚙️ Impostazioni → Anteprima / modifica disposizione corsie.'
                 + '</div></div>';
             el.innerHTML = h;
+        }
+
+        // === Disposizione LIBERA (touch): corsie e zone posizionate a piacere ===
+        let freeEditing = false;
+        let freeShapes = null;   // copia di lavoro: [{n, x, y, w, h}] in unità 360×240
+        let freeSel = -1;
+        let freeDrag = null;     // {idx, mode:'move'|'resize', sx, sy, ox, oy, ow, oh, scale}
+
+        function freeShapeLabel(n) { return n === 'BF' ? '🧊' : n === 'BP' ? '🐟' : String(n); }
+
+        // Prima apertura: converte la disposizione a griglia in forme libere
+        function seedFreeShapes() {
+            if (aisleFreeLayout) return aisleFreeLayout.shapes.map(s => ({ ...s }));
+            const layout = currentLayoutForMap(Math.max(1, aisleCols));
+            const shapes = [], colW = 28, gapX = 28;
+            layout.forEach((col, c) => {
+                const rows = col.filter(a => a != null).length;
+                if (!rows) return;
+                const x = Math.max(2, FREE_W - 40 - colW - c * (colW + gapX));
+                const gh = Math.min(96, ((FREE_H - 60) - (rows - 1) * 12) / rows);
+                let i = 0;
+                col.forEach(a => {
+                    if (a == null) return;
+                    shapes.push({ n: a, x: Math.round(x), y: Math.round(FREE_H - 30 - (i + 1) * gh - i * 12), w: colW, h: Math.round(gh) });
+                    i++;
+                });
+            });
+            return shapes;
+        }
+
+        function enterFreeEdit() {
+            freeShapes = seedFreeShapes();
+            freeSel = -1; freeEditing = true; aisleEditing = false;
+            renderFreeEditor();
+        }
+        function exitFreeEdit() { freeEditing = false; renderAisleMap(); }
+
+        function saveFreeLayout() {
+            if (!freeShapes.length) { toast('❌ Posiziona almeno una corsia'); return; }
+            aisleFreeLayout = { shapes: freeShapes.map(s => ({ ...s })) };
+            aisleLayoutMode = 'free';
+            saveFreeLayoutData();
+            freeEditing = false;
+            renderAisleMap(); render();
+            toast('✅ Disposizione libera salvata');
+        }
+
+        function switchToGridMode() {
+            aisleLayoutMode = 'grid';
+            localStorage.setItem('aMode', 'grid');
+            freeEditing = false;
+            renderAisleMap(); render();
+            toast('⬒ Modalità griglia attiva');
+        }
+
+        function freeClamp(s) {
+            s.w = Math.max(16, Math.min(FREE_W, s.w)); s.h = Math.max(16, Math.min(FREE_H, s.h));
+            s.x = Math.max(0, Math.min(FREE_W - s.w, s.x)); s.y = Math.max(0, Math.min(FREE_H - s.h, s.y));
+        }
+
+        function freeUnplaced() {
+            const placed = new Set(freeShapes.map(s => String(s.n)));
+            const list = allAisleNumbers().filter(n => !placed.has(String(n))).map(String);
+            ['BF', 'BP'].forEach(z => { if (!placed.has(z)) list.push(z); });
+            return list;
+        }
+
+        function freeAddShape(n) {
+            const isZone = n === 'BF' || n === 'BP';
+            freeShapes.push(isZone
+                ? { n: n, x: 16, y: 16, w: 64, h: 44 }                       // zona quadrata
+                : { n: parseInt(n), x: 16, y: FREE_H - 120, w: 24, h: 96 }); // corsia lunga verticale
+            freeSel = freeShapes.length - 1;
+            renderFreeEditor();
+        }
+
+        function freeAddNewAisle() {
+            let m = 0;
+            freeShapes.forEach(s => { const v = parseInt(s.n); if (!isNaN(v) && v > m) m = v; });
+            allAisleNumbers().forEach(v => { if (v > m) m = v; });
+            freeAddShape(String(m + 1));
+        }
+
+        function freeRotate() {
+            if (freeSel < 0) return;
+            const s = freeShapes[freeSel], t = s.w; s.w = s.h; s.h = t;
+            freeClamp(s); renderFreeEditor();
+        }
+
+        function freeRemove() {
+            if (freeSel < 0) return;
+            freeShapes.splice(freeSel, 1); freeSel = -1; renderFreeEditor();
+        }
+
+        // Selezione senza ricreare il DOM (il gesto di drag resta vivo)
+        function refreshFreeSel() {
+            freeShapes.forEach((s, i) => {
+                const el = $('fedS-' + i); if (!el) return;
+                el.classList.toggle('sel', i === freeSel);
+                let hnd = el.querySelector('.fed-hnd');
+                if (i === freeSel && !hnd) {
+                    hnd = document.createElement('span'); hnd.className = 'fed-hnd';
+                    hnd.addEventListener('pointerdown', ev => { ev.stopPropagation(); ev.preventDefault(); freeDown(ev, i, 'resize'); });
+                    el.appendChild(hnd);
+                }
+                if (i !== freeSel && hnd) hnd.remove();
+            });
+        }
+
+        function freeDown(e, idx, mode) {
+            e.preventDefault();
+            if (freeSel !== idx) { freeSel = idx; refreshFreeSel(); }
+            const cv = $('fedCv'); if (!cv) return;
+            const s = freeShapes[idx];
+            freeDrag = { idx, mode, sx: e.clientX, sy: e.clientY, ox: s.x, oy: s.y, ow: s.w, oh: s.h, scale: cv.clientWidth / FREE_W };
+        }
+
+        function positionFreeShape(i) {
+            const el = $('fedS-' + i); if (!el) return;
+            const s = freeShapes[i];
+            el.style.left = (s.x / FREE_W * 100) + '%'; el.style.top = (s.y / FREE_H * 100) + '%';
+            el.style.width = (s.w / FREE_W * 100) + '%'; el.style.height = (s.h / FREE_H * 100) + '%';
+        }
+
+        window.addEventListener('pointermove', e => {
+            if (!freeDrag || !freeEditing) return;
+            e.preventDefault();
+            const d = freeDrag, s = freeShapes[d.idx]; if (!s) return;
+            const dx = (e.clientX - d.sx) / d.scale, dy = (e.clientY - d.sy) / d.scale;
+            if (d.mode === 'move') { s.x = d.ox + dx; s.y = d.oy + dy; }
+            else { s.w = d.ow + dx; s.h = d.oh + dy; }
+            freeClamp(s);
+            positionFreeShape(d.idx);
+        }, { passive: false });
+
+        function freeDragEnd() {
+            if (!freeDrag) return;
+            const s = freeShapes && freeShapes[freeDrag.idx];
+            if (s) { ['x', 'y', 'w', 'h'].forEach(k => s[k] = Math.round(s[k] / 4) * 4); freeClamp(s); }
+            freeDrag = null;
+            if (freeEditing) renderFreeEditor();
+        }
+        window.addEventListener('pointerup', freeDragEnd);
+        window.addEventListener('pointercancel', freeDragEnd);
+
+        function renderFreeEditor() {
+            const present = presentAisleSet();
+            let h = '<div class="amap-sub">Trascina per spostare · quadratino arancione per ridimensionare · ↻ ruota.<br>Negozio 3:2, Est a destra, 🚪 ingresso a Sud-Est.</div>';
+            h += '<div class="fed-canvas" id="fedCv" onpointerdown="if(event.target===this){freeSel=-1;refreshFreeSel();}">';
+            freeShapes.forEach((s, i) => {
+                const isZone = s.n === 'BF' || s.n === 'BP';
+                const on = !isZone && present.has(parseInt(s.n));
+                h += '<div class="fed-shape' + (isZone ? ' zone' : '') + (on ? ' on' : '') + (i === freeSel ? ' sel' : '')
+                    + '" id="fedS-' + i + '" style="left:' + (s.x / FREE_W * 100) + '%;top:' + (s.y / FREE_H * 100) + '%;width:' + (s.w / FREE_W * 100) + '%;height:' + (s.h / FREE_H * 100) + '%"'
+                    + ' onpointerdown="event.stopPropagation();freeDown(event,' + i + ',\'move\')">'
+                    + freeShapeLabel(String(s.n))
+                    + (i === freeSel ? '<span class="fed-hnd" onpointerdown="event.stopPropagation();event.preventDefault();freeDown(event,' + i + ',\'resize\')"></span>' : '')
+                    + '</div>';
+            });
+            h += '<span class="fed-ent">🚪</span></div>';
+            h += '<div class="fed-bar">'
+                + '<button class="fed-btn" onclick="freeRotate()">↻ Ruota</button>'
+                + '<button class="fed-btn" onclick="freeRemove()">🗑️ Rimuovi</button>'
+                + '<button class="fed-btn" onclick="freeAddNewAisle()">＋ corsia</button>'
+                + '</div>';
+            const un = freeUnplaced();
+            if (un.length) {
+                h += '<div class="aed-palrow"><div class="aed-pallabel">Da posizionare:</div><div class="aed-palette">'
+                    + un.map(n => '<div class="aed-cell' + (n === 'BF' || n === 'BP' ? '' : (present.has(parseInt(n)) ? ' on' : ' off')) + '" onclick="freeAddShape(\'' + n + '\')">' + freeShapeLabel(n) + '</div>').join('')
+                    + '</div></div>';
+            }
+            h += '<div class="aed-order">In modalità libera la Lista e la Mappa seguono il percorso ottimizzato calcolato sulla tua disposizione (distanze reali, scaffali aggirati).</div>';
+            h += '<div class="aed-controls">'
+                + '<button class="mb" onclick="saveFreeLayout()">💾 Salva disposizione libera</button>'
+                + '<button class="mb s" onclick="exitFreeEdit()">Annulla</button>'
+                + '</div>';
+            $('aisleMapBody').innerHTML = h;
+        }
+
+        // === Routing in disposizione libera =============================
+        // Il percorso cammina solo nei corridoi (gli scaffali sono ostacoli),
+        // si ferma sul bordo degli scaffali e visita le tappe nell'ordine più
+        // breve: nearest-neighbor + 2-opt sulle distanze reali a piedi (BFS su
+        // una griglia di celle da 4 unità), giro chiuso 🚪 → tappe → 🚪.
+        const FREE_CS = 4, FREE_GW = FREE_W / FREE_CS, FREE_GH = FREE_H / FREE_CS;
+
+        function freeGrid() {
+            const blocked = new Uint8Array(FREE_GW * FREE_GH);
+            aisleFreeLayout.shapes.forEach(sh => {
+                const x0 = Math.max(0, Math.floor(sh.x / FREE_CS)), x1 = Math.min(FREE_GW - 1, Math.ceil((sh.x + sh.w) / FREE_CS) - 1);
+                const y0 = Math.max(0, Math.floor(sh.y / FREE_CS)), y1 = Math.min(FREE_GH - 1, Math.ceil((sh.y + sh.h) / FREE_CS) - 1);
+                for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) blocked[cy * FREE_GW + cx] = 1;
+            });
+            return blocked;
+        }
+
+        // BFS multi-sorgente a 4 direzioni: campo delle distanze dalle sorgenti
+        function freeBfs(blocked, sources) {
+            const dist = new Int32Array(FREE_GW * FREE_GH).fill(-1);
+            const q = [];
+            sources.forEach(i => { if (i >= 0 && dist[i] === -1 && !blocked[i]) { dist[i] = 0; q.push(i); } });
+            for (let h = 0; h < q.length; h++) {
+                const i = q[h], d = dist[i] + 1, x = i % FREE_GW, y = (i / FREE_GW) | 0;
+                if (x > 0 && dist[i - 1] === -1 && !blocked[i - 1]) { dist[i - 1] = d; q.push(i - 1); }
+                if (x < FREE_GW - 1 && dist[i + 1] === -1 && !blocked[i + 1]) { dist[i + 1] = d; q.push(i + 1); }
+                if (y > 0 && dist[i - FREE_GW] === -1 && !blocked[i - FREE_GW]) { dist[i - FREE_GW] = d; q.push(i - FREE_GW); }
+                if (y < FREE_GH - 1 && dist[i + FREE_GW] === -1 && !blocked[i + FREE_GW]) { dist[i + FREE_GW] = d; q.push(i + FREE_GW); }
+            }
+            return dist;
+        }
+
+        // Celle percorribili adiacenti al perimetro di uno scaffale (dove ci si ferma)
+        function freeShapeTargets(blocked, sh) {
+            const t = [];
+            const x0 = Math.max(0, Math.floor(sh.x / FREE_CS)), x1 = Math.min(FREE_GW - 1, Math.ceil((sh.x + sh.w) / FREE_CS) - 1);
+            const y0 = Math.max(0, Math.floor(sh.y / FREE_CS)), y1 = Math.min(FREE_GH - 1, Math.ceil((sh.y + sh.h) / FREE_CS) - 1);
+            for (let cy = y0 - 1; cy <= y1 + 1; cy++) for (let cx = x0 - 1; cx <= x1 + 1; cx++) {
+                if (cx < 0 || cy < 0 || cx >= FREE_GW || cy >= FREE_GH) continue;
+                if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) continue;
+                if (!blocked[cy * FREE_GW + cx]) t.push(cy * FREE_GW + cx);
+            }
+            return t;
+        }
+
+        // Cella percorribile più vicina all'angolo Sud-Est (ingresso/uscita)
+        function freeEntranceCell(blocked) {
+            let best = -1, bestD = Infinity;
+            const ex = FREE_GW - 2, ey = FREE_GH - 2;
+            for (let i = 0; i < blocked.length; i++) {
+                if (blocked[i]) continue;
+                const x = i % FREE_GW, y = (i / FREE_GW) | 0;
+                const d = (x - ex) * (x - ex) + (y - ey) * (y - ey);
+                if (d < bestD) { bestD = d; best = i; }
+            }
+            return best;
+        }
+
+        // Celle-bersaglio del SETTORE di uno scaffale: terzo lungo l'asse maggiore.
+        // Verticale: Inizio = Sud (basso), Fine = Nord. Orizzontale: Inizio = Est, Fine = Ovest.
+        function freeSectorTargets(blocked, sh, se) {
+            const ring = freeShapeTargets(blocked, sh);
+            if (se !== 'I' && se !== 'C' && se !== 'F') return ring;
+            const vertical = sh.h >= sh.w;
+            const third = (vertical ? sh.h : sh.w) / 3;
+            let lo, hi;
+            if (vertical) {
+                if (se === 'F') { lo = sh.y; hi = sh.y + third; }
+                else if (se === 'C') { lo = sh.y + third; hi = sh.y + 2 * third; }
+                else { lo = sh.y + 2 * third; hi = sh.y + sh.h; }
+            } else {
+                if (se === 'I') { lo = sh.x + 2 * third; hi = sh.x + sh.w; }
+                else if (se === 'C') { lo = sh.x + third; hi = sh.x + 2 * third; }
+                else { lo = sh.x; hi = sh.x + third; }
+            }
+            const sel = ring.filter(c => {
+                const coord = vertical
+                    ? ((c / FREE_GW) | 0) * FREE_CS + FREE_CS / 2
+                    : (c % FREE_GW) * FREE_CS + FREE_CS / 2;
+                return coord >= lo - FREE_CS && coord <= hi + FREE_CS;
+            });
+            return sel.length ? sel : ring;      // settore murato: ripiega sull'intero bordo
+        }
+
+        // stops: [{key, se}] — una tappa per ogni settore di corsia/zona con pezzi in lista
+        function computeFreeRoute(stops) {
+            const byKey = {};
+            aisleFreeLayout.shapes.forEach(sh => { byKey[String(sh.n)] = sh; });
+            stops = stops.filter(st => byKey[st.key]);
+            if (!stops.length) return null;
+            const blocked = freeGrid();
+            const ent = freeEntranceCell(blocked);
+            if (ent < 0) return null;
+            const BIG = 1e6;
+            const targets = stops.map(st => freeSectorTargets(blocked, byKey[st.key], st.se));
+            const fields = targets.map(t => freeBfs(blocked, t));
+            const entField = freeBfs(blocked, [ent]);
+            const m = stops.length;
+
+            // Matrice delle distanze a piedi: nodo 0 = ingresso, 1..m = tappe
+            const D = Array.from({ length: m + 1 }, () => new Array(m + 1).fill(0));
+            const minOver = (field, cells) => { let b = BIG; for (const c of cells) { const v = field[c]; if (v >= 0 && v < b) b = v; } return b; };
+            for (let i = 0; i < m; i++) {
+                D[0][i + 1] = D[i + 1][0] = fields[i][ent] >= 0 ? fields[i][ent] : BIG;
+                for (let j = i + 1; j < m; j++) D[i + 1][j + 1] = D[j + 1][i + 1] = minOver(fields[i], targets[j]);
+            }
+
+            // Nearest-neighbor dall'ingresso, poi 2-opt sul giro chiuso (si esce dall'ingresso)
+            let tour = [0];
+            const left = new Set(); for (let i = 1; i <= m; i++) left.add(i);
+            while (left.size) {
+                const c = tour[tour.length - 1];
+                let bn = -1, bd = Infinity;
+                left.forEach(x => { if (D[c][x] < bd) { bd = D[c][x]; bn = x; } });
+                tour.push(bn); left.delete(bn);
+            }
+            const cost = t => { let s = 0; for (let i = 0; i < t.length; i++) s += D[t[i]][t[(i + 1) % t.length]]; return s; };
+            let improved = true, guard = 0;
+            while (improved && guard++ < 80) {
+                improved = false;
+                for (let i = 1; i < tour.length - 1; i++) {
+                    for (let j = i + 1; j < tour.length; j++) {
+                        const nt = tour.slice(0, i).concat(tour.slice(i, j + 1).reverse(), tour.slice(j + 1));
+                        if (cost(nt) < cost(tour)) { tour = nt; improved = true; }
+                    }
+                }
+            }
+            const orderIdx = tour.slice(1).map(x => x - 1);
+
+            // Tracciato dei tratti: discesa del campo di distanze (sempre percorso minimo)
+            const pt = c => [(c % FREE_GW) * FREE_CS + FREE_CS / 2, ((c / FREE_GW) | 0) * FREE_CS + FREE_CS / 2];
+            const pathCells = (startCell, field) => {
+                if (field[startCell] < 0) return null;
+                const cells = [startCell]; let cur = startCell, g = 0;
+                while (field[cur] > 0 && g++ < 30000) {
+                    const x = cur % FREE_GW, y = (cur / FREE_GW) | 0, d = field[cur];
+                    let nxt = -1;
+                    if (x > 0 && field[cur - 1] === d - 1) nxt = cur - 1;
+                    else if (y > 0 && field[cur - FREE_GW] === d - 1) nxt = cur - FREE_GW;
+                    else if (x < FREE_GW - 1 && field[cur + 1] === d - 1) nxt = cur + 1;
+                    else if (y < FREE_GH - 1 && field[cur + FREE_GW] === d - 1) nxt = cur + FREE_GW;
+                    if (nxt < 0) break;
+                    cells.push(nxt); cur = nxt;
+                }
+                return cells;
+            };
+            const clearSeg = (a, b) => {
+                const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), steps = Math.max(1, Math.ceil(L / 2));
+                for (let s2 = 0; s2 <= steps; s2++) {
+                    const x = a[0] + dx * s2 / steps, y = a[1] + dy * s2 / steps;
+                    const cx = Math.min(FREE_GW - 1, Math.max(0, (x / FREE_CS) | 0));
+                    const cy = Math.min(FREE_GH - 1, Math.max(0, (y / FREE_CS) | 0));
+                    if (blocked[cy * FREE_GW + cx]) return false;
+                }
+                return true;
+            };
+            const smooth = pts => {           // raddrizza dove c'è linea di vista libera
+                if (pts.length < 3) return pts;
+                const out = [pts[0]]; let i = 0;
+                while (i < pts.length - 1) {
+                    let j = pts.length - 1;
+                    while (j > i + 1 && !clearSeg(pts[i], pts[j])) j--;
+                    out.push(pts[j]); i = j;
+                }
+                return out;
+            };
+
+            let cur = ent, totalCells = 0;
+            const polyPts = [pt(ent)];
+            const order = [];                 // [{key, se, p:[x,y]}] nell'ordine di visita
+            orderIdx.forEach(si => {
+                const st = stops[si], f = fields[si];
+                let p;
+                if (f[cur] >= 0) {
+                    totalCells += f[cur];
+                    const cells = pathCells(cur, f);
+                    const pts = smooth(cells.map(pt));
+                    for (let i2 = 1; i2 < pts.length; i2++) polyPts.push(pts[i2]);
+                    cur = cells[cells.length - 1];
+                    p = pt(cur);
+                } else {                      // settore irraggiungibile: tratto diretto
+                    const sh = byKey[st.key];
+                    p = [sh.x + sh.w / 2, sh.y + sh.h / 2];
+                    polyPts.push(p);
+                }
+                order.push({ key: st.key, se: st.se, p });
+            });
+            let returnPts = null;
+            if (entField[cur] >= 0) {
+                totalCells += entField[cur];
+                returnPts = smooth(pathCells(cur, entField).map(pt));
+            }
+            // rank per corsia (prima visita) e per settore, per ordinare la Lista
+            const rank = {}, sectorRank = {};
+            order.forEach((st, i) => {
+                if (rank[st.key] == null) rank[st.key] = i;
+                (sectorRank[st.key] = sectorRank[st.key] || {})[st.se] = i;
+            });
+            return { order, rank, sectorRank, polyPts, returnPts, dist: totalCells * FREE_CS };
+        }
+
+        // Pezzi della Lista per corsia/zona e per settore (I/C/F, default Centro)
+        function freeListCounts() {
+            const counts = {}, secs = {}; let other = 0;
+            Object.entries(cart).forEach(([id, d]) => {
+                const p = products.find(x => x.id === id); if (!p) return;
+                const a = p.a || '', n = parseInt(a), q = d.qty || 1;
+                let key = null;
+                if (a === 'BF' || a === 'BP') key = a;
+                else if (!isNaN(n) && n >= 1) key = String(n);
+                if (!key) { other += q; return; }
+                counts[key] = (counts[key] || 0) + q;
+                const se = (p.se === 'I' || p.se === 'C' || p.se === 'F') ? p.se : 'C'; // default Centro
+                (secs[key] = secs[key] || {})[se] = (secs[key][se] || 0) + q;
+            });
+            return { counts, secs, other };
+        }
+
+        // Percorso in cache: si ricalcola solo se cambiano le tappe o la disposizione
+        let freeRouteCache = { sig: '', data: null };
+        function getFreeRoute() {
+            if (!freeModeActive()) return null;
+            const placed = new Set(aisleFreeLayout.shapes.map(s => String(s.n)));
+            const secs = freeListCounts().secs;
+            const stops = [];
+            Object.keys(secs).sort().forEach(k => {
+                if (!placed.has(k)) return;
+                ['I', 'C', 'F'].forEach(se => { if (secs[k][se]) stops.push({ key: k, se }); });
+            });
+            const sig = JSON.stringify([stops, aisleFreeLayout.shapes]);
+            if (freeRouteCache.sig !== sig) freeRouteCache = { sig, data: computeFreeRoute(stops) };
+            return freeRouteCache.data;
+        }
+
+        // SVG della disposizione libera (per anteprima e tab Mappa). opts:
+        // { listCount, routePts: [[x,y]…], returnPts: [[x,y]…], stops: [{k, p:[x,y]}] }
+        function freeSvg(opts) {
+            opts = opts || {};
+            const present = presentAisleSet();
+            const counts = opts.listCount || {};
+            const shapes = aisleFreeLayout ? aisleFreeLayout.shapes : [];
+            let s = '<svg viewBox="-16 -16 ' + (FREE_W + 32) + ' ' + (FREE_H + 46) + '" style="width:100%;height:auto;display:block" xmlns="http://www.w3.org/2000/svg">';
+            s += '<rect x="-10" y="-10" width="' + (FREE_W + 20) + '" height="' + (FREE_H + 20) + '" rx="10" fill="#fbfbfb" stroke="#757575" stroke-width="2"/>';
+            s += '<text x="' + (FREE_W / 2) + '" y="-2" text-anchor="middle" font-size="9" font-weight="700" fill="#757575">N</text>'
+                + '<text x="' + (FREE_W / 2) + '" y="' + (FREE_H + 6) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#757575">S</text>'
+                + '<text x="' + (FREE_W + 4) + '" y="' + (FREE_H / 2) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#757575">E</text>'
+                + '<text x="-4" y="' + (FREE_H / 2) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#757575">O</text>';
+            shapes.forEach(sh => {
+                const key = String(sh.n);
+                const isZone = key === 'BF' || key === 'BP';
+                const on = !isZone && present.has(parseInt(key));
+                s += '<rect x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '" rx="5" fill="'
+                    + (isZone ? '#E3F2FD' : '#fff') + '" stroke="' + (on ? '#2E7D32' : '#E0E0E0') + '" stroke-width="' + (on ? 2 : 1) + '"/>';
+                s += '<text x="' + (sh.x + sh.w / 2) + '" y="' + (sh.y + sh.h / 2 + 4) + '" text-anchor="middle" font-size="12" font-weight="700" fill="'
+                    + (on ? '#2E7D32' : '#888') + '">' + freeShapeLabel(key) + '</text>';
+                if (counts[key]) {
+                    s += '<circle cx="' + (sh.x + sh.w - 2) + '" cy="' + (sh.y + 2) + '" r="9" fill="#FF6F00"/>'
+                        + '<text x="' + (sh.x + sh.w - 2) + '" y="' + (sh.y + 5.5) + '" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">' + counts[key] + '</text>';
+                }
+            });
+            const route = opts.routePts || null;
+            if (route && route.length) {
+                const door = [FREE_W - 18, FREE_H + 8];
+                const pts = [door].concat(route).map(p => p[0] + ',' + p[1]).join(' ');
+                s += '<polyline points="' + pts + '" fill="none" stroke="#FF6F00" stroke-width="2.5" stroke-dasharray="7 5" stroke-linejoin="round" opacity=".85"/>';
+                if (opts.returnPts && opts.returnPts.length) {   // rientro all'uscita, più tenue
+                    const rp = opts.returnPts.concat([door]).map(p => p[0] + ',' + p[1]).join(' ');
+                    s += '<polyline points="' + rp + '" fill="none" stroke="#FF6F00" stroke-width="2" stroke-dasharray="3 5" stroke-linejoin="round" opacity=".4"/>';
+                }
+                (opts.stops || []).forEach((st, i) => {
+                    s += '<circle cx="' + st.p[0] + '" cy="' + st.p[1] + '" r="7" fill="#FF6F00"/>'
+                        + '<text x="' + st.p[0] + '" y="' + (st.p[1] + 3) + '" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">' + (i + 1) + '</text>';
+                });
+                if (opts.stops && opts.stops.length) {
+                    const last = opts.stops[opts.stops.length - 1].p;
+                    s += '<text x="' + last[0] + '" y="' + (last[1] - 10) + '" text-anchor="middle" font-size="12">🏁</text>';
+                }
+            }
+            s += '<text x="' + (FREE_W - 18) + '" y="' + (FREE_H + 22) + '" text-anchor="middle" font-size="12">🚪</text>';
+            s += '</svg>';
+            return s;
+        }
+
+        function renderFreePreview() {
+            let h = '<div class="amap-sub">Disposizione libera · ingresso a Sud-Est</div>';
+            h += freeSvg({});
+            h += '<div class="aed-controls">'
+                + '<button class="mb" onclick="enterFreeEdit()">✏️ Modifica disposizione libera</button>'
+                + '<button class="mb s" onclick="switchToGridMode()">⬒ Torna alla modalità griglia</button>'
+                + '</div>';
+            h += '<div class="amap-legend">🟢 con prodotti · grigia = senza prodotti · zone: 🧊 Banco Frigo, 🐟 Banco Pesce.<br>'
+                + 'In modalità libera la Lista segue l\'ordine numerico delle corsie (numerale nell\'ordine in cui le percorri), poi 🧊 · 🐟 · 📍.</div>';
+            $('aisleMapBody').innerHTML = h;
+        }
+
+        // Tab Mappa in modalità libera: percorso ottimizzato per la Lista corrente
+        function renderMapTabFree() {
+            const lc = freeListCounts();
+            const counts = lc.counts, other = lc.other;
+            const r = getFreeRoute();
+            const totalPieces = r ? Object.keys(counts).filter(k => r.rank[k] != null).reduce((t, k) => t + counts[k], 0) : 0;
+            const offMap = Object.keys(counts).filter(k => !r || r.rank[k] == null);
+            const meters = r ? Math.round(r.dist / 10) : 0;   // scala indicativa: negozio largo ~36 m
+            let h = '<div class="stcard"><h3>🗺️ Mappa del negozio</h3>'
+                + '<div class="sug-sub">' + (r
+                    ? 'Percorso ottimizzato: ' + totalPieces + (totalPieces === 1 ? ' pezzo' : ' pezzi') + ' in ' + r.order.length + (r.order.length === 1 ? ' tappa' : ' tappe') + ' · ~' + meters + ' m andata e ritorno (negozio largo ~36 m).'
+                    : 'Nessun percorso: la Lista non ha prodotti posizionati sulla piantina.') + '</div>'
+                + freeSvg(r
+                    ? { listCount: counts, routePts: r.polyPts, returnPts: r.returnPts, stops: r.order.map(st => ({ k: st.key, p: st.p })) }
+                    : { listCount: counts })
+                + '<div class="amap-legend">'
+                + 'Ordine delle tappe calcolato sulle distanze reali a piedi (gli scaffali si aggirano), partendo e tornando all\'ingresso 🚪.<br>'
+                + 'Ogni tappa mira al <b>settore</b> dei prodotti (Inizio·Centro·Fine; senza indicazione = Centro): più tappe sulla stessa corsia = settori diversi.<br>'
+                + '<b>La Lista segue lo stesso ordine.</b> I cerchi numerati sono le tappe; il tratteggio tenue è il rientro.<br>'
+                + (offMap.length ? 'Pezzi in corsie non in piantina: ' + offMap.join(', ') + ' — in fondo alla Lista.<br>' : '')
+                + (other ? 'In Lista anche 📍 senza corsia (' + other + ') — in fondo al giro.<br>' : '')
+                + 'La disposizione si modifica da ⚙️ Impostazioni → Anteprima / modifica disposizione corsie.'
+                + '</div></div>';
+            $('maC').innerHTML = h;
         }
 
         // Migrazione massiva: sposta tutti i prodotti da una corsia a un'altra
