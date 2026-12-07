@@ -2934,10 +2934,22 @@
             return true;
         }
 
-        // Posizione del settore nell'ordine di percorrenza della corsia
+        // Posizione del settore nell'ordine di percorrenza della corsia.
+        // Senza indicazione si assume il Centro.
         function sectorOrder(item) {
             const rank = { I: 0, C: 1, F: 2 };
-            if (!(item.se in rank)) return 3;                // senza settore: in fondo alla corsia
+            if (freeModeActive()) {
+                const r = getFreeRoute();
+                if (r) {
+                    const a = item.a || '';
+                    const key = (a === 'BF' || a === 'BP') ? a : String(parseInt(a));
+                    const se = rank[item.se] != null ? item.se : 'C';   // default Centro
+                    const sr = r.sectorRank[key];
+                    if (sr && sr[se] != null) return sr[se];
+                    return 99;
+                }
+            }
+            if (!(item.se in rank)) return 3;
             const n = parseInt(item.a);
             const up = isNaN(n) ? true : aisleWalkUp(n);
             return up ? rank[item.se] : 2 - rank[item.se];
@@ -4393,19 +4405,46 @@
             return best;
         }
 
-        function computeFreeRoute(keys) {
+        // Celle-bersaglio del SETTORE di uno scaffale: terzo lungo l'asse maggiore.
+        // Verticale: Inizio = Sud (basso), Fine = Nord. Orizzontale: Inizio = Est, Fine = Ovest.
+        function freeSectorTargets(blocked, sh, se) {
+            const ring = freeShapeTargets(blocked, sh);
+            if (se !== 'I' && se !== 'C' && se !== 'F') return ring;
+            const vertical = sh.h >= sh.w;
+            const third = (vertical ? sh.h : sh.w) / 3;
+            let lo, hi;
+            if (vertical) {
+                if (se === 'F') { lo = sh.y; hi = sh.y + third; }
+                else if (se === 'C') { lo = sh.y + third; hi = sh.y + 2 * third; }
+                else { lo = sh.y + 2 * third; hi = sh.y + sh.h; }
+            } else {
+                if (se === 'I') { lo = sh.x + 2 * third; hi = sh.x + sh.w; }
+                else if (se === 'C') { lo = sh.x + third; hi = sh.x + 2 * third; }
+                else { lo = sh.x; hi = sh.x + third; }
+            }
+            const sel = ring.filter(c => {
+                const coord = vertical
+                    ? ((c / FREE_GW) | 0) * FREE_CS + FREE_CS / 2
+                    : (c % FREE_GW) * FREE_CS + FREE_CS / 2;
+                return coord >= lo - FREE_CS && coord <= hi + FREE_CS;
+            });
+            return sel.length ? sel : ring;      // settore murato: ripiega sull'intero bordo
+        }
+
+        // stops: [{key, se}] — una tappa per ogni settore di corsia/zona con pezzi in lista
+        function computeFreeRoute(stops) {
             const byKey = {};
             aisleFreeLayout.shapes.forEach(sh => { byKey[String(sh.n)] = sh; });
-            keys = keys.filter(k => byKey[k]);
-            if (!keys.length) return null;
+            stops = stops.filter(st => byKey[st.key]);
+            if (!stops.length) return null;
             const blocked = freeGrid();
             const ent = freeEntranceCell(blocked);
             if (ent < 0) return null;
             const BIG = 1e6;
-            const targets = keys.map(k => freeShapeTargets(blocked, byKey[k]));
+            const targets = stops.map(st => freeSectorTargets(blocked, byKey[st.key], st.se));
             const fields = targets.map(t => freeBfs(blocked, t));
             const entField = freeBfs(blocked, [ent]);
-            const m = keys.length;
+            const m = stops.length;
 
             // Matrice delle distanze a piedi: nodo 0 = ingresso, 1..m = tappe
             const D = Array.from({ length: m + 1 }, () => new Array(m + 1).fill(0));
@@ -4435,7 +4474,7 @@
                     }
                 }
             }
-            const order = tour.slice(1).map(x => keys[x - 1]);
+            const orderIdx = tour.slice(1).map(x => x - 1);
 
             // Tracciato dei tratti: discesa del campo di distanze (sempre percorso minimo)
             const pt = c => [(c % FREE_GW) * FREE_CS + FREE_CS / 2, ((c / FREE_GW) | 0) * FREE_CS + FREE_CS / 2];
@@ -4476,52 +4515,69 @@
             };
 
             let cur = ent, totalCells = 0;
-            const polyPts = [pt(ent)], stopPts = {};
-            order.forEach(k => {
-                const f = fields[keys.indexOf(k)];
+            const polyPts = [pt(ent)];
+            const order = [];                 // [{key, se, p:[x,y]}] nell'ordine di visita
+            orderIdx.forEach(si => {
+                const st = stops[si], f = fields[si];
+                let p;
                 if (f[cur] >= 0) {
                     totalCells += f[cur];
                     const cells = pathCells(cur, f);
                     const pts = smooth(cells.map(pt));
                     for (let i2 = 1; i2 < pts.length; i2++) polyPts.push(pts[i2]);
                     cur = cells[cells.length - 1];
-                    stopPts[k] = pt(cur);
-                } else {                      // scaffale irraggiungibile: tratto diretto
-                    const sh = byKey[k];
-                    const p = [sh.x + sh.w / 2, sh.y + sh.h / 2];
-                    polyPts.push(p); stopPts[k] = p;
+                    p = pt(cur);
+                } else {                      // settore irraggiungibile: tratto diretto
+                    const sh = byKey[st.key];
+                    p = [sh.x + sh.w / 2, sh.y + sh.h / 2];
+                    polyPts.push(p);
                 }
+                order.push({ key: st.key, se: st.se, p });
             });
             let returnPts = null;
             if (entField[cur] >= 0) {
                 totalCells += entField[cur];
                 returnPts = smooth(pathCells(cur, entField).map(pt));
             }
-            const rank = {}; order.forEach((k, i) => { rank[k] = i; });
-            return { order, rank, stopPts, polyPts, returnPts, dist: totalCells * FREE_CS };
+            // rank per corsia (prima visita) e per settore, per ordinare la Lista
+            const rank = {}, sectorRank = {};
+            order.forEach((st, i) => {
+                if (rank[st.key] == null) rank[st.key] = i;
+                (sectorRank[st.key] = sectorRank[st.key] || {})[st.se] = i;
+            });
+            return { order, rank, sectorRank, polyPts, returnPts, dist: totalCells * FREE_CS };
         }
 
-        // Pezzi della Lista per corsia/zona (chiavi: '5', 'BF', 'BP'; other = senza corsia)
+        // Pezzi della Lista per corsia/zona e per settore (I/C/F, default Centro)
         function freeListCounts() {
-            const counts = {}; let other = 0;
+            const counts = {}, secs = {}; let other = 0;
             Object.entries(cart).forEach(([id, d]) => {
                 const p = products.find(x => x.id === id); if (!p) return;
                 const a = p.a || '', n = parseInt(a), q = d.qty || 1;
-                if (a === 'BF' || a === 'BP') counts[a] = (counts[a] || 0) + q;
-                else if (!isNaN(n) && n >= 1) counts[String(n)] = (counts[String(n)] || 0) + q;
-                else other += q;
+                let key = null;
+                if (a === 'BF' || a === 'BP') key = a;
+                else if (!isNaN(n) && n >= 1) key = String(n);
+                if (!key) { other += q; return; }
+                counts[key] = (counts[key] || 0) + q;
+                const se = (p.se === 'I' || p.se === 'C' || p.se === 'F') ? p.se : 'C'; // default Centro
+                (secs[key] = secs[key] || {})[se] = (secs[key][se] || 0) + q;
             });
-            return { counts, other };
+            return { counts, secs, other };
         }
 
-        // Percorso in cache: si ricalcola solo se cambiano le corsie in lista o la disposizione
+        // Percorso in cache: si ricalcola solo se cambiano le tappe o la disposizione
         let freeRouteCache = { sig: '', data: null };
         function getFreeRoute() {
             if (!freeModeActive()) return null;
             const placed = new Set(aisleFreeLayout.shapes.map(s => String(s.n)));
-            const keys = Object.keys(freeListCounts().counts).filter(k => placed.has(k)).sort();
-            const sig = JSON.stringify([keys, aisleFreeLayout.shapes]);
-            if (freeRouteCache.sig !== sig) freeRouteCache = { sig, data: computeFreeRoute(keys) };
+            const secs = freeListCounts().secs;
+            const stops = [];
+            Object.keys(secs).sort().forEach(k => {
+                if (!placed.has(k)) return;
+                ['I', 'C', 'F'].forEach(se => { if (secs[k][se]) stops.push({ key: k, se }); });
+            });
+            const sig = JSON.stringify([stops, aisleFreeLayout.shapes]);
+            if (freeRouteCache.sig !== sig) freeRouteCache = { sig, data: computeFreeRoute(stops) };
             return freeRouteCache.data;
         }
 
@@ -4591,7 +4647,7 @@
             const lc = freeListCounts();
             const counts = lc.counts, other = lc.other;
             const r = getFreeRoute();
-            const totalPieces = r ? r.order.reduce((t, k) => t + (counts[k] || 0), 0) : 0;
+            const totalPieces = r ? Object.keys(counts).filter(k => r.rank[k] != null).reduce((t, k) => t + counts[k], 0) : 0;
             const offMap = Object.keys(counts).filter(k => !r || r.rank[k] == null);
             const meters = r ? Math.round(r.dist / 10) : 0;   // scala indicativa: negozio largo ~36 m
             let h = '<div class="stcard"><h3>🗺️ Mappa del negozio</h3>'
@@ -4599,10 +4655,11 @@
                     ? 'Percorso ottimizzato: ' + totalPieces + (totalPieces === 1 ? ' pezzo' : ' pezzi') + ' in ' + r.order.length + (r.order.length === 1 ? ' tappa' : ' tappe') + ' · ~' + meters + ' m andata e ritorno (negozio largo ~36 m).'
                     : 'Nessun percorso: la Lista non ha prodotti posizionati sulla piantina.') + '</div>'
                 + freeSvg(r
-                    ? { listCount: counts, routePts: r.polyPts, returnPts: r.returnPts, stops: r.order.map(k => ({ k, p: r.stopPts[k] })) }
+                    ? { listCount: counts, routePts: r.polyPts, returnPts: r.returnPts, stops: r.order.map(st => ({ k: st.key, p: st.p })) }
                     : { listCount: counts })
                 + '<div class="amap-legend">'
                 + 'Ordine delle tappe calcolato sulle distanze reali a piedi (gli scaffali si aggirano), partendo e tornando all\'ingresso 🚪.<br>'
+                + 'Ogni tappa mira al <b>settore</b> dei prodotti (Inizio·Centro·Fine; senza indicazione = Centro): più tappe sulla stessa corsia = settori diversi.<br>'
                 + '<b>La Lista segue lo stesso ordine.</b> I cerchi numerati sono le tappe; il tratteggio tenue è il rientro.<br>'
                 + (offMap.length ? 'Pezzi in corsie non in piantina: ' + offMap.join(', ') + ' — in fondo alla Lista.<br>' : '')
                 + (other ? 'In Lista anche 📍 senza corsia (' + other + ') — in fondo al giro.<br>' : '')
