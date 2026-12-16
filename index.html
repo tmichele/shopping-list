@@ -2113,7 +2113,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script>
         const DF = [{ n: "Tassoni", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Chinò Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Serprino", a: "4", c: "Bevande", pr: 3.50, no: "Vino frizzante" }, { n: "Birra piccola", a: "6", c: "Bevande", pr: 1.50, no: "" }, { n: "Aperitivo genziana Lurisia", a: "2", c: "Bevande", pr: 2.50, no: "" }, { n: "Lemonsoda Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Coca Cola Zero", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Acqua naturale", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Succhetti alla pera", a: "5", c: "Bevande", pr: 2.00, no: "" }, { n: "Birra IPA Moretti", a: "6", c: "Bevande", pr: 2.00, no: "" }, { n: "Succo pera 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Birra grande", a: "6", c: "Bevande", pr: 2.50, no: "" }, { n: "Succo Ace 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Acqua frizzante", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Menta Fabbri", a: "", c: "Bevande", pr: 4.00, no: "Sciroppo" }, { n: "Acqua demineralizzata", a: "", c: "Bevande", pr: 1.00, no: "" }, { n: "Diger", a: "", c: "Bevande", pr: 3.50, no: "" }, { n: "Tisane Pompadur", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Cialde caffè", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Cialde caffè deca", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Infuso Mela d'Oriente", a: "20", c: "Tè e Tisane", pr: 3.50, no: "" }, { n: "Tisane fredde", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Thè", a: "20", c: "Tè e Tisane", pr: 2.50, no: "" }, { n: "Té allo zenzero", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Gingerini", a: "1", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Farfalle integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Casarecce integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Sedanini integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Caserecce integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "I sedani rigati Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La mezza manica Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La linguina Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Il Fusillo Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Linguine", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Spaghetti", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Trofie", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Pasta generica", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Pasta integrale", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Riso carnaroli", a: "7", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Riso basmati", a: "", c: "Riso e Cereali", pr: 2.80, no: "" }, { n: "Avena", a: "", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Polenta", a: "", c: "Riso e Cereali", pr: 2.00, no: "" }, { n: "Fette biscottate", a: "24", c: "Pane e Forno", pr: 1.40, no: "" }, { n: "Macoritti integrali", a: "26", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Ricciolino olio/integrale", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Bruschette", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Piadelle", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crackers al riso", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Grissini grossi", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Pane", a: "", c: "Pane e Forno", pr: 1.80, no: "" }, { n: "Pane grattuggiato", a: "", c: "Pane e Forno", pr: 1.50, no: "" }, { n: "Pane integrale hamburger", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crostini insalate/vellutate", a: "28", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Taralli", a: "28", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Cioccolatini fondenti", a: "1", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Cioccolata nocciole Novi", a: "1", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Biscotti", a: "18", c: "Dolci e Snack", pr: 2.50, no: "Saracene, Bucaneve, Fagottini, Tre Marie" }, { n: "Digestives cioccolato", a: "18", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Fonzie", a: "28", c: "Dolci e Snack", pr: 1.50, no: "" }, { n: "Patatine", a: "28", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Biscotti per torta", a: "18", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Pop corn", a: "", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Cioccolata mandorle", a: "", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Crema Pistacchio", a: "", c: "Dolci e Snack", pr: 5.00, no: "" }, { n: "Crema cioccolato fondente", a: "22", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Marmellatine formaggi", a: "", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Mostarda", a: "", c: "Dolci e Snack", pr: 4.00, no: "" }, { n: "Cacao amaro", a: "29", c: "Farine e Ingredienti", pr: 3.00, no: "" }, { n: "Fecola di patate", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina di riso", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina integrale", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina manitoba/Caputo", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina 00", a: "29", c: "Farine e Ingredienti", pr: 1.00, no: "" }, { n: "Zucchero bianco", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Zucchero di canna", a: "29", c: "Farine e Ingredienti", pr: 1.80, no: "" }, { n: "Zucchero a velo", a: "", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Zucchero", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Vanillina", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Lievito pizza", a: "", c: "Farine e Ingredienti", pr: 0.50, no: "" }, { n: "Lievito dolci", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Colla di pesce", a: "", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Passata pizza", a: "14", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Aceto balsamico Due vittorie", a: "12", c: "Salse e Condimenti", pr: 3.50, no: "" }, { n: "Maionese", a: "12", c: "Salse e Condimenti", pr: 2.20, no: "" }, { n: "Maionese monoporzioni", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Salsa BBQ", a: "", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Aceto lavastoviglie", a: "12", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Funghi", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "In vasetto" }, { n: "Sottaceti", a: "", c: "Salse e Condimenti", pr: 2.00, no: "" }, { n: "Concentrato pomodoro", a: "", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Dadi Bauer", a: "14", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Pesto", a: "", c: "Salse e Condimenti", pr: 2.80, no: "" }, { n: "Curcuma", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Cumino", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Paprika", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Peperoncino oliera", a: "14", c: "Spezie", pr: 1.50, no: "" }, { n: "Chiodi di garofano", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Pepe da macinare", a: "14", c: "Spezie", pr: 3.00, no: "" }, { n: "Sale grosso", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Sale fino", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Tonno", a: "10", c: "Conserve", pr: 3.50, no: "" }, { n: "Tonno in vetro", a: "10", c: "Conserve", pr: 4.50, no: "" }, { n: "Acciughe", a: "10", c: "Conserve", pr: 3.00, no: "" }, { n: "Fagioli rossi", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Fagioli borlotti", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Pinoli", a: "", c: "Conserve", pr: 6.00, no: "" }, { n: "Olio cuore", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Olio con aglio", a: "10", c: "Olio", pr: 4.50, no: "" }, { n: "Olio oliva condire", a: "10", c: "Olio", pr: 6.50, no: "" }, { n: "Olio da cucina", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Mandorle sgusciate", a: "32", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Noci sgusciate", a: "32", c: "Frutta Secca", pr: 5.50, no: "" }, { n: "Anacardi", a: "", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Tortellini", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Veggy food", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Stracchini", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Ricottine", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Mozzarelle", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Sottilette Light", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Falafel", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Pasta sfoglia", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Pancetta cubetti", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Sfoglia pasticcio", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Burro", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Yogurt magro Tanja", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Yogurt per torta", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Yogurt per Michele", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Grana", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Grana da grattuggiare", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Busta grana", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Fiocchi di latte", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Gelato", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Gelato Loacker", a: "BF", c: "Banco Frigo", pr: 4.50, no: "" }, { n: "Maxibon", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Taleggio/Morlacco/Scamorza", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Ricotta", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Yogurt Vipiteno Magro", a: "BF", c: "Banco Frigo", pr: 3.50, no: "Frutti bosco, fragola, vaniglia" }, { n: "Pasta sfoglia senza glutine", a: "", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Mascarpone", a: "", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Panna per torta", a: "", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Prosciutto cotto", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Asiago", a: "", c: "Salumeria", pr: 4.00, no: "" }, { n: "Formaggio a fette", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Prosciutto crudo", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Provola/scamorza", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Brie", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Pecossi", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Salame", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Fette filanti s.lattosio", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Latte parz. scremato", a: "31", c: "Latte e Panna", pr: 1.60, no: "Brick rossi" }, { n: "Panna Light cucina", a: "31", c: "Latte e Panna", pr: 1.20, no: "" }, { n: "Besciamella s.glutine", a: "", c: "Latte e Panna", pr: 2.00, no: "" }, { n: "Sfoglia pasticcio s.glutine", a: "", c: "Latte e Panna", pr: 2.50, no: "" }, { n: "Uova", a: "31", c: "Uova", pr: 2.80, no: "" }, { n: "Salsiccia", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Petti di pollo", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Pollo", a: "", c: "Carne", pr: 7.00, no: "" }, { n: "Carne da grigliare", a: "", c: "Carne", pr: 10.00, no: "" }, { n: "Carne spezzatino", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Costicine", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Carne per ragù", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Hamburger", a: "", c: "Carne", pr: 6.00, no: "" }, { n: "Alette", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Cevapcici", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Pesce per sugo", a: "BP", c: "Banco Pesce", pr: 8.00, no: "" }, { n: "Gamberi", a: "BP", c: "Banco Pesce", pr: 12.00, no: "" }, { n: "Capesante", a: "BP", c: "Banco Pesce", pr: 15.00, no: "" }, { n: "Pesce da grigliare", a: "BP", c: "Banco Pesce", pr: 10.00, no: "" }, { n: "Salmone", a: "", c: "Pesce", pr: 12.00, no: "" }, { n: "Mele", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Banane", a: "", c: "Frutta", pr: 1.80, no: "" }, { n: "Mandarini", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Arance", a: "", c: "Frutta", pr: 2.20, no: "" }, { n: "Pere", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Lamponi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutti rossi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutta per torta", a: "", c: "Frutta", pr: 3.00, no: "" }, { n: "Limoni", a: "", c: "Frutta", pr: 1.50, no: "" }, { n: "Avocado", a: "", c: "Frutta", pr: 2.00, no: "" }, { n: "Patate", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Carote", a: "", c: "Verdura", pr: 1.20, no: "" }, { n: "Aglio", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Peperoni", a: "", c: "Verdura", pr: 3.00, no: "" }, { n: "Porro", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Finocchi", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Radicchio", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Zucchine", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Melanzane", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori passata", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Asparagi", a: "", c: "Verdura", pr: 3.50, no: "" }, { n: "Cipolle rosse", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Pomodorini", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Cipolle bianche", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Broccoli", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Cavolfiori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Spinaci", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Insalata", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Saponetta Nesti Firenze", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Elmex arancione", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Elmex verde", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Deodorante Dove", a: "11", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Crema mani L'Erboristica", a: "", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Sapone I provenzali", a: "9", c: "Igiene Persona", pr: 2.50, no: "" }, { n: "Sapone Fresh&Clean", a: "9", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Shampoo capelli mossi", a: "9", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Bagnoschiuma", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Labello", a: "", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Cotone struccante", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Rasoi", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Ceretta viso", a: "", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Crema dopo sole", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Acetone", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Fazzoletti", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Assorbenti giorno", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Assorbenti notte", a: "13", c: "Igiene Femminile", pr: 3.50, no: "" }, { n: "Salvaslip cotone", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Salvaslip perizoma", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Pastiglie lavastoviglie", a: "21", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Detersivo neonati Winni's", a: "", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Ammorbidente Chanteclair", a: "15", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Smacchiatore Omino Bianco", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Anticalcare Calgon", a: "15", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Detersivo piatti Svelto", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Spray sgrassante cucina", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Wc net candeggina", a: "17", c: "Pulizia Casa", pr: 2.50, no: "" }, { n: "Detersivo lavatrice Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Candeggina delicata", a: "15", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Candeggina", a: "15", c: "Pulizia Casa", pr: 1.50, no: "" }, { n: "Detersivo Perlana", a: "15", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Detersivo Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Sale lavastoviglie", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Viakal profumato", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Quasar vetri", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Quasar doccia", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray sgrassante bagno", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray multisuperficie", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Brillantante lavastoviglie", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Limone lavastoviglie", a: "", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Veleno formiche", a: "25", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Diavolina", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Carta igienica Sensitive", a: "", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Carta cucina Sensitive", a: "", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchetti 10L umido", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchi 46L plastica", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Guanti S piatti", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Spugne Vileda", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Pellicola trasparente", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchetti freezer piccoli", a: "21", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchetti freezer medi", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Vaschette freezer", a: "21", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Tovaglioli FATO grigi", a: "30", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Roll pelucchi", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Panno vetri Vileda", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Spugne Glitzi", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Spugne piatte", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Guanti S pulizie", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchi 50x60", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchi 40L pannolini", a: "19", c: "Carta e Casa", pr: 3.50, no: "" }, { n: "Sacchi 80L secco", a: "19", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Sacchetti di carta", a: "", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Carta forno", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Fiocchetti regalo", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Carta da regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Etichette", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Sacchetti regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Spruzzino", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Coperchi vasetti 70mm", a: "", c: "Regali e Varie", pr: 2.50, no: "" }, { n: "Pannolini", a: "22", c: "Bambini", pr: 8.00, no: "" }, { n: "Magretti", a: "0", c: "Animali", pr: 3.00, no: "" }, { n: "Ossetti", a: "", c: "Animali", pr: 3.00, no: "" }, { n: "Crocchette Churro", a: "27", c: "Animali", pr: 10.00, no: "Miglior cane Active" }, { n: "Crocchette Sancho", a: "27", c: "Animali", pr: 8.00, no: "Miglior gatto sterilizzato" }, { n: "Pile AA", a: "4", c: "Varie", pr: 4.00, no: "" }, { n: "Semi giardino", a: "", c: "Varie", pr: 3.00, no: "" }, { n: "Terriccio acidofile", a: "", c: "Varie", pr: 5.00, no: "" }];
-        const APP_VERSION = '1.5.1';
+        const APP_VERSION = '1.5.2';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -2746,6 +2746,9 @@
 
         // === Rendering principale ===
         function render() {
+            // Lista vuota = spesa finita: il giro bloccato della modalità libera
+            // si azzera, così la prossima spesa riparte con un percorso nuovo.
+            if (!Object.keys(cart).length && typeof clearFreeTourPin === 'function') clearFreeTourPin();
             renderCatalog();
             renderList();
             if (currentTab === 'pantry') renderPantry();
@@ -4453,7 +4456,7 @@
         }
 
         // stops: [{key, se}] — una tappa per ogni settore di corsia/zona con pezzi in lista
-        function computeFreeRoute(stops) {
+        function computeFreeRoute(stops, pinOrder) {
             const byKey = {};
             aisleFreeLayout.shapes.forEach(sh => { byKey[String(sh.n)] = sh; });
             stops = stops.filter(st => byKey[st.key]);
@@ -4475,23 +4478,44 @@
                 for (let j = i + 1; j < m; j++) D[i + 1][j + 1] = D[j + 1][i + 1] = minOver(fields[i], targets[j]);
             }
 
-            // Nearest-neighbor dall'ingresso, poi 2-opt sul giro chiuso (si esce dall'ingresso)
-            let tour = [0];
-            const left = new Set(); for (let i = 1; i <= m; i++) left.add(i);
-            while (left.size) {
-                const c = tour[tour.length - 1];
-                let bn = -1, bd = Infinity;
-                left.forEach(x => { if (D[c][x] < bd) { bd = D[c][x]; bn = x; } });
-                tour.push(bn); left.delete(bn);
-            }
-            const cost = t => { let s = 0; for (let i = 0; i < t.length; i++) s += D[t[i]][t[(i + 1) % t.length]]; return s; };
-            let improved = true, guard = 0;
-            while (improved && guard++ < 80) {
-                improved = false;
-                for (let i = 1; i < tour.length - 1; i++) {
-                    for (let j = i + 1; j < tour.length; j++) {
-                        const nt = tour.slice(0, i).concat(tour.slice(i, j + 1).reverse(), tour.slice(j + 1));
-                        if (cost(nt) < cost(tour)) { tour = nt; improved = true; }
+            const stopId = st => st.key + '|' + st.se;
+            let tour;
+            if (pinOrder && pinOrder.length) {
+                // Ordine bloccato (spesa in corso): le tappe già nel giro restano
+                // nella loro posizione; quelle nuove si inseriscono dove costano meno.
+                const pos = {}; pinOrder.forEach((id, i) => { if (pos[id] == null) pos[id] = i; });
+                const pinned = [], extra = [];
+                stops.forEach((st, i) => (pos[stopId(st)] != null ? pinned : extra).push(i));
+                pinned.sort((a, b) => pos[stopId(stops[a])] - pos[stopId(stops[b])]);
+                tour = [0].concat(pinned.map(i => i + 1));
+                extra.forEach(i => {
+                    const node = i + 1; let bi = tour.length, bc = Infinity;
+                    for (let k = 1; k <= tour.length; k++) {
+                        const a = tour[k - 1], b = tour[k % tour.length];
+                        const c = D[a][node] + D[node][b] - D[a][b];
+                        if (c < bc) { bc = c; bi = k; }
+                    }
+                    tour.splice(bi, 0, node);
+                });
+            } else {
+                // Nearest-neighbor dall'ingresso, poi 2-opt sul giro chiuso (si esce dall'ingresso)
+                tour = [0];
+                const left = new Set(); for (let i = 1; i <= m; i++) left.add(i);
+                while (left.size) {
+                    const c = tour[tour.length - 1];
+                    let bn = -1, bd = Infinity;
+                    left.forEach(x => { if (D[c][x] < bd) { bd = D[c][x]; bn = x; } });
+                    tour.push(bn); left.delete(bn);
+                }
+                const cost = t => { let s = 0; for (let i = 0; i < t.length; i++) s += D[t[i]][t[(i + 1) % t.length]]; return s; };
+                let improved = true, guard = 0;
+                while (improved && guard++ < 80) {
+                    improved = false;
+                    for (let i = 1; i < tour.length - 1; i++) {
+                        for (let j = i + 1; j < tour.length; j++) {
+                            const nt = tour.slice(0, i).concat(tour.slice(i, j + 1).reverse(), tour.slice(j + 1));
+                            if (cost(nt) < cost(tour)) { tour = nt; improved = true; }
+                        }
                     }
                 }
             }
@@ -4586,8 +4610,20 @@
             return { counts, secs, other };
         }
 
-        // Percorso in cache: si ricalcola solo se cambiano le tappe o la disposizione
+        // Percorso in cache: si ricalcola solo se cambiano le tappe o la disposizione.
+        // L'ordine del giro resta BLOCCATO per tutta la spesa corrente ('fTour'):
+        // spuntare un prodotto non riordina la Lista; le tappe nuove si inseriscono
+        // nel giro senza spostare le altre. Si ricalcola da zero quando la Lista
+        // si svuota (spesa finita), cambia la disposizione o si chiede 🔄 Ricalcola.
         let freeRouteCache = { sig: '', data: null };
+        function loadFreeTourPin() {
+            try { const p = JSON.parse(localStorage.getItem('fTour')); return (p && Array.isArray(p.order)) ? p : null; }
+            catch (e) { return null; }
+        }
+        function clearFreeTourPin() {
+            localStorage.removeItem('fTour');
+            freeRouteCache = { sig: '', data: null };
+        }
         function getFreeRoute() {
             if (!freeModeActive()) return null;
             const placed = new Set(aisleFreeLayout.shapes.map(s => String(s.n)));
@@ -4597,9 +4633,40 @@
                 if (!placed.has(k)) return;
                 ['I', 'C', 'F'].forEach(se => { if (secs[k][se]) stops.push({ key: k, se }); });
             });
-            const sig = JSON.stringify([stops, aisleFreeLayout.shapes]);
-            if (freeRouteCache.sig !== sig) freeRouteCache = { sig, data: computeFreeRoute(stops) };
+            const shapesSig = JSON.stringify(aisleFreeLayout.shapes);
+            if (!stops.length) { clearFreeTourPin(); return null; }
+            let pin = loadFreeTourPin();
+            // Giro di una spesa finita o di un'altra disposizione: si riparte da zero
+            if (pin && (pin.shapes !== shapesSig || !stops.some(st => pin.order.indexOf(st.key + '|' + st.se) >= 0)))
+                pin = null;
+            const sig = JSON.stringify([stops, shapesSig, pin && pin.order]);
+            if (freeRouteCache.sig !== sig) {
+                const data = computeFreeRoute(stops, pin && pin.order);
+                if (data) {
+                    // Aggiorna il giro bloccato: tiene le tappe già note (anche quelle
+                    // già spuntate, se tornano in Lista riprendono il loro posto) e
+                    // registra le nuove nella posizione in cui sono state inserite.
+                    let ord = pin ? pin.order.slice() : [];
+                    const have = new Set(ord);
+                    const cur = data.order.map(st => st.key + '|' + st.se);
+                    cur.forEach((id, i) => {
+                        if (have.has(id)) return;
+                        let j = i - 1;
+                        while (j >= 0 && !have.has(cur[j])) j--;
+                        ord.splice(j >= 0 ? ord.indexOf(cur[j]) + 1 : 0, 0, id);
+                        have.add(id);
+                    });
+                    localStorage.setItem('fTour', JSON.stringify({ shapes: shapesSig, order: ord }));
+                }
+                freeRouteCache = { sig, data };
+            }
             return freeRouteCache.data;
+        }
+        // 🔄 Ricalcola il percorso da zero (tab Mappa)
+        function freeRouteRecalc() {
+            clearFreeTourPin();
+            render();
+            toast('🔄 Percorso ricalcolato');
         }
 
         // SVG della disposizione libera (per anteprima e tab Mappa). opts:
@@ -4678,8 +4745,10 @@
                 + freeSvg(r
                     ? { listCount: counts, routePts: r.polyPts, returnPts: r.returnPts, stops: r.order.map(st => ({ k: st.key, p: st.p })) }
                     : { listCount: counts })
+                + (r ? '<button class="mb s" style="margin-top:8px" onclick="freeRouteRecalc()">🔄 Ricalcola percorso</button>' : '')
                 + '<div class="amap-legend">'
                 + 'Ordine delle tappe calcolato sulle distanze reali a piedi (gli scaffali si aggirano), partendo e tornando all\'ingresso 🚪.<br>'
+                + 'Durante la spesa l\'ordine resta <b>fermo</b>: spuntare un prodotto non riordina la Lista; i prodotti aggiunti si inseriscono nel giro senza spostare le altre tappe. A Lista vuota (o con 🔄) il percorso si ricalcola da zero.<br>'
                 + 'Ogni tappa mira al <b>settore</b> dei prodotti (Inizio·Centro·Fine; senza indicazione = Centro): più tappe sulla stessa corsia = settori diversi.<br>'
                 + '<b>La Lista segue lo stesso ordine.</b> I cerchi numerati sono le tappe; il tratteggio tenue è il rientro.<br>'
                 + (offMap.length ? 'Pezzi in corsie non in piantina: ' + offMap.join(', ') + ' — in fondo alla Lista.<br>' : '')
