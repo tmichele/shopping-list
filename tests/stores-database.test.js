@@ -1,4 +1,4 @@
-const { open } = require('./lib');
+const { open, answer } = require('./lib');
 const mock = () => {
   const tree = { lists: { demo: { products: {}, cart: {}, users: { me: { name: 'Michele' } } } } };
   const subs = [];
@@ -27,8 +27,7 @@ const mock = () => {
     db = m; listId = 'demo'; listenFirebase(); goToTab('list');
   });
   await p.waitForTimeout(200);
-  p.once('dialog', d => d.accept('Esselunga'));
-  await p.evaluate(() => addStore()); await p.waitForTimeout(200);
+  await p.evaluate(() => { addStore(); }); await answer(p, 'Esselunga'); await p.waitForTimeout(200);
   const sid = await p.evaluate(() => curStore);
   ok('negozio scritto nell\'elenco condiviso', await p.evaluate(sid => window.__get('lists/demo/stores/' + sid).name === 'Esselunga', sid));
   await p.evaluate(() => { showQuickAisle('p0'); qaA.value = '12'; qaSe.value = 'F'; saveQuickAisle(); }); await p.waitForTimeout(200);

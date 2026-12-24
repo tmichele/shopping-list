@@ -20,6 +20,15 @@ exports.inlineScript = () => {
   return [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).sort((a, b) => b.length - a.length)[0];
 };
 
+// Risponde al pannello di conferma dell'app: true = conferma, false = annulla,
+// una stringa = la scrive nel campo e conferma.
+exports.answer = async (p, value) => {
+  await p.waitForSelector('#dlgM.active', { timeout: 5000 });
+  if (typeof value === 'string') await p.fill('#dlgI', value);
+  await p.tap(value === false ? '#dlgNo' : '#dlgOk');
+  await p.waitForTimeout(150);
+};
+
 // opts: { fresh: nessun dato (utente nuovo), cart: indici dei prodotti in lista,
 //         flags: chiavi localStorage da accendere, dark: tema scuro di sistema }
 exports.open = async (opts = {}) => {

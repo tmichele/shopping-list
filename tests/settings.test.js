@@ -1,4 +1,4 @@
-const { open } = require('./lib');
+const { open, answer } = require('./lib');
 (async () => {
   const { p, ok, done } = await open({ flags: ['suggestTab', 'mapTab'] });
   const tabs = await p.evaluate(() => [...document.querySelectorAll('.tab')].filter(t => t.offsetParent).map(t => t.textContent.replace(/\d+/,'').trim().split(/\s+/).pop()));
@@ -13,8 +13,7 @@ const { open } = require('./lib');
   await p.tap('#qaI'); ok('interruttore funziona', await p.evaluate(() => quickAisle === true));
   // zona cancellazione
   await p.tap('.ss-det:nth-of-type(2) summary'); await p.waitForTimeout(200);
-  p.once('dialog', d => d.accept());
-  await p.tap('.sb.dz'); await p.waitForTimeout(400);
+  await p.tap('.sb.dz'); await answer(p, true); await p.waitForTimeout(300);
   ok('Svuota la Lista dalle Impostazioni (con conferma)', await p.evaluate(() => Object.keys(cart).length === 0));
   await p.evaluate(() => openStats()); await p.waitForTimeout(300);
   ok('Statistiche aperte dalle Impostazioni', await p.evaluate(() => stP.classList.contains('active') && sS.style.display === 'none' && !!document.querySelector('#stC .stcard')));
