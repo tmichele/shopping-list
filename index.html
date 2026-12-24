@@ -589,6 +589,11 @@
             color: #00838F
         }
 
+        .ab.zn {
+            background: #E8F5E9;
+            color: #2E7D32
+        }
+
         .ab.em {
             background: var(--grl);
             color: var(--gr)
@@ -733,6 +738,10 @@
 
         .ahb.bp {
             background: #00838F
+        }
+
+        .ahb.zn {
+            background: #2E7D32
         }
 
         .ahb.na {
@@ -2900,7 +2909,7 @@
             <h2 id="pT">Nuovo Prodotto</h2><input type="hidden" id="pI">
             <div class="fg"><label>Nome</label><input type="text" id="fN" placeholder="es. Pasta Barilla"></div>
             <div class="fr">
-                <div class="fg"><label>Corsia</label><input type="text" id="fA" placeholder="5, BF, BP, SF…"></div>
+                <div class="fg"><label>Corsia</label><input type="text" id="fA" placeholder="5, BF, FV…"></div>
                 <div class="fg"><label>Prezzo €</label><input type="number" id="fP" step="0.10" placeholder="2.50">
                 </div>
             </div>
@@ -3026,7 +3035,7 @@
             <div class="qa-name" id="foundName"></div><input type="hidden" id="foundId">
             <div id="foundOpts"></div>
             <div class="fr">
-                <div class="fg"><label for="foundA">Un'altra corsia</label><input type="text" id="foundA" placeholder="5, BF, BP…" autocomplete="off"></div>
+                <div class="fg"><label for="foundA">Un'altra corsia</label><input type="text" id="foundA" placeholder="5, BF, FV…" autocomplete="off"></div>
                 <div class="fg"><label for="foundSe">Settore</label><select id="foundSe">
                         <option value="">—</option>
                         <option value="I">Inizio (Sud)</option>
@@ -3044,7 +3053,7 @@
             <h2>↪ Cambia corsia</h2>
             <div class="qa-name" id="qaName"></div><input type="hidden" id="qaId">
             <div class="fr">
-                <div class="fg"><label>Corsia</label><input type="text" id="qaA" placeholder="5, BF, BP…"></div>
+                <div class="fg"><label>Corsia</label><input type="text" id="qaA" placeholder="5, BF, FV…"></div>
                 <div class="fg"><label>Settore</label><select id="qaSe">
                         <option value="">—</option>
                         <option value="I">Inizio (Sud)</option>
@@ -3112,7 +3121,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script>
         const DF = [{ n: "Tassoni", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Chinò Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Serprino", a: "4", c: "Bevande", pr: 3.50, no: "Vino frizzante" }, { n: "Birra piccola", a: "6", c: "Bevande", pr: 1.50, no: "" }, { n: "Aperitivo genziana Lurisia", a: "2", c: "Bevande", pr: 2.50, no: "" }, { n: "Lemonsoda Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Coca Cola Zero", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Acqua naturale", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Succhetti alla pera", a: "5", c: "Bevande", pr: 2.00, no: "" }, { n: "Birra IPA Moretti", a: "6", c: "Bevande", pr: 2.00, no: "" }, { n: "Succo pera 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Birra grande", a: "6", c: "Bevande", pr: 2.50, no: "" }, { n: "Succo Ace 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Acqua frizzante", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Menta Fabbri", a: "", c: "Bevande", pr: 4.00, no: "Sciroppo" }, { n: "Acqua demineralizzata", a: "", c: "Bevande", pr: 1.00, no: "" }, { n: "Diger", a: "", c: "Bevande", pr: 3.50, no: "" }, { n: "Tisane Pompadur", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Cialde caffè", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Cialde caffè deca", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Infuso Mela d'Oriente", a: "20", c: "Tè e Tisane", pr: 3.50, no: "" }, { n: "Tisane fredde", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Thè", a: "20", c: "Tè e Tisane", pr: 2.50, no: "" }, { n: "Té allo zenzero", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Gingerini", a: "1", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Farfalle integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Casarecce integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Sedanini integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Caserecce integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "I sedani rigati Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La mezza manica Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La linguina Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Il Fusillo Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Linguine", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Spaghetti", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Trofie", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Pasta generica", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Pasta integrale", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Riso carnaroli", a: "7", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Riso basmati", a: "", c: "Riso e Cereali", pr: 2.80, no: "" }, { n: "Avena", a: "", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Polenta", a: "", c: "Riso e Cereali", pr: 2.00, no: "" }, { n: "Fette biscottate", a: "24", c: "Pane e Forno", pr: 1.40, no: "" }, { n: "Macoritti integrali", a: "26", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Ricciolino olio/integrale", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Bruschette", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Piadelle", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crackers al riso", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Grissini grossi", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Pane", a: "", c: "Pane e Forno", pr: 1.80, no: "" }, { n: "Pane grattuggiato", a: "", c: "Pane e Forno", pr: 1.50, no: "" }, { n: "Pane integrale hamburger", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crostini insalate/vellutate", a: "28", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Taralli", a: "28", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Cioccolatini fondenti", a: "1", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Cioccolata nocciole Novi", a: "1", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Biscotti", a: "18", c: "Dolci e Snack", pr: 2.50, no: "Saracene, Bucaneve, Fagottini, Tre Marie" }, { n: "Digestives cioccolato", a: "18", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Fonzie", a: "28", c: "Dolci e Snack", pr: 1.50, no: "" }, { n: "Patatine", a: "28", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Biscotti per torta", a: "18", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Pop corn", a: "", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Cioccolata mandorle", a: "", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Crema Pistacchio", a: "", c: "Dolci e Snack", pr: 5.00, no: "" }, { n: "Crema cioccolato fondente", a: "22", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Marmellatine formaggi", a: "", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Mostarda", a: "", c: "Dolci e Snack", pr: 4.00, no: "" }, { n: "Cacao amaro", a: "29", c: "Farine e Ingredienti", pr: 3.00, no: "" }, { n: "Fecola di patate", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina di riso", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina integrale", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina manitoba/Caputo", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina 00", a: "29", c: "Farine e Ingredienti", pr: 1.00, no: "" }, { n: "Zucchero bianco", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Zucchero di canna", a: "29", c: "Farine e Ingredienti", pr: 1.80, no: "" }, { n: "Zucchero a velo", a: "", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Zucchero", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Vanillina", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Lievito pizza", a: "", c: "Farine e Ingredienti", pr: 0.50, no: "" }, { n: "Lievito dolci", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Colla di pesce", a: "", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Passata pizza", a: "14", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Aceto balsamico Due vittorie", a: "12", c: "Salse e Condimenti", pr: 3.50, no: "" }, { n: "Maionese", a: "12", c: "Salse e Condimenti", pr: 2.20, no: "" }, { n: "Maionese monoporzioni", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Salsa BBQ", a: "", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Aceto lavastoviglie", a: "12", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Funghi", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "In vasetto" }, { n: "Sottaceti", a: "", c: "Salse e Condimenti", pr: 2.00, no: "" }, { n: "Concentrato pomodoro", a: "", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Dadi Bauer", a: "14", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Pesto", a: "", c: "Salse e Condimenti", pr: 2.80, no: "" }, { n: "Curcuma", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Cumino", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Paprika", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Peperoncino oliera", a: "14", c: "Spezie", pr: 1.50, no: "" }, { n: "Chiodi di garofano", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Pepe da macinare", a: "14", c: "Spezie", pr: 3.00, no: "" }, { n: "Sale grosso", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Sale fino", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Tonno", a: "10", c: "Conserve", pr: 3.50, no: "" }, { n: "Tonno in vetro", a: "10", c: "Conserve", pr: 4.50, no: "" }, { n: "Acciughe", a: "10", c: "Conserve", pr: 3.00, no: "" }, { n: "Fagioli rossi", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Fagioli borlotti", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Pinoli", a: "", c: "Conserve", pr: 6.00, no: "" }, { n: "Olio cuore", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Olio con aglio", a: "10", c: "Olio", pr: 4.50, no: "" }, { n: "Olio oliva condire", a: "10", c: "Olio", pr: 6.50, no: "" }, { n: "Olio da cucina", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Mandorle sgusciate", a: "32", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Noci sgusciate", a: "32", c: "Frutta Secca", pr: 5.50, no: "" }, { n: "Anacardi", a: "", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Tortellini", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Veggy food", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Stracchini", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Ricottine", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Mozzarelle", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Sottilette Light", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Falafel", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Pasta sfoglia", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Pancetta cubetti", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Sfoglia pasticcio", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Burro", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Yogurt magro Tanja", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Yogurt per torta", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Yogurt per Michele", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Grana", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Grana da grattuggiare", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Busta grana", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Fiocchi di latte", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Gelato", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Gelato Loacker", a: "BF", c: "Banco Frigo", pr: 4.50, no: "" }, { n: "Maxibon", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Taleggio/Morlacco/Scamorza", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Ricotta", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Yogurt Vipiteno Magro", a: "BF", c: "Banco Frigo", pr: 3.50, no: "Frutti bosco, fragola, vaniglia" }, { n: "Pasta sfoglia senza glutine", a: "", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Mascarpone", a: "", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Panna per torta", a: "", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Prosciutto cotto", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Asiago", a: "", c: "Salumeria", pr: 4.00, no: "" }, { n: "Formaggio a fette", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Prosciutto crudo", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Provola/scamorza", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Brie", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Pecossi", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Salame", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Fette filanti s.lattosio", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Latte parz. scremato", a: "31", c: "Latte e Panna", pr: 1.60, no: "Brick rossi" }, { n: "Panna Light cucina", a: "31", c: "Latte e Panna", pr: 1.20, no: "" }, { n: "Besciamella s.glutine", a: "", c: "Latte e Panna", pr: 2.00, no: "" }, { n: "Sfoglia pasticcio s.glutine", a: "", c: "Latte e Panna", pr: 2.50, no: "" }, { n: "Uova", a: "31", c: "Uova", pr: 2.80, no: "" }, { n: "Salsiccia", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Petti di pollo", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Pollo", a: "", c: "Carne", pr: 7.00, no: "" }, { n: "Carne da grigliare", a: "", c: "Carne", pr: 10.00, no: "" }, { n: "Carne spezzatino", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Costicine", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Carne per ragù", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Hamburger", a: "", c: "Carne", pr: 6.00, no: "" }, { n: "Alette", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Cevapcici", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Pesce per sugo", a: "BP", c: "Banco Pesce", pr: 8.00, no: "" }, { n: "Gamberi", a: "BP", c: "Banco Pesce", pr: 12.00, no: "" }, { n: "Capesante", a: "BP", c: "Banco Pesce", pr: 15.00, no: "" }, { n: "Pesce da grigliare", a: "BP", c: "Banco Pesce", pr: 10.00, no: "" }, { n: "Salmone", a: "", c: "Pesce", pr: 12.00, no: "" }, { n: "Mele", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Banane", a: "", c: "Frutta", pr: 1.80, no: "" }, { n: "Mandarini", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Arance", a: "", c: "Frutta", pr: 2.20, no: "" }, { n: "Pere", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Lamponi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutti rossi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutta per torta", a: "", c: "Frutta", pr: 3.00, no: "" }, { n: "Limoni", a: "", c: "Frutta", pr: 1.50, no: "" }, { n: "Avocado", a: "", c: "Frutta", pr: 2.00, no: "" }, { n: "Patate", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Carote", a: "", c: "Verdura", pr: 1.20, no: "" }, { n: "Aglio", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Peperoni", a: "", c: "Verdura", pr: 3.00, no: "" }, { n: "Porro", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Finocchi", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Radicchio", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Zucchine", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Melanzane", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori passata", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Asparagi", a: "", c: "Verdura", pr: 3.50, no: "" }, { n: "Cipolle rosse", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Pomodorini", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Cipolle bianche", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Broccoli", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Cavolfiori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Spinaci", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Insalata", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Saponetta Nesti Firenze", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Elmex arancione", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Elmex verde", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Deodorante Dove", a: "11", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Crema mani L'Erboristica", a: "", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Sapone I provenzali", a: "9", c: "Igiene Persona", pr: 2.50, no: "" }, { n: "Sapone Fresh&Clean", a: "9", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Shampoo capelli mossi", a: "9", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Bagnoschiuma", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Labello", a: "", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Cotone struccante", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Rasoi", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Ceretta viso", a: "", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Crema dopo sole", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Acetone", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Fazzoletti", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Assorbenti giorno", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Assorbenti notte", a: "13", c: "Igiene Femminile", pr: 3.50, no: "" }, { n: "Salvaslip cotone", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Salvaslip perizoma", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Pastiglie lavastoviglie", a: "21", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Detersivo neonati Winni's", a: "", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Ammorbidente Chanteclair", a: "15", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Smacchiatore Omino Bianco", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Anticalcare Calgon", a: "15", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Detersivo piatti Svelto", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Spray sgrassante cucina", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Wc net candeggina", a: "17", c: "Pulizia Casa", pr: 2.50, no: "" }, { n: "Detersivo lavatrice Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Candeggina delicata", a: "15", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Candeggina", a: "15", c: "Pulizia Casa", pr: 1.50, no: "" }, { n: "Detersivo Perlana", a: "15", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Detersivo Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Sale lavastoviglie", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Viakal profumato", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Quasar vetri", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Quasar doccia", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray sgrassante bagno", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray multisuperficie", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Brillantante lavastoviglie", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Limone lavastoviglie", a: "", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Veleno formiche", a: "25", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Diavolina", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Carta igienica Sensitive", a: "", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Carta cucina Sensitive", a: "", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchetti 10L umido", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchi 46L plastica", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Guanti S piatti", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Spugne Vileda", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Pellicola trasparente", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchetti freezer piccoli", a: "21", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchetti freezer medi", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Vaschette freezer", a: "21", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Tovaglioli FATO grigi", a: "30", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Roll pelucchi", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Panno vetri Vileda", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Spugne Glitzi", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Spugne piatte", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Guanti S pulizie", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchi 50x60", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchi 40L pannolini", a: "19", c: "Carta e Casa", pr: 3.50, no: "" }, { n: "Sacchi 80L secco", a: "19", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Sacchetti di carta", a: "", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Carta forno", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Fiocchetti regalo", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Carta da regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Etichette", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Sacchetti regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Spruzzino", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Coperchi vasetti 70mm", a: "", c: "Regali e Varie", pr: 2.50, no: "" }, { n: "Pannolini", a: "22", c: "Bambini", pr: 8.00, no: "" }, { n: "Magretti", a: "0", c: "Animali", pr: 3.00, no: "" }, { n: "Ossetti", a: "", c: "Animali", pr: 3.00, no: "" }, { n: "Crocchette Churro", a: "27", c: "Animali", pr: 10.00, no: "Miglior cane Active" }, { n: "Crocchette Sancho", a: "27", c: "Animali", pr: 8.00, no: "Miglior gatto sterilizzato" }, { n: "Pile AA", a: "4", c: "Varie", pr: 4.00, no: "" }, { n: "Semi giardino", a: "", c: "Varie", pr: 3.00, no: "" }, { n: "Terriccio acidofile", a: "", c: "Varie", pr: 5.00, no: "" }];
-        const APP_VERSION = '1.17.2';
+        const APP_VERSION = '1.18.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -4021,7 +4030,7 @@
             }
 
             el.innerHTML = filtered.map(p => {
-                const aisleClass = p.a === 'BF' ? 'bf' : p.a === 'BP' ? 'bp' : p.a === '' ? 'em' : '';
+                const aisleClass = p.a === '' ? 'em' : aisleClassOf(p.a);
                 const cartQty = cart[p.id]?.qty || 0;
                 return '<div class="pc">'
                     + '<div class="inf">'
@@ -4117,13 +4126,14 @@
             if (freeModeActive()) {
                 const r = getFreeRoute();
                 if (r) {
-                    const key = (aisle === 'BF' || aisle === 'BP') ? aisle : String(parseInt(aisle));
+                    const key = isZoneCode(aisle) ? aisle : String(parseInt(aisle));
                     if (r.rank[key] != null) return r.rank[key];
                 }
             }
             if (aisle === '') return 9990;
             if (aisle === 'BF') return 9991;
             if (aisle === 'BP') return 9992;
+            if (isZoneCode(aisle)) return 9993 + (aisle.charCodeAt(0) * 100 + (aisle.charCodeAt(1) || 0)) / 100000;   // altre zone: dopo i banchi, in ordine alfabetico
             const n = parseInt(aisle);
             if (isNaN(n)) return 9989;
             if (n < 1) return n - 1;
@@ -4139,10 +4149,33 @@
             return row * aisleCols + (row % 2 === 0 ? col : (aisleCols - 1 - col));
         }
 
+        // === Zone e banchi ==================================================
+        // Una ZONA è qualunque sigla di corsia che inizia con una lettera (BF, BP,
+        // FV, GASTRO…): un'area piena da raggiungere, posizionabile sulla piantina
+        // come i banchi. Le sigle note hanno icona, nome e colore; le altre usano
+        // la sigla. Le corsie vere iniziano con un numero.
+        const ZONES = {
+            BF: ['🧊', 'Banco Frigo', '#7B1FA2'],
+            BP: ['🐟', 'Banco Pesce', '#00838F'],
+            FV: ['🥬', 'Frutta e Verdura', '#2E7D32'],
+            PN: ['🥖', 'Panetteria', '#8D6E63'],
+            GA: ['🧀', 'Gastronomia', '#C84300'],
+            MA: ['🥩', 'Macelleria', '#B71C1C'],
+            SU: ['❄️', 'Surgelati', '#1565C0']
+        };
+        function isZoneCode(a) { return /^[A-Za-z]/.test(String(a == null ? '' : a)); }
+        function zoneIcon(a) { return ZONES[a] ? ZONES[a][0] : '🏷️'; }
+        function zoneName(a) { return ZONES[a] ? ZONES[a][1] : 'Zona ' + a; }
+        function zoneColor(a) { return ZONES[a] ? ZONES[a][2] : '#5D4037'; }
+        function aisleClassOf(a) { return a === 'BF' ? 'bf' : a === 'BP' ? 'bp' : isZoneCode(a) ? 'zn' : ''; }
+        // Zone presenti tra i prodotti (oltre ai due banchi sempre disponibili)
+        function zoneCodesInUse() {
+            return [...new Set(['BF', 'BP'].concat(products.map(p => p.a).filter(isZoneCode)))].sort();
+        }
+
         function aisleLabel(aisle) {
-            return aisle === 'BF' ? '🧊 Banco Frigo'
-                : aisle === 'BP' ? '🐟 Banco Pesce'
-                : aisle === '' ? '📍 Senza corsia'
+            return aisle === '' ? '📍 Senza corsia'
+                : isZoneCode(aisle) ? zoneIcon(aisle) + ' ' + zoneName(aisle)
                 : '🛒 Corsia ' + aisle;
         }
 
@@ -4170,7 +4203,7 @@
                 const r = getFreeRoute();
                 if (r) {
                     const a = item.a || '';
-                    const key = (a === 'BF' || a === 'BP') ? a : String(parseInt(a));
+                    const key = isZoneCode(a) ? a : String(parseInt(a));
                     const se = rank[item.se] != null ? item.se : 'C';   // default Centro
                     const sr = r.sectorRank[key];
                     if (sr && sr[se] != null) return sr[se];
@@ -4262,7 +4295,7 @@
             }
 
             aisles.forEach(aisle => {
-                const aisleClass = aisle === 'BF' ? 'bf' : aisle === 'BP' ? 'bp' : aisle === '' ? 'na' : '';
+                const aisleClass = aisle === '' ? 'na' : aisleClassOf(aisle);
                 h += '<div class="as"><div class="ah"><span class="ahb ' + aisleClass + '">' + (aisle || '—') + '</span>' + aisleLabel(aisle) + '</div>';
 
                 groups[aisle].forEach(item => {
@@ -5896,6 +5929,10 @@
             if (freeModeActive()) return renderMapTabFree();
             const shapes = seedFreeShapes(true);
             const lc = freeListCounts();
+            // La griglia non ha posizioni per banchi e zone: quelli con prodotti in
+            // Lista si disegnano in fila lungo il lato Nord, visitati a fine giro.
+            Object.keys(lc.secs).filter(isZoneCode).sort((a, b) => aisleOrder(a) - aisleOrder(b)).slice(0, 7)
+                .forEach((z, i) => shapes.push({ n: z, x: 6 + i * 50, y: 2, w: 44, h: 16 }));
             const placed = new Set(shapes.map(sh => String(sh.n)));
             const stops = [];
             Object.keys(lc.secs).filter(k => placed.has(k)).forEach(k => ['I', 'C', 'F'].forEach(se => { if (lc.secs[k][se]) stops.push({ key: k, se }); }));
@@ -5911,7 +5948,7 @@
         let freeSel = -1;
         let freeDrag = null;     // {idx, mode:'move'|'resize', sx, sy, ox, oy, ow, oh, scale}
 
-        function freeShapeLabel(n) { return n === 'BF' ? '🧊' : n === 'BP' ? '🐟' : String(n); }
+        function freeShapeLabel(n) { return isZoneCode(n) ? (ZONES[n] ? ZONES[n][0] : String(n)) : String(n); }
 
         // Prima apertura: converte la disposizione a griglia in forme libere
         // Converte la disposizione a griglia in forme libere, SEMPRE senza sovrapposizioni:
@@ -5982,12 +6019,12 @@
         function freeUnplaced() {
             const placed = new Set(freeShapes.map(s => String(s.n)));
             const list = allAisleNumbers().filter(n => !placed.has(String(n))).map(String);
-            ['BF', 'BP'].forEach(z => { if (!placed.has(z)) list.push(z); });
+            zoneCodesInUse().forEach(z => { if (!placed.has(z)) list.push(z); });
             return list;
         }
 
         function freeAddShape(n) {
-            const isZone = n === 'BF' || n === 'BP';
+            const isZone = isZoneCode(n);
             freeShapes.push(isZone
                 ? { n: n, x: 16, y: 16, w: 64, h: 44 }                       // zona quadrata
                 : { n: parseInt(n), x: 16, y: FREE_H - 120, w: 24, h: 96 }); // corsia lunga verticale
@@ -6066,10 +6103,10 @@
 
         function renderFreeEditor() {
             const present = presentAisleSet();
-            let h = '<div class="amap-sub">Trascina per spostare · quadratino arancione per ridimensionare · ↻ ruota.<br>Negozio 3:2, Est a destra, 🚪 ingresso a Sud-Est.<br>Disegna le <b>corsie</b> come le strade in cui cammini: gli scaffali compaiono da soli sui fianchi. I <b>banchi</b> (🧊 🐟) sono aree piene a cui ci si ferma davanti.</div>';
+            let h = '<div class="amap-sub">Trascina per spostare · quadratino arancione per ridimensionare · ↻ ruota.<br>Negozio 3:2, Est a destra, 🚪 ingresso a Sud-Est.<br>Disegna le <b>corsie</b> come le strade in cui cammini: gli scaffali compaiono da soli sui fianchi. I <b>banchi e le zone</b> (🧊 🐟 🥬 e ogni sigla con lettere, es. FV) sono aree piene a cui ci si ferma davanti.</div>';
             h += '<div class="fed-canvas" id="fedCv" onpointerdown="if(event.target===this){freeSel=-1;refreshFreeSel();}">';
             freeShapes.forEach((s, i) => {
-                const isZone = s.n === 'BF' || s.n === 'BP';
+                const isZone = isZoneCode(s.n);
                 const on = !isZone && present.has(parseInt(s.n));
                 h += '<div class="fed-shape' + (isZone ? ' zone' : '') + (on ? ' on' : '') + (i === freeSel ? ' sel' : '')
                     + '" id="fedS-' + i + '" style="left:' + (s.x / FREE_W * 100) + '%;top:' + (s.y / FREE_H * 100) + '%;width:' + (s.w / FREE_W * 100) + '%;height:' + (s.h / FREE_H * 100) + '%"'
@@ -6088,7 +6125,7 @@
             const un = freeUnplaced();
             if (un.length) {
                 h += '<div class="aed-palrow"><div class="aed-pallabel">Da posizionare:</div><div class="aed-palette">'
-                    + un.map(n => '<div class="aed-cell' + (n === 'BF' || n === 'BP' ? '' : (present.has(parseInt(n)) ? ' on' : ' off')) + '" onclick="freeAddShape(\'' + n + '\')">' + freeShapeLabel(n) + '</div>').join('')
+                    + un.map(n => '<div class="aed-cell' + (isZoneCode(n) ? '' : (present.has(parseInt(n)) ? ' on' : ' off')) + '" onclick="freeAddShape(\'' + n + '\')" title="' + escapeHtml(isZoneCode(n) ? zoneName(n) : 'Corsia ' + n) + '">' + freeShapeLabel(n) + '</div>').join('')
                     + '</div></div>';
             }
             h += '<div class="aed-order">In modalità libera la Lista e la Mappa seguono il percorso più breve calcolato sulla tua disposizione: si cammina dentro le corsie e si passa dalle testate.</div>';
@@ -6119,7 +6156,7 @@
         const SHELF_T = 8;        // spessore di uno scaffale isolato
         const SHELF_GAP = 64;     // sotto questa distanza due corsie parallele condividono lo scaffale
 
-        function isZoneShape(sh) { return sh.n === 'BF' || sh.n === 'BP'; }
+        function isZoneShape(sh) { return isZoneCode(sh.n); }
         // Orientamento di una corsia: 'v' (Sud-Nord), 'h' (Est-Ovest) oppure 'o'
         // per le aree quasi quadrate, che restano spazio aperto senza scaffali.
         function aisleAxis(sh) {
@@ -6493,7 +6530,7 @@
         // Tappa di un prodotto: corsia ("3"), banco ("BF"/"BP") o null se senza corsia
         function stopKeyOf(p) {
             const a = effectiveAisle(p), n = parseInt(a);
-            return (a === 'BF' || a === 'BP') ? a : (!isNaN(n) && n >= 1 ? String(n) : null);
+            return isZoneCode(a) ? a : (!isNaN(n) && n >= 1 ? String(n) : null);
         }
         function stopSectorOf(p) { return (p.se === 'I' || p.se === 'C' || p.se === 'F') ? p.se : 'C'; }   // default Centro
 
@@ -6602,11 +6639,11 @@
                 else s += '<rect x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '" fill="none" stroke="#CFCFCF" stroke-dasharray="3 4"/>';
             });
             zones.forEach(sh => {
-                const key = String(sh.n), col = key === 'BF' ? '#7B1FA2' : '#00838F';
+                const key = String(sh.n), col = zoneColor(key);
                 s += '<rect x="' + sh.x + '" y="' + sh.y + '" width="' + sh.w + '" height="' + sh.h + '" rx="4" fill="' + col + '"/>';
                 const big = sh.w >= 56 && sh.h >= 30;
-                s += '<text x="' + (sh.x + sh.w / 2) + '" y="' + (sh.y + sh.h / 2 + (big ? -1 : 4)) + '" text-anchor="middle" font-size="12">' + freeShapeLabel(key) + '</text>';
-                if (big) s += '<text x="' + (sh.x + sh.w / 2) + '" y="' + (sh.y + sh.h / 2 + 11) + '" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">' + (key === 'BF' ? 'BANCO FRIGO' : 'BANCO PESCE') + '</text>';
+                s += '<text x="' + (sh.x + sh.w / 2) + '" y="' + (sh.y + sh.h / 2 + (big ? -1 : 4)) + '" text-anchor="middle" font-size="' + (ZONES[key] ? 12 : 9) + '" font-weight="700" fill="#fff">' + escapeHtml(freeShapeLabel(key)) + '</text>';
+                if (big) s += '<text x="' + (sh.x + sh.w / 2) + '" y="' + (sh.y + sh.h / 2 + 11) + '" text-anchor="middle" font-size="7.5" font-weight="700" fill="#fff">' + escapeHtml(zoneName(key).toUpperCase()) + '</text>';
             });
             // percorso
             const door = [FREE_W - 18, FREE_H + 8];
@@ -6659,13 +6696,13 @@
                     ? pieces + (pieces === 1 ? ' pezzo' : ' pezzi') + ' in ' + r.order.length + (r.order.length === 1 ? ' tappa' : ' tappe') + ' · circa ' + meters + ' m ' + (r.here ? 'ancora da fare' : 'andata e ritorno') + '.'
                     : 'Nessun percorso: la Lista non ha prodotti posizionati sulla piantina.') + '</div>'
                 + freeSvg({ shapes: o.shapes, route: r })
-                + '<div class="map-key"><span><i style="background:#fff;border:1px solid #bbb"></i>corsia</span><span><i style="background:#8D8D8D"></i>scaffali</span><span><i style="background:#7B1FA2"></i>banco</span><span><i style="background:#FF6F00"></i>percorso</span>'
+                + '<div class="map-key"><span><i style="background:#fff;border:1px solid #bbb"></i>corsia</span><span><i style="background:#8D8D8D"></i>scaffali</span><span><i style="background:#7B1FA2"></i>banco o zona</span><span><i style="background:#FF6F00"></i>percorso</span>'
                 + (r && r.here ? '<span><i style="background:#1565C0;border-radius:50%;width:10px"></i>sei qui</span>' : '') + '</div>';
             if (r) {
                 h += '<div class="map-steps">' + r.order.map((st, i) => {
                     const items = Object.entries(cart).map(([id, d]) => ({ p: products.find(x => x.id === id), q: d.qty || 1 }))
                         .filter(x => x.p && stopKeyOf(x.p) === st.key && stopSectorOf(x.p) === st.se);
-                    const isZone = st.key === 'BF' || st.key === 'BP';
+                    const isZone = isZoneCode(st.key);
                     return '<div class="map-step' + (i === 0 ? ' nx' : '') + '"><b>' + (i + 1) + '</b><div><div class="ms-t">' + aisleLabel(st.key)
                         + (isZone ? '' : ' · ' + sectorLabel(st.se)) + (i === 0 ? ' <em>prossima</em>' : '') + '</div>'
                         + '<div class="ms-d">' + items.map(x => escapeHtml(x.p.n) + (x.q > 1 ? ' ×' + x.q : '') + (x.p.a ? '' : ' ❓')).join(', ') + '</div></div></div>';
