@@ -2,7 +2,7 @@ const { open } = require('./lib');
 (async () => {
   const { p, ok, done } = await open({ cart: [0, 1, 2, 3, 4, 5, 6, 7] });
   const st = () => p.evaluate(() => ({ on: shop.on, done: shop.done, rows: document.querySelectorAll('#lC .li').length, bar: document.querySelector('#shopBar .sb-t') ? document.querySelector('#shopBar .sb-t').textContent : '', shown: getComputedStyle(shopBar).display }));
-  await p.tap('.shop-start'); await p.waitForTimeout(400);
+  await p.tap('#dockGo'); await p.waitForTimeout(400);
   let s = await st();
   ok('avvio: barra "Prossimo" visibile, 0 di 8', s.on && s.done === 0 && s.rows === 8 && s.bar === 'Prossimo · presi 0 di 8' && s.shown === 'block', s);
   ok('controlli secondari nascosti nelle righe', await p.evaluate(() => !document.querySelector('#lC .qc') && !document.querySelector('#lC .li-more')));

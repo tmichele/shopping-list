@@ -18,7 +18,7 @@ const { open } = require('./lib');
   const inA = (a, n) => (rows.find(r => r.aisle === a) || { items: [] }).items.includes(n);
   ok('la voce compare nella corsia dedotta (marcata)', inA('3', 'Latte scremato*') && inA('9', 'Sgrassatore*'), rows);
   ok('e anche nel gruppo Senza corsia', inA('—', 'Latte scremato') && inA('—', 'Sgrassatore') && inA('—', 'Zzz qqq'));
-  ok('il conteggio prodotti non raddoppia', await p.evaluate(() => document.querySelector('.lsr .sv').textContent === '5' && lB.textContent === '5'));
+  ok('il conteggio prodotti non raddoppia', await p.evaluate(() => document.querySelector('.ls-strip b').textContent === '5' && lB.textContent === '5'));
   ok('prodotti con corsia vera: nessuna voce doppia', await p.evaluate(() => document.querySelectorAll('#lC .li[data-id="p0"]').length === 1));
   // mappa: la corsia dedotta è una tappa
   ok('la Mappa passa dalla corsia dedotta', await p.evaluate(() => { goToTab('map'); const t = [...document.querySelectorAll('.map-step')].map(e => e.textContent); goToTab('list'); return t.some(x => x.includes('Corsia 9') && x.includes('Sgrassatore ❓')); }));
