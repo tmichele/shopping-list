@@ -11,7 +11,7 @@ const { open } = require('./lib');
   await p.evaluate(() => goToTab('map')); await p.waitForTimeout(300);
   // --- libera ---
   await p.evaluate(() => { enterFreeEdit(); freeAddShape('BF'); saveFreeLayout(); closeModal('aisleM'); goToTab('map'); }); await p.waitForTimeout(500);
-  const f = await p.evaluate(() => { const r = getFreeRoute(); goToTab('list'); const list = [...document.querySelectorAll('#lC .ahb')].map(e => e.textContent); goToTab('map'); return { steps: [...document.querySelectorAll('.map-step .ms-t')].map(e => e.textContent), names: [...document.querySelectorAll('.map-step .ms-d')].map(e => e.textContent), keys: r.order.map(o => o.key), list, here: r.here }; });
+  const f = await p.evaluate(() => { const r = getFreeRoute(); goToTab('list'); const list = [...document.querySelectorAll('#lC .ahb')].map(e => e.textContent); goToTab('map'); return { steps: [...document.querySelectorAll('.map-step .ms-t')].map(e => e.textContent), names: [...document.querySelectorAll('.map-step .ms-item span')].map(e => e.textContent), keys: r.order.map(o => o.key), list, here: r.here }; });
   ok('libera: elenco tappe con prodotti e quantità', f.steps.length === f.keys.length && f.names.some(n => n.includes('Birra Moretti ×6')), f.names);
   ok('libera: la prima tappa è marcata "prossima"', f.steps[0].includes('prossima'));
   ok('libera: la Lista segue l\'ordine delle tappe', JSON.stringify([...new Set(f.keys)]) === JSON.stringify(f.list.filter(x => x !== '—')), [f.keys, f.list]);
