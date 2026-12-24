@@ -23,5 +23,16 @@ A **ogni nuova PR** incrementare la costante `APP_VERSION` in `index.html`
 - Non aprire una PR se non richiesto esplicitamente.
 
 ## Verifiche
-- Lo script JS è inline in `index.html`. Per un controllo sintattico veloce:
-  estrarre il blocco `<script>` più lungo e lanciare `node --check`.
+- **Test automatici**: `npm test` (oppure `node tests/run.js [filtro]`). Esegue il controllo
+  sintattico dello script inline e tutte le suite in `tests/*.test.js`, che aprono l'app in
+  un Chromium headless a dimensione telefono con dati di prova. Serve `playwright`
+  (`npm install`, poi `npx playwright install chromium` se il browser non c'è).
+- Le stesse suite girano in GitHub Actions a ogni PR e a ogni push su `main`
+  (`.github/workflows/test.yml`).
+- **Ogni modifica al comportamento va accompagnata da un test** in `tests/`: una suite nuova
+  o un controllo in più in una esistente. L'harness è `tests/lib.js` (`open()` apre l'app,
+  `ok()` registra un controllo, `done()` chiude).
+- Firebase non è raggiungibile dai test: le suite che ne hanno bisogno simulano il database
+  in memoria (vedi `shared-presence.test.js` e `stores-database.test.js`).
+- Controllo sintattico veloce senza browser: estrarre il blocco `<script>` più lungo e
+  lanciare `node --check`.

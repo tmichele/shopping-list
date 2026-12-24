@@ -1,0 +1,11 @@
+{
+  "name": "shopping-list",
+  "private": true,
+  "description": "Lista Spesa: PWA in un solo file. Questo package.json serve solo ai test.",
+  "scripts": {
+    "test": "node tests/run.js"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

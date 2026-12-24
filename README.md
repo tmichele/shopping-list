@@ -143,3 +143,13 @@ Su Android: Chrome → menu ⋮ → "Aggiungi a schermata Home"
 
 ## 📄 Licenza
 Uso personale gratuito. Creato con ❤️
+
+## 🧪 Test
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+Le suite in `tests/` aprono l'app in un browser headless a dimensione telefono e verificano le funzioni principali. Girano anche in automatico a ogni pull request.
