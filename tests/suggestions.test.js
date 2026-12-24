@@ -1,0 +1,24 @@
+const { open } = require('./lib');
+(async () => {
+  const { p, ok, done } = await open({ cart: [3], flags: ['suggestTab'] });
+  ok('badge sul tab Suggeriti', await p.evaluate(() => sB.textContent === '5'), await p.evaluate(() => sB.textContent));
+  await p.evaluate(() => goToTab('list')); await p.waitForTimeout(300);
+  ok('avviso "è ora di fare la spesa" nella Lista', await p.evaluate(() => document.querySelector('.remind-d')?.textContent.startsWith('5 prodotti')), await p.evaluate(() => document.querySelector('.remind-d')?.textContent));
+  await p.tap('.remind-add'); await p.waitForTimeout(400);
+  ok('"Aggiungi tutti" dall\'avviso: 5 prodotti in più', await p.evaluate(() => Object.keys(cart).length === 6 && !document.querySelector('.remind')));
+  await p.tap('.toast-act'); await p.waitForTimeout(400);
+  ok('Annulla li toglie e l\'avviso torna', await p.evaluate(() => Object.keys(cart).length === 1 && !!document.querySelector('.remind')));
+  await p.tap('.remind-a button:last-child'); await p.waitForTimeout(200);
+  ok('"Non oggi" nasconde l\'avviso', await p.evaluate(() => !document.querySelector('.remind')));
+  await p.reload(); await p.waitForTimeout(600); await p.evaluate(() => goToTab('list'));
+  ok('resta nascosto per oggi dopo la ricarica', await p.evaluate(() => !document.querySelector('.remind')));
+  await p.evaluate(() => goToTab('suggest')); await p.waitForTimeout(300);
+  ok('pulsante "Aggiungi tutti" nei Suggeriti', await p.evaluate(() => document.querySelector('#suC .shop-start')?.textContent.includes('(5)')));
+  await p.tap('#suC .shop-start'); await p.waitForTimeout(400);
+  ok('tutti in lista, pulsante sparito, badge azzerato', await p.evaluate(() => Object.keys(cart).length === 6 && !document.querySelector('#suC .shop-start') && sB.textContent === ''));
+  await p.evaluate(() => { showSettings(); }); await p.waitForTimeout(200);
+  ok('interruttore promemoria attivo di default', await p.evaluate(() => remI.checked));
+  await p.tap('#remI'); await p.evaluate(() => { localStorage.removeItem('remDismiss'); Object.keys(cart).forEach(k => delete cart[k]); hideSettings(); goToTab('list'); });
+  ok('promemoria spento: nessun avviso', await p.evaluate(() => !document.querySelector('.remind')));
+  await done();
+})();

@@ -1,0 +1,20 @@
+const { open } = require('./lib');
+(async () => {
+  const { p, ok, done } = await open({ flags: ['suggestTab', 'mapTab'] });
+  const tabs = () => p.evaluate(() => [...document.querySelectorAll('.tab')].filter(t => t.offsetParent).map(t => t.textContent.replace(/[^A-Za-z]/g, '')).join());
+  ok('di default il tab Dispensa c\'è', (await tabs()) === 'Catalogo,Suggeriti,Lista,Mappa,Dispensa' && await p.evaluate(() => document.querySelector('#lC .ab.dp') !== null));
+  await p.evaluate(() => { goToTab('pantry'); showSettings(); });
+  ok('interruttore acceso nelle Impostazioni', await p.evaluate(() => paI.checked));
+  await p.tap('#paI'); await p.waitForTimeout(200);
+  ok('spento: tab nascosto, Lista al centro', (await tabs()) === 'Catalogo,Suggeriti,Lista,Mappa');
+  await p.evaluate(() => hideSettings()); await p.waitForTimeout(200);
+  ok('ero sulla Dispensa: torno alla Lista', await p.evaluate(() => currentTab === 'list' && !paP.classList.contains('active')));
+  ok('spariscono le note "in dispensa" dalla Lista', await p.evaluate(() => document.querySelector('#lC .ab.dp') === null));
+  await p.tap('#lC .ck'); await p.waitForTimeout(600);
+  ok('gli acquisti continuano ad aggiornare le giacenze', await p.evaluate(() => pantry.p1 && pantry.p1.qty === 1));
+  await p.reload(); await p.waitForTimeout(600);
+  ok('la scelta resta dopo la ricarica', (await tabs()) === 'Catalogo,Suggeriti,Lista,Mappa');
+  await p.evaluate(() => { showSettings(); }); await p.tap('#paI'); await p.waitForTimeout(200);
+  ok('riacceso: tab e giacenze tornano', (await tabs()).endsWith('Dispensa') && await p.evaluate(() => { hideSettings(); goToTab('pantry'); return document.querySelectorAll('#paC .qv').length >= 2; }));
+  await done();
+})();

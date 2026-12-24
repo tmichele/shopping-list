@@ -1,0 +1,84 @@
+const fs = require('fs');
+const { routeModule } = require('./lib');
+const mod = routeModule();
+const store = {};
+global.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+global.FREE_W = 360; global.FREE_H = 240;
+global.freeModeActive = () => true; global.render = () => {}; global.toast = () => {};
+global.products = []; global.cart = {}; global.aisleFreeLayout = null; global.shop = { on: false }; global.diceCoeff = () => 0; global.isZoneCode = a => /^[A-Za-z]/.test(String(a == null ? '' : a));
+eval(mod + `
+global.T = { freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
+let fails = 0;
+const ok = (name, cond, extra) => { console.log((cond ? '  ✔ ' : '  ✘ ') + name + (extra !== undefined ? ' → ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
+const inRect = (p, r, m = 0) => p[0] >= r.x - m && p[0] <= r.x + r.w + m && p[1] >= r.y - m && p[1] <= r.y + r.h + m;
+const pathClear = (pts, world) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / Math.max(1, n), y = a[1] + (b[1] - a[1]) * k / Math.max(1, n); if (world.blocked[Math.min(59, Math.floor(y / 4)) * 90 + Math.min(89, Math.floor(x / 4))]) return [x, y]; } } return null; };
+const setList = items => { products = items.map((it, i) => ({ id: 'p' + i, n: 'P' + i, a: String(it[0]), se: it[1] || '' })); cart = {}; products.forEach(p => { cart[p.id] = { qty: 1 }; }); T.clear(); };
+
+// Piantina del bozzetto: 4 colonne da 2 corsie, corsia 9 isolata, banco frigo
+const shapes = [{n:1,x:297,y:124,w:28,h:88},{n:2,x:297,y:28,w:28,h:88},{n:3,x:232,y:124,w:28,h:88},{n:4,x:232,y:28,w:28,h:88},{n:5,x:167,y:124,w:28,h:88},{n:6,x:167,y:28,w:28,h:88},{n:7,x:102,y:124,w:28,h:88},{n:8,x:102,y:28,w:28,h:88},{n:9,x:37,y:72,w:28,h:96},{n:'BF',x:16,y:16,w:64,h:44}];
+aisleFreeLayout = { shapes };
+const world = T.freeWorld(shapes);
+const cellOf = (x, y) => Math.floor(y / 4) * 90 + Math.floor(x / 4);
+
+console.log('Modello');
+ok('dentro una corsia si cammina', !world.blocked[cellOf(311, 170)]);
+ok('tra due corsie parallele vicine è scaffale pieno', world.blocked[cellOf(215, 170)] === 1 && world.blocked[cellOf(280, 60)] === 1);
+ok('il banco è pieno', world.blocked[cellOf(48, 38)] === 1);
+ok('il corridoio di testa tra le due file resta aperto', !world.blocked[cellOf(215, 120)]);
+ok('fianco esterno della corsia 1 = scaffale', world.blocked[cellOf(329, 170)] === 1);
+
+console.log('Percorso');
+setList([[1, 'I'], [3, 'C'], [4, 'I'], [5, ''], [7, 'F'], [9, 'C'], ['BF', '']]);
+const r = T.getFreeRoute();
+ok('percorso calcolato con 7 tappe', r && r.order.length === 7, r && r.order.map(o => o.key + o.se));
+const all = r.polyPts.concat(r.returnPts || []);
+ok('il tracciato non attraversa mai scaffali o banchi', pathClear(r.polyPts, world) === null && pathClear(r.returnPts, world) === null, pathClear(r.polyPts, world));
+const sh = k => shapes.find(s => String(s.n) === k);
+const aisleStops = r.order.filter(o => o.key !== 'BF');
+ok('ogni sosta di corsia è DENTRO la corsia', aisleStops.every(o => inRect(o.p, sh(o.key))), aisleStops.filter(o => !inRect(o.p, sh(o.key))));
+ok('ogni sosta è al centro della corsia', aisleStops.every(o => Math.abs(o.p[0] - (sh(o.key).x + 14)) <= 2), aisleStops.map(o => [o.key, o.p[0]]));
+const yOf = (k, se) => r.order.find(o => o.key === k && o.se === se).p[1];
+ok('Inizio = terzo Sud, Centro = metà, Fine = terzo Nord', yOf('1', 'I') > 124 + 58 && Math.abs(yOf('3', 'C') - 168) <= 4 && yOf('7', 'F') < 124 + 30 && Math.abs(yOf('5', 'C') - 168) <= 4, [yOf('1', 'I'), yOf('3', 'C'), yOf('7', 'F')]);
+const bf = r.order.find(o => o.key === 'BF');
+ok('la sosta del banco è davanti al banco, non dentro', !inRect(bf.p, sh('BF'), -1) && inRect(bf.p, sh('BF'), 8), bf.p);
+ok('solo tratti orizzontali o verticali (si seguono i corridoi)', all.every((p, i) => i === 0 || p[0] === all[i - 1][0] || p[1] === all[i - 1][1] || all[i - 1] === r.polyPts[r.polyPts.length - 1]));
+ok('lunghezza stimata presente', r.dist > 0, r.dist);
+
+console.log('Si passa solo dalle testate');
+const f5 = T.freeField(world, T.freeAisleTargets(world, sh('5'), 'C'));
+const from3 = f5.steps[T.freeAisleTargets(world, sh('3'), 'C')[0]];
+const turns = pts => { let t = 0; for (let i = 1; i < pts.length - 1; i++) t++; return t; };
+// centro 3 → centro 5: in linea d'aria 65 unità (16 celle), ma bisogna uscire dalla testata e rientrare
+ok('da centro corsia 3 a centro corsia 5 non si taglia lo scaffale', from3 >= 16 + 2 * 10, from3);
+
+console.log('Ordine');
+setList([[1, 'C'], [3, 'C'], [5, 'C']]);
+const o1 = T.getFreeRoute().order.map(o => o.key).join('');
+ok('ordine ottimizzato dall\'ingresso a Sud-Est', o1 === '135' || o1 === '531', o1);
+delete cart.p0; const o2 = T.getFreeRoute().order.map(o => o.key).join('');
+ok('togliere un prodotto non riordina', o2 === o1.replace('1', ''), o2);
+
+console.log('Casi particolari');
+// corsia orizzontale
+aisleFreeLayout = { shapes: [{ n: 1, x: 100, y: 100, w: 120, h: 24 }, { n: 2, x: 100, y: 160, w: 120, h: 24 }] };
+setList([[1, 'I'], [1, 'F'], [2, '']]);
+let rr = T.getFreeRoute(), w2 = T.freeWorld(aisleFreeLayout.shapes);
+const hx = se => rr.order.find(o => o.key === '1' && o.se === se).p[0];
+ok('corsia orizzontale: Inizio a Est, Fine a Ovest, sosta al centro', hx('I') > 180 && hx('F') < 140 && rr.order.every(o => inRect(o.p, aisleFreeLayout.shapes.find(s => String(s.n) === o.key))), [hx('I'), hx('F')]);
+ok('corsia orizzontale: scaffale tra le due, tracciato libero', w2.blocked[cellOf(160, 140)] === 1 && pathClear(rr.polyPts, w2) === null);
+// area quadrata: spazio aperto, nessuno scaffale
+aisleFreeLayout = { shapes: [{ n: 1, x: 100, y: 80, w: 60, h: 60 }] };
+setList([[1, '']]); rr = T.getFreeRoute();
+ok('corsia quadrata: area aperta senza scaffali, sosta al centro', T.freeShelfRects(aisleFreeLayout.shapes).length === 0 && Math.abs(rr.order[0].p[0] - 130) <= 4 && Math.abs(rr.order[0].p[1] - 110) <= 4, rr.order[0].p);
+// corsia chiusa su entrambe le testate da due banchi: non deve bloccarsi
+aisleFreeLayout = { shapes: [{ n: 1, x: 100, y: 80, w: 24, h: 80 }, { n: 'BF', x: 84, y: 60, w: 56, h: 20 }, { n: 'BP', x: 84, y: 160, w: 56, h: 20 }] };
+setList([[1, ''], ['BF', '']]); rr = T.getFreeRoute();
+ok('corsia irraggiungibile: nessun errore, tappa comunque in elenco', rr && rr.order.length === 2);
+// tante corsie strette e affiancate (seed da 20 corsie)
+const many = []; for (let c = 0; c < 10; c++) for (let k = 0; k < 2; k++) many.push({ n: c * 2 + k + 1, x: 344 - (c + 1) * 32 + 8, y: k ? 24 : 128, w: 16, h: 88 });
+aisleFreeLayout = { shapes: many };
+setList(many.map(m => [m.n, '']));
+const t0 = Date.now(); rr = T.getFreeRoute(); const ms = Date.now() - t0, w3 = T.freeWorld(many);
+ok('20 corsie strette: tutte raggiunte, tracciato libero', rr.order.length === 20 && pathClear(rr.polyPts, w3) === null && rr.order.every(o => inRect(o.p, many.find(s => String(s.n) === o.key))));
+ok('tempo di calcolo accettabile', ms < 400, ms + ' ms');
+console.log(fails ? 'FALLITI: ' + fails : 'TUTTO OK'); process.exit(fails ? 1 : 0);
