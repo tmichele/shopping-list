@@ -1,4 +1,4 @@
-const { open } = require('./lib');
+const { open, answer } = require('./lib');
 (async () => {
   const { p, ok, done } = await open({ cart: [0, 1, 2] });
   const pos = id => p.evaluate(id => { const x = products.find(q => q.id === id); return x.a + '|' + (x.se || ''); }, id);
@@ -9,8 +9,7 @@ const { open } = require('./lib');
   // piantina del negozio principale: 4 corsie per fila
   await p.evaluate(() => { showSettings(); aColsI.value = 4; saveAisleCols(); });
   // nuovo negozio
-  p.once('dialog', d => d.accept('Coop via Roma'));
-  await p.evaluate(() => addStore()); await p.waitForTimeout(300);
+  await p.evaluate(() => { addStore(); }); await answer(p, 'Coop via Roma'); await p.waitForTimeout(300);
   ok('nuovo negozio creato e attivo', await p.evaluate(() => curStore !== 'main' && storeName(curStore) === 'Coop via Roma' && storeSel.options.length === 2));
   ok('eredita le corsie del principale finché non le cambi', (await pos('p0')) === '3|C');
   ok('parte dalla piantina del negozio attivo (4 per fila)', await p.evaluate(() => aisleCols === 4));
@@ -25,8 +24,8 @@ const { open } = require('./lib');
   const sv1 = await saved('p1');
   ok('form prodotto: corsia salvata per il negozio attivo, nome e prezzo intatti', (await pos('p1')) === '20|I' && sv1.a === '1' && Object.values(sv1.st)[0].a === '20' && sv1.n === 'Pane integrale' && sv1.pr === 2.1, sv1);
   // migrazione nel negozio secondario
-  p.once('dialog', d => d.accept());
-  await p.evaluate(() => { showSettings(); migFrom.value = '5'; migTo.value = '15'; migrateAisle(); hideSettings(); }); await p.waitForTimeout(200);
+  await p.evaluate(() => { showSettings(); migFrom.value = '5'; migTo.value = '15'; migrateAisle(); }); await answer(p, true);
+  await p.evaluate(() => hideSettings()); await p.waitForTimeout(200);
   ok('migrazione corsie limitata al negozio attivo', (await pos('p2')) === '15|' && (await saved('p2')).a === '5');
   // la Lista segue le nuove corsie e mostra il selettore
   await p.evaluate(() => goToTab('list')); await p.waitForTimeout(200);
@@ -46,11 +45,9 @@ const { open } = require('./lib');
   await p.evaluate(() => setCurStore(Object.keys(stores)[0])); await p.reload(); await p.waitForTimeout(600);
   ok('dopo la ricarica: negozio attivo, corsie e piantina conservati', await p.evaluate(() => storeName(curStore) === 'Coop via Roma' && aisleCols === 3) && (await pos('p0')) === '12|F');
   // rinomina ed elimina
-  p.once('dialog', d => d.accept('Coop centro'));
-  await p.evaluate(() => renameStore());
+  await p.evaluate(() => { renameStore(); }); await answer(p, 'Coop centro');
   ok('rinomina', await p.evaluate(() => storeName(curStore) === 'Coop centro'));
-  p.once('dialog', d => d.accept());
-  await p.evaluate(() => deleteStore()); await p.waitForTimeout(300);
+  await p.evaluate(() => { deleteStore(); }); await answer(p, true); await p.waitForTimeout(300);
   const sv3 = await saved('p0');
   ok('elimina: torna al principale, toglie le sue corsie e la sua piantina', await p.evaluate(() => curStore === 'main' && Object.keys(stores).length === 0 && !Object.keys(localStorage).some(k => k.includes('@'))) && !sv3.st && sv3.a === '8', sv3);
   ok('i prodotti restano tutti a catalogo', await p.evaluate(() => products.length === 10));

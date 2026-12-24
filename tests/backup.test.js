@@ -1,11 +1,11 @@
-const { open } = require('./lib');
+const { open, answer } = require('./lib');
 const fs = require('fs'), os = require('os'), path = require('path');
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'spesa-'));
 (async () => {
   const { p, ok, done } = await open({ flags: ['mapTab', 'suggestTab'], cart: [0, 1, 2] });
   // stato ricco: negozio secondario con corsia propria, piantina, tema, dispensa
-  p.once('dialog', d => d.accept('Coop'));
-  await p.evaluate(() => { addStore(); showQuickAisle('p0'); qaA.value = '12'; saveQuickAisle(); aColsI.value = 3; saveAisleCols(); setScheme('dark'); });
+  await p.evaluate(() => { addStore(); }); await answer(p, 'Coop');
+  await p.evaluate(() => { showQuickAisle('p0'); qaA.value = '12'; saveQuickAisle(); aColsI.value = 3; saveAisleCols(); setScheme('dark'); });
   await p.waitForTimeout(200);
   const snap = () => p.evaluate(() => JSON.stringify({ products: JSON.parse(localStorage.lPr), cart, pantry, history, stores, cur: curStore, cols: aisleCols, scheme: localStorage.scheme, a0: products.find(x => x.id === 'p0').a }));
   const before = await snap();
@@ -18,9 +18,8 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'spesa-'));
   await p.evaluate(() => { ['lPr', 'lCa', 'lPa', 'lHi', 'stores', 'curStore', 'scheme'].forEach(k => localStorage.removeItem(k)); Object.keys(localStorage).filter(k => k.includes('@')).forEach(k => localStorage.removeItem(k)); localStorage.setItem('lPr', JSON.stringify({ z: { n: 'Altro', a: '1', c: 'X', pr: 1 } })); });
   await p.reload(); await p.waitForTimeout(500);
   ok('dati persi prima del ripristino', await p.evaluate(() => products.length === 1));
-  p.once('dialog', d => d.accept());
   await p.evaluate(() => showSettings());
-  await p.setInputFiles('#bkF', file); await p.waitForTimeout(1200);
+  await p.setInputFiles('#bkF', file); await answer(p, true); await p.waitForTimeout(1200);
   ok('dopo l\'importazione tutto è tornato identico', (await snap()) === before, { cur: await p.evaluate(() => curStore), n: await p.evaluate(() => products.length) });
   // file sbagliato
   fs.writeFileSync(path.join(TMP, 'bad.json'), '{"ciao":1}');
@@ -31,8 +30,7 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'spesa-'));
   ok('file illeggibile rifiutato', await p.evaluate(() => tt.textContent.startsWith('❌') && products.length === 10));
   // annullare la conferma non cambia nulla
   await p.evaluate(() => { cart.p5 = { qty: 1 }; saveLocal(); });
-  p.once('dialog', d => d.dismiss());
-  await p.setInputFiles('#bkF', file); await p.waitForTimeout(500);
+  await p.setInputFiles('#bkF', file); await answer(p, false); await p.waitForTimeout(300);
   ok('conferma annullata: nessuna modifica', await p.evaluate(() => !!cart.p5));
   await done();
 })();

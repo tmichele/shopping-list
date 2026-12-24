@@ -1063,6 +1063,7 @@
             font-size: 15px;
             font-weight: 700;
             cursor: pointer;
+            min-height: 46px;
             margin-bottom: 8px
         }
 
@@ -1173,6 +1174,24 @@
             font-weight: 700;
             color: var(--accent);
             cursor: pointer
+        }
+
+        /* Conferme e richieste di testo */
+        .dlg-x {
+            font-size: 15px;
+            line-height: 1.45;
+            color: var(--tx2);
+            white-space: pre-line;
+            margin: 4px 2px 16px
+        }
+
+        .dlg-i {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 14px;
+            border: 2px solid var(--grl);
+            border-radius: var(--rad);
+            font-size: 16px
         }
 
         /* Azione distruttiva: separata dai pulsanti principali e meno vistosa */
@@ -3250,13 +3269,22 @@
             <div id="vcActions"></div>
         </div>
     </div>
+    <div class="mo" role="alertdialog" aria-modal="true" aria-labelledby="dlgT" id="dlgM" onclick="if(event.target===this)dlgAnswer(null)">
+        <div class="md">
+            <h2 id="dlgT"></h2>
+            <p class="dlg-x" id="dlgX"></p>
+            <input type="text" id="dlgI" class="dlg-i" autocomplete="off" aria-labelledby="dlgX">
+            <button class="mb" id="dlgOk" onclick="dlgAnswer(true)"></button>
+            <button class="mb s" id="dlgNo" onclick="dlgAnswer(null)">Annulla</button>
+        </div>
+    </div>
     <div class="toast" id="tt" role="status" aria-live="polite"></div>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script>
         const DF = [{ n: "Tassoni", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Chinò Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Serprino", a: "4", c: "Bevande", pr: 3.50, no: "Vino frizzante" }, { n: "Birra piccola", a: "6", c: "Bevande", pr: 1.50, no: "" }, { n: "Aperitivo genziana Lurisia", a: "2", c: "Bevande", pr: 2.50, no: "" }, { n: "Lemonsoda Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Coca Cola Zero", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Acqua naturale", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Succhetti alla pera", a: "5", c: "Bevande", pr: 2.00, no: "" }, { n: "Birra IPA Moretti", a: "6", c: "Bevande", pr: 2.00, no: "" }, { n: "Succo pera 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Birra grande", a: "6", c: "Bevande", pr: 2.50, no: "" }, { n: "Succo Ace 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Acqua frizzante", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Menta Fabbri", a: "", c: "Bevande", pr: 4.00, no: "Sciroppo" }, { n: "Acqua demineralizzata", a: "", c: "Bevande", pr: 1.00, no: "" }, { n: "Diger", a: "", c: "Bevande", pr: 3.50, no: "" }, { n: "Tisane Pompadur", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Cialde caffè", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Cialde caffè deca", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Infuso Mela d'Oriente", a: "20", c: "Tè e Tisane", pr: 3.50, no: "" }, { n: "Tisane fredde", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Thè", a: "20", c: "Tè e Tisane", pr: 2.50, no: "" }, { n: "Té allo zenzero", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Gingerini", a: "1", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Farfalle integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Casarecce integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Sedanini integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Caserecce integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "I sedani rigati Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La mezza manica Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La linguina Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Il Fusillo Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Linguine", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Spaghetti", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Trofie", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Pasta generica", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Pasta integrale", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Riso carnaroli", a: "7", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Riso basmati", a: "", c: "Riso e Cereali", pr: 2.80, no: "" }, { n: "Avena", a: "", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Polenta", a: "", c: "Riso e Cereali", pr: 2.00, no: "" }, { n: "Fette biscottate", a: "24", c: "Pane e Forno", pr: 1.40, no: "" }, { n: "Macoritti integrali", a: "26", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Ricciolino olio/integrale", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Bruschette", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Piadelle", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crackers al riso", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Grissini grossi", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Pane", a: "", c: "Pane e Forno", pr: 1.80, no: "" }, { n: "Pane grattuggiato", a: "", c: "Pane e Forno", pr: 1.50, no: "" }, { n: "Pane integrale hamburger", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crostini insalate/vellutate", a: "28", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Taralli", a: "28", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Cioccolatini fondenti", a: "1", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Cioccolata nocciole Novi", a: "1", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Biscotti", a: "18", c: "Dolci e Snack", pr: 2.50, no: "Saracene, Bucaneve, Fagottini, Tre Marie" }, { n: "Digestives cioccolato", a: "18", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Fonzie", a: "28", c: "Dolci e Snack", pr: 1.50, no: "" }, { n: "Patatine", a: "28", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Biscotti per torta", a: "18", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Pop corn", a: "", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Cioccolata mandorle", a: "", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Crema Pistacchio", a: "", c: "Dolci e Snack", pr: 5.00, no: "" }, { n: "Crema cioccolato fondente", a: "22", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Marmellatine formaggi", a: "", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Mostarda", a: "", c: "Dolci e Snack", pr: 4.00, no: "" }, { n: "Cacao amaro", a: "29", c: "Farine e Ingredienti", pr: 3.00, no: "" }, { n: "Fecola di patate", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina di riso", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina integrale", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina manitoba/Caputo", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina 00", a: "29", c: "Farine e Ingredienti", pr: 1.00, no: "" }, { n: "Zucchero bianco", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Zucchero di canna", a: "29", c: "Farine e Ingredienti", pr: 1.80, no: "" }, { n: "Zucchero a velo", a: "", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Zucchero", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Vanillina", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Lievito pizza", a: "", c: "Farine e Ingredienti", pr: 0.50, no: "" }, { n: "Lievito dolci", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Colla di pesce", a: "", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Passata pizza", a: "14", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Aceto balsamico Due vittorie", a: "12", c: "Salse e Condimenti", pr: 3.50, no: "" }, { n: "Maionese", a: "12", c: "Salse e Condimenti", pr: 2.20, no: "" }, { n: "Maionese monoporzioni", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Salsa BBQ", a: "", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Aceto lavastoviglie", a: "12", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Funghi", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "In vasetto" }, { n: "Sottaceti", a: "", c: "Salse e Condimenti", pr: 2.00, no: "" }, { n: "Concentrato pomodoro", a: "", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Dadi Bauer", a: "14", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Pesto", a: "", c: "Salse e Condimenti", pr: 2.80, no: "" }, { n: "Curcuma", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Cumino", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Paprika", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Peperoncino oliera", a: "14", c: "Spezie", pr: 1.50, no: "" }, { n: "Chiodi di garofano", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Pepe da macinare", a: "14", c: "Spezie", pr: 3.00, no: "" }, { n: "Sale grosso", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Sale fino", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Tonno", a: "10", c: "Conserve", pr: 3.50, no: "" }, { n: "Tonno in vetro", a: "10", c: "Conserve", pr: 4.50, no: "" }, { n: "Acciughe", a: "10", c: "Conserve", pr: 3.00, no: "" }, { n: "Fagioli rossi", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Fagioli borlotti", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Pinoli", a: "", c: "Conserve", pr: 6.00, no: "" }, { n: "Olio cuore", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Olio con aglio", a: "10", c: "Olio", pr: 4.50, no: "" }, { n: "Olio oliva condire", a: "10", c: "Olio", pr: 6.50, no: "" }, { n: "Olio da cucina", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Mandorle sgusciate", a: "32", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Noci sgusciate", a: "32", c: "Frutta Secca", pr: 5.50, no: "" }, { n: "Anacardi", a: "", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Tortellini", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Veggy food", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Stracchini", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Ricottine", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Mozzarelle", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Sottilette Light", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Falafel", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Pasta sfoglia", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Pancetta cubetti", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Sfoglia pasticcio", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Burro", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Yogurt magro Tanja", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Yogurt per torta", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Yogurt per Michele", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Grana", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Grana da grattuggiare", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Busta grana", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Fiocchi di latte", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Gelato", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Gelato Loacker", a: "BF", c: "Banco Frigo", pr: 4.50, no: "" }, { n: "Maxibon", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Taleggio/Morlacco/Scamorza", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Ricotta", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Yogurt Vipiteno Magro", a: "BF", c: "Banco Frigo", pr: 3.50, no: "Frutti bosco, fragola, vaniglia" }, { n: "Pasta sfoglia senza glutine", a: "", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Mascarpone", a: "", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Panna per torta", a: "", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Prosciutto cotto", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Asiago", a: "", c: "Salumeria", pr: 4.00, no: "" }, { n: "Formaggio a fette", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Prosciutto crudo", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Provola/scamorza", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Brie", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Pecossi", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Salame", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Fette filanti s.lattosio", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Latte parz. scremato", a: "31", c: "Latte e Panna", pr: 1.60, no: "Brick rossi" }, { n: "Panna Light cucina", a: "31", c: "Latte e Panna", pr: 1.20, no: "" }, { n: "Besciamella s.glutine", a: "", c: "Latte e Panna", pr: 2.00, no: "" }, { n: "Sfoglia pasticcio s.glutine", a: "", c: "Latte e Panna", pr: 2.50, no: "" }, { n: "Uova", a: "31", c: "Uova", pr: 2.80, no: "" }, { n: "Salsiccia", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Petti di pollo", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Pollo", a: "", c: "Carne", pr: 7.00, no: "" }, { n: "Carne da grigliare", a: "", c: "Carne", pr: 10.00, no: "" }, { n: "Carne spezzatino", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Costicine", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Carne per ragù", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Hamburger", a: "", c: "Carne", pr: 6.00, no: "" }, { n: "Alette", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Cevapcici", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Pesce per sugo", a: "BP", c: "Banco Pesce", pr: 8.00, no: "" }, { n: "Gamberi", a: "BP", c: "Banco Pesce", pr: 12.00, no: "" }, { n: "Capesante", a: "BP", c: "Banco Pesce", pr: 15.00, no: "" }, { n: "Pesce da grigliare", a: "BP", c: "Banco Pesce", pr: 10.00, no: "" }, { n: "Salmone", a: "", c: "Pesce", pr: 12.00, no: "" }, { n: "Mele", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Banane", a: "", c: "Frutta", pr: 1.80, no: "" }, { n: "Mandarini", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Arance", a: "", c: "Frutta", pr: 2.20, no: "" }, { n: "Pere", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Lamponi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutti rossi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutta per torta", a: "", c: "Frutta", pr: 3.00, no: "" }, { n: "Limoni", a: "", c: "Frutta", pr: 1.50, no: "" }, { n: "Avocado", a: "", c: "Frutta", pr: 2.00, no: "" }, { n: "Patate", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Carote", a: "", c: "Verdura", pr: 1.20, no: "" }, { n: "Aglio", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Peperoni", a: "", c: "Verdura", pr: 3.00, no: "" }, { n: "Porro", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Finocchi", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Radicchio", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Zucchine", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Melanzane", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori passata", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Asparagi", a: "", c: "Verdura", pr: 3.50, no: "" }, { n: "Cipolle rosse", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Pomodorini", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Cipolle bianche", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Broccoli", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Cavolfiori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Spinaci", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Insalata", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Saponetta Nesti Firenze", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Elmex arancione", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Elmex verde", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Deodorante Dove", a: "11", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Crema mani L'Erboristica", a: "", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Sapone I provenzali", a: "9", c: "Igiene Persona", pr: 2.50, no: "" }, { n: "Sapone Fresh&Clean", a: "9", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Shampoo capelli mossi", a: "9", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Bagnoschiuma", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Labello", a: "", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Cotone struccante", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Rasoi", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Ceretta viso", a: "", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Crema dopo sole", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Acetone", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Fazzoletti", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Assorbenti giorno", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Assorbenti notte", a: "13", c: "Igiene Femminile", pr: 3.50, no: "" }, { n: "Salvaslip cotone", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Salvaslip perizoma", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Pastiglie lavastoviglie", a: "21", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Detersivo neonati Winni's", a: "", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Ammorbidente Chanteclair", a: "15", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Smacchiatore Omino Bianco", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Anticalcare Calgon", a: "15", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Detersivo piatti Svelto", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Spray sgrassante cucina", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Wc net candeggina", a: "17", c: "Pulizia Casa", pr: 2.50, no: "" }, { n: "Detersivo lavatrice Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Candeggina delicata", a: "15", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Candeggina", a: "15", c: "Pulizia Casa", pr: 1.50, no: "" }, { n: "Detersivo Perlana", a: "15", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Detersivo Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Sale lavastoviglie", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Viakal profumato", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Quasar vetri", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Quasar doccia", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray sgrassante bagno", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray multisuperficie", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Brillantante lavastoviglie", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Limone lavastoviglie", a: "", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Veleno formiche", a: "25", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Diavolina", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Carta igienica Sensitive", a: "", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Carta cucina Sensitive", a: "", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchetti 10L umido", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchi 46L plastica", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Guanti S piatti", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Spugne Vileda", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Pellicola trasparente", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchetti freezer piccoli", a: "21", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchetti freezer medi", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Vaschette freezer", a: "21", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Tovaglioli FATO grigi", a: "30", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Roll pelucchi", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Panno vetri Vileda", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Spugne Glitzi", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Spugne piatte", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Guanti S pulizie", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchi 50x60", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchi 40L pannolini", a: "19", c: "Carta e Casa", pr: 3.50, no: "" }, { n: "Sacchi 80L secco", a: "19", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Sacchetti di carta", a: "", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Carta forno", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Fiocchetti regalo", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Carta da regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Etichette", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Sacchetti regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Spruzzino", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Coperchi vasetti 70mm", a: "", c: "Regali e Varie", pr: 2.50, no: "" }, { n: "Pannolini", a: "22", c: "Bambini", pr: 8.00, no: "" }, { n: "Magretti", a: "0", c: "Animali", pr: 3.00, no: "" }, { n: "Ossetti", a: "", c: "Animali", pr: 3.00, no: "" }, { n: "Crocchette Churro", a: "27", c: "Animali", pr: 10.00, no: "Miglior cane Active" }, { n: "Crocchette Sancho", a: "27", c: "Animali", pr: 8.00, no: "Miglior gatto sterilizzato" }, { n: "Pile AA", a: "4", c: "Varie", pr: 4.00, no: "" }, { n: "Semi giardino", a: "", c: "Varie", pr: 3.00, no: "" }, { n: "Terriccio acidofile", a: "", c: "Varie", pr: 5.00, no: "" }];
-        const APP_VERSION = '1.22.0';
+        const APP_VERSION = '1.22.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -3522,8 +3550,8 @@
             if (!silent) toast('🏬 Negozio attivo: ' + storeName(id));
         }
 
-        function addStore() {
-            const name = (prompt('Nome del nuovo negozio (es. "Coop via Roma"):') || '').trim().slice(0, 40);
+        async function addStore() {
+            const name = (await askText('Nome del nuovo negozio', '', { title: '🏬 Nuovo negozio', placeholder: 'es. Coop via Roma', ok: 'Crea negozio' }) || '').trim().slice(0, 40);
             if (!name) return;
             const id = 's' + Date.now().toString(36);
             // Il nuovo negozio parte dalla piantina di quello attivo: poi si modifica
@@ -3536,8 +3564,8 @@
             setCurStore(id);
         }
 
-        function renameStore() {
-            const name = (prompt('Nuovo nome del negozio:', storeName(curStore)) || '').trim().slice(0, 40);
+        async function renameStore() {
+            const name = (await askText('Nuovo nome del negozio', storeName(curStore), { title: '✏️ Rinomina negozio', ok: 'Rinomina' }) || '').trim().slice(0, 40);
             if (!name) return;
             stores[curStore] = { ...(stores[curStore] || {}), name };
             saveStoresLocal();
@@ -3546,10 +3574,10 @@
             if (currentTab === 'list') renderList();
         }
 
-        function deleteStore() {
+        async function deleteStore() {
             const id = curStore;
             if (id === MAIN_STORE) { toast('Il negozio principale non si può eliminare'); return; }
-            if (!confirm('Eliminare il negozio "' + storeName(id) + '" con la sua piantina e le corsie dei prodotti? I prodotti restano nel catalogo.')) return;
+            if (!(await askConfirm('Eliminare il negozio "' + storeName(id) + '" con la sua piantina e le corsie dei prodotti? I prodotti restano nel catalogo.', { title: '🗑️ Elimina negozio', ok: 'Elimina', danger: true }))) return;
             setCurStore(MAIN_STORE, true);
             products.forEach(p => {
                 if (p.st && p.st[id]) {
@@ -3584,6 +3612,44 @@
             $('storeList').innerHTML = storeIds().map(id => '<button class="mb' + (id === curStore ? '' : ' s') + '" onclick="closeModal(\'storeM\');setCurStore(\'' + id + '\')">' + (id === curStore ? '✓ ' : '') + escapeHtml(storeName(id)) + '</button>').join('');
             $('storeM').classList.add('active');
         }
+
+        // === Conferme e richieste di testo (al posto di confirm/prompt) =====
+        // Un solo pannello dal basso, come gli altri dell'app: pulsanti grandi in
+        // zona pollice, il pulsante di conferma dice cosa succede ("Elimina",
+        // "Svuota") ed è rosso per le azioni che cancellano dati.
+        //  askConfirm(testo, {title, ok, danger}) → Promise<boolean>
+        //  askText(testo, valore, {title, ok, placeholder, type}) → Promise<string|null>
+        let dlgResolve = null, dlgIsText = false;
+
+        function dlgOpen(text, o, isText, value) {
+            if (dlgResolve) dlgAnswer(null);              // una richiesta alla volta
+            o = o || {};
+            dlgIsText = isText;
+            $('dlgT').textContent = o.title || (isText ? 'Inserisci' : 'Conferma');
+            $('dlgX').textContent = text;
+            const inp = $('dlgI');
+            inp.style.display = isText ? 'block' : 'none';
+            inp.type = o.type === 'number' ? 'number' : 'text';
+            if (o.type === 'number') { inp.step = '0.01'; inp.inputMode = 'decimal'; } else { inp.removeAttribute('step'); inp.inputMode = 'text'; }
+            inp.value = value == null ? '' : value;
+            inp.placeholder = o.placeholder || '';
+            const ok = $('dlgOk');
+            ok.textContent = o.ok || 'Conferma';
+            ok.classList.toggle('d', !!o.danger);
+            $('dlgM').classList.add('active');
+            if (isText) setTimeout(() => { inp.focus(); inp.select(); }, 50);
+            return new Promise(res => { dlgResolve = res; });
+        }
+
+        function dlgAnswer(yes) {
+            const res = dlgResolve; dlgResolve = null;
+            closeModal('dlgM');
+            if (!res) return;
+            res(dlgIsText ? (yes ? $('dlgI').value : null) : !!yes);
+        }
+
+        function askConfirm(text, o) { return dlgOpen(text, o, false); }
+        function askText(text, value, o) { return dlgOpen(text, o, true, value); }
 
         // === Backup: esporta e importa tutti i dati =========================
         // Un file JSON con i dati della lista (catalogo, lista, dispensa, storico,
@@ -3633,13 +3699,13 @@
             e.target.value = '';
             if (!file) return;
             const reader = new FileReader();
-            reader.onload = () => {
+            reader.onload = async () => {
                 let b = null;
                 try { b = JSON.parse(reader.result); } catch (err) { }
                 const problem = backupProblem(b);
                 if (problem) { toast('❌ ' + problem); return; }
                 const n = Object.keys(b.data.products).length, when = (b.exportedAt || '').slice(0, 10);
-                if (!confirm('Importare il backup' + (when ? ' del ' + when : '') + ' con ' + n + ' prodotti?\n\nSostituisce catalogo, lista, dispensa, storico e negozi attuali' + (db && listId ? ' per tutti i dispositivi collegati' : '') + '.')) return;
+                if (!(await askConfirm('Importare il backup' + (when ? ' del ' + when : '') + ' con ' + n + ' prodotti?\n\nSostituisce catalogo, lista, dispensa, storico e negozi attuali' + (db && listId ? ' per tutti i dispositivi collegati' : '') + '.', { title: '📥 Importa backup', ok: 'Importa e sostituisci', danger: true }))) return;
                 importBackup(b).then(() => location.reload()).catch(err => toast('❌ Importazione non riuscita: ' + (err && err.message || err)));
             };
             reader.readAsText(file);
@@ -3698,8 +3764,8 @@
             if (openMap) showAisleMap(); else goToTab('list');
         }
 
-        function doLogout() {
-            if (!confirm('Uscire?')) return;
+        async function doLogout() {
+            if (!(await askConfirm('Uscire da questa lista su questo dispositivo?' + (db && listId ? ' I dati restano online: per rientrare servono il link e la password.' : ' In modalità locale catalogo, lista e dispensa di questo dispositivo vengono cancellati: fai prima un backup se ti servono.'), { title: '🚪 Esci', ok: 'Esci', danger: true }))) return;
             ['lid', 'uN', 'lP', 'lPr', 'lCa', 'lPa', 'lAc', 'fbConf', 'stores', 'curStore'].forEach(k => localStorage.removeItem(k));
             location.hash = '';
             location.reload();
@@ -3920,8 +3986,8 @@
             renderList();
         }
 
-        function resetCart() {
-            if (!confirm('Svuotare?')) return;
+        async function resetCart() {
+            if (!(await askConfirm('Togliere tutti i prodotti dalla Lista? Catalogo, dispensa e storico non cambiano.', { title: '🗑️ Svuota la Lista', ok: 'Svuota', danger: true }))) return;
             cart = {};
             saveCart();
             toast('Svuotata!');
@@ -4176,9 +4242,9 @@
             if (id) checkThreshold(id);
         }
 
-        function deleteProduct() {
+        async function deleteProduct() {
             const id = $('pI').value;
-            if (!id || !confirm('Eliminare?')) return;
+            if (!id || !(await askConfirm('Eliminare "' + ((products.find(x => x.id === id) || {}).n || 'questo prodotto') + '" dal catalogo? Sparisce anche dalla Lista.', { title: '🗑️ Elimina prodotto', ok: 'Elimina', danger: true }))) return;
 
             if (db && listId) {
                 db.ref('lists/' + listId + '/products/' + id).remove();
@@ -5080,10 +5146,10 @@
         }
 
         // Porta a 0 tutte le giacenze in dispensa (senza toccare storico/catalogo).
-        function clearPantry() {
+        async function clearPantry() {
             const ids = Object.keys(pantry).filter(id => (pantry[id]?.qty || 0) > 0);
             if (!ids.length) { toast('🏠 Dispensa già vuota'); return; }
-            if (!confirm('Portare a 0 le giacenze di ' + ids.length + ' prodotti in dispensa?')) return;
+            if (!(await askConfirm('Portare a 0 le giacenze di ' + ids.length + ' prodotti in dispensa?', { title: '🏠 Azzera le giacenze', ok: 'Azzera', danger: true }))) return;
             const now = Date.now();
             const user = localStorage.getItem('uN');
             ids.forEach(id => {
@@ -5096,8 +5162,8 @@
             toast('🏠 Giacenze dispensa azzerate');
         }
 
-        function clearHistory() {
-            if (!confirm('Cancellare tutto lo storico?')) return;
+        async function clearHistory() {
+            if (!(await askConfirm('Cancellare tutto lo storico delle spese? Statistiche e suggerimenti ripartono da zero.', { title: '🧾 Cancella lo storico', ok: 'Cancella', danger: true }))) return;
             history = [];
             actualCosts = {};
             expandedSessions.clear();
@@ -5115,9 +5181,9 @@
         }
 
         // Inserisce/modifica il costo reale pagato per una sessione di spesa
-        function editActualCost(key) {
+        async function editActualCost(key) {
             const cur = actualCosts[key];
-            const input = prompt('Costo reale della spesa (€):', cur != null ? cur : '');
+            const input = await askText('Quanto hai pagato davvero alla cassa (€)', cur != null ? cur : '', { title: '🧾 Costo reale della spesa', ok: 'Salva', type: 'number', placeholder: 'es. 42.50' });
             if (input === null) return;
             const v = input.trim().replace(',', '.');
             if (v === '') {
@@ -7006,7 +7072,7 @@
         }
 
         // Migrazione massiva: sposta tutti i prodotti da una corsia a un'altra
-        function migrateAisle() {
+        async function migrateAisle() {
             const norm = s => (s || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
             const from = norm($('migFrom').value);
             const to = norm($('migTo').value);
@@ -7014,7 +7080,7 @@
             if (from === to) { toast('❌ Partenza e arrivo coincidono'); return; }
             const targets = products.filter(p => (p.a || '') === from);
             if (!targets.length) { toast('Nessun prodotto nella corsia ' + from); return; }
-            if (!confirm('Spostare ' + targets.length + ' prodotti dalla corsia ' + from + ' alla corsia ' + (to || '(senza corsia)') + '?')) return;
+            if (!(await askConfirm('Spostare ' + targets.length + ' prodotti dalla corsia ' + from + ' alla corsia ' + (to || '(senza corsia)') + '?', { title: '↪ Migrazione corsie', ok: 'Sposta' }))) return;
             targets.forEach(p => {
                 setPos(p, to, p.se || '');
                 if (db && listId) db.ref('lists/' + listId + '/products/' + p.id).update(posUpdate(to, p.se || ''));
@@ -7102,6 +7168,7 @@
             const first = quickAddMatches($('qaddI').value.trim())[0];
             if ($('qaddI').value.trim() && first) quickAddPick(first.id);
         });
+        $('dlgI').addEventListener('keydown', e => { if (e.key === 'Enter') dlgAnswer(true); });
         init();
         if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { });
     </script>
