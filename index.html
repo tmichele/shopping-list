@@ -3,7 +3,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="theme-color" content="#2E7D32">
     <title>Lista Spesa</title>
@@ -22,6 +22,8 @@
             --grl: #E0E0E0;
             --grb: #F5F5F5;
             --w: #FFF;
+            --tx: #212121;
+            --tx2: #444;
             --sh: 0 2px 8px rgba(0, 0, 0, .1);
             --rad: 12px;
             --th: 60px;
@@ -63,6 +65,115 @@
             --accent-bg: #ECEFF1
         }
 
+        /* Tema scuro: automatico dal sistema oppure scelto in Impostazioni → Aspetto */
+        html[data-scheme="dark"] {
+            color-scheme: dark;
+            --w: #1F1F1F;
+            --grb: #2A2A2A;
+            --grl: #3A3A3A;
+            --gr: #A9A9A9;
+            --tx: #ECECEC;
+            --tx2: #CFCFCF;
+            --g: #3F9B44;
+            --gl: #4CAF50;
+            --gb: #17251A;
+            --ob: #2A1D12;
+            --b: #5A9FEA;
+            --bb: #14202E;
+            --r: #EF5350;
+            --sh: 0 2px 8px rgba(0, 0, 0, .5)
+        }
+
+        html[data-scheme="dark"] body,
+        html[data-scheme="dark"] body[data-theme="catalog"] {
+            --accent: #2E7D32;
+            --accent-bg: #121A13
+        }
+
+        html[data-scheme="dark"] body[data-theme="list"] {
+            --accent: #C84300;
+            --accent-bg: #1E1510
+        }
+
+        html[data-scheme="dark"] body[data-theme="pantry"] {
+            --accent: #1565C0;
+            --accent-bg: #111922
+        }
+
+        html[data-scheme="dark"] body[data-theme="stats"] {
+            --accent: #7B1FA2;
+            --accent-bg: #1A1320
+        }
+
+        html[data-scheme="dark"] body[data-theme="suggest"] {
+            --accent: #00838F;
+            --accent-bg: #0F1C1E
+        }
+
+        html[data-scheme="dark"] body[data-theme="map"] {
+            --accent: #455A64;
+            --accent-bg: #15191B
+        }
+
+        html[data-scheme="dark"] .tab.active {
+            color: #fff
+        }
+
+        html[data-scheme="dark"] input,
+        html[data-scheme="dark"] select,
+        html[data-scheme="dark"] textarea {
+            background: var(--w);
+            color: var(--tx);
+            border-color: var(--grl)
+        }
+
+        /* Accessibilità: fuoco visibile da tastiera, meno animazioni se richiesto */
+        :focus-visible {
+            outline: 3px solid var(--o);
+            outline-offset: 2px
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important
+            }
+        }
+
+        /* Selettori a segmenti (Impostazioni → Aspetto) */
+        .seg {
+            display: flex;
+            gap: 6px;
+            margin: 6px 0 12px
+        }
+
+        .seg button {
+            flex: 1;
+            min-height: 44px;
+            border: 2px solid var(--grl);
+            border-radius: 10px;
+            background: var(--w);
+            color: var(--tx);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .seg button.on {
+            border-color: var(--g);
+            background: var(--gb);
+            color: var(--g)
+        }
+
+        .qv small {
+            display: block;
+            font-size: 9px;
+            font-weight: 600;
+            line-height: 1;
+            color: var(--gr);
+            white-space: nowrap
+        }
+
         .sug-sub {
             font-size: 12px;
             color: var(--gr);
@@ -74,7 +185,7 @@
             align-items: center;
             gap: 10px;
             padding: 10px 0;
-            border-top: 1px solid #eee
+            border-top: 1px solid var(--grl)
         }
 
         .sug-row:first-of-type {
@@ -172,7 +283,7 @@
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: var(--accent-bg);
-            color: #212121;
+            color: var(--tx);
             overflow-x: hidden;
             padding-bottom: calc(var(--th) + var(--sb) + 8px);
             transition: background-color .3s ease
@@ -386,7 +497,7 @@
             font-size: 12px;
             font-weight: 600;
             background: var(--w);
-            color: #555;
+            color: var(--tx2);
             border: 2px solid var(--grl);
             cursor: pointer;
             user-select: none
@@ -508,9 +619,12 @@
             background: none;
             border: none;
             font-size: 16px;
-            padding: 4px;
-            cursor: pointer;
-            opacity: .3
+            width: 36px;
+            height: 36px;
+            margin-left: 4px;
+            border-radius: 50%;
+            background: var(--grb);
+            cursor: pointer
         }
 
         .eb:active {
@@ -528,7 +642,7 @@
             height: 34px;
             border-radius: 50%;
             border: 2px solid var(--g);
-            background: #fff;
+            background: var(--w);
             color: var(--g);
             font-size: 18px;
             font-weight: 700;
@@ -657,7 +771,7 @@
             padding: 9px 12px;
             border: 2px solid var(--grl);
             border-radius: 8px;
-            background: #fff;
+            background: var(--w);
             font-size: 13px;
             cursor: pointer;
             display: inline-flex;
@@ -720,7 +834,7 @@
             border: 1px solid var(--grl);
             border-radius: 8px;
             font-size: 12px;
-            color: #444;
+            color: var(--tx2);
             cursor: pointer
         }
 
@@ -737,7 +851,7 @@
             height: 44px;
             border-radius: 50%;
             border: 3px solid var(--g);
-            background: #fff;
+            background: var(--w);
             cursor: pointer;
             flex-shrink: 0;
             display: flex;
@@ -758,7 +872,7 @@
         }
 
         #lC .qb.a {
-            background: #fff;
+            background: var(--w);
             color: var(--g)
         }
 
@@ -809,7 +923,7 @@
             font-size: 17px;
             font-weight: 700;
             margin-bottom: 6px;
-            color: #444
+            color: var(--tx2)
         }
 
         .rb {
@@ -817,7 +931,7 @@
             width: 100%;
             padding: 12px;
             margin-top: 14px;
-            background: #fff;
+            background: var(--w);
             color: var(--r);
             border: 2px solid var(--r);
             border-radius: var(--rad);
@@ -862,7 +976,7 @@
             max-width: 88vw;
             max-height: 70vh;
             border-radius: 14px;
-            background: #fff
+            background: var(--w)
         }
 
         .ph-zname {
@@ -892,7 +1006,7 @@
         }
 
         .md {
-            background: #fff;
+            background: var(--w);
             width: 100%;
             max-width: 500px;
             border-radius: 20px 20px 0 0;
@@ -945,7 +1059,7 @@
 
         .mb.s {
             background: var(--grl);
-            color: #444
+            color: var(--tx2)
         }
 
         .mb.d {
@@ -1012,7 +1126,7 @@
         .ss-card .adv-row b {
             display: block;
             font-size: 15px;
-            color: #212121
+            color: var(--tx)
         }
 
         .ss-in {
@@ -1269,7 +1383,7 @@
             border: 2px solid var(--grl);
             border-radius: 8px;
             font-size: 15px;
-            background: #fff
+            background: var(--w)
         }
 
         .fg input:focus,
@@ -1299,7 +1413,7 @@
         }
 
         .ac {
-            background: #fff;
+            background: var(--w);
             border-radius: 20px;
             padding: 32px 24px;
             max-width: 380px;
@@ -1407,7 +1521,7 @@
 
         .sb.sk {
             background: var(--grl);
-            color: #444;
+            color: var(--tx2);
             margin-top: 6px
         }
 
@@ -1424,7 +1538,7 @@
             align-items: flex-start;
             gap: 8px;
             font-size: 13px;
-            color: #333;
+            color: var(--tx2);
             line-height: 1.35;
             cursor: pointer
         }
@@ -1438,7 +1552,7 @@
 
         .amap-sub {
             font-size: 12px;
-            color: #555;
+            color: var(--tx2);
             text-align: center;
             margin-bottom: 8px
         }
@@ -1448,7 +1562,7 @@
             position: relative;
             border: 2px solid var(--gr);
             border-radius: 8px;
-            background: #fbfbfb;
+            background: var(--grb);
             padding: 24px 26px 30px;   /* perimetro/camminamento + spazio per bussola e ingresso */
             overflow-x: auto
         }
@@ -1505,7 +1619,7 @@
             border-radius: 5px;
             overflow: hidden;
             border: 1px solid var(--grl);
-            background: #fff
+            background: var(--w)
         }
 
         .amap-aisle.on {
@@ -1519,7 +1633,7 @@
             font-size: 11px;
             font-weight: 700;
             padding: 2px 0;         /* numero sul lato stretto (nord) */
-            color: #333;
+            color: var(--tx2);
             background: var(--grb)
         }
 
@@ -1542,9 +1656,9 @@
             border-top: 1px dashed var(--grl)
         }
 
-        .amap-sector.s0 { background: #fafafa }
-        .amap-sector.s1 { background: #f0f0f0 }
-        .amap-sector.s2 { background: #e5e5e5 }
+        .amap-sector.s0 { background: var(--grb) }
+        .amap-sector.s1 { background: var(--grb) }
+        .amap-sector.s2 { background: var(--grb) }
 
         .amap-aisle.on .amap-sector { color: #4a7a4a }
         .amap-aisle.on .amap-sector.s0 { background: rgba(46, 125, 50, .06) }
@@ -1559,7 +1673,7 @@
 
         .amap-legend {
             font-size: 11px;
-            color: #777;
+            color: var(--tx2);
             text-align: center;
             margin-top: 10px;
             line-height: 1.5
@@ -1570,7 +1684,7 @@
             position: relative;
             border: 2px solid var(--gr);
             border-radius: 8px;
-            background: #fbfbfb;
+            background: var(--grb);
             padding: 22px 26px 26px;
             overflow-x: auto
         }
@@ -1607,17 +1721,17 @@
             height: 22px;
             border: 1px solid var(--grl);
             border-radius: 6px;
-            background: #fff;
+            background: var(--w);
             font-size: 14px;
             line-height: 1;
             padding: 0;
-            color: #444;
+            color: var(--tx2);
             cursor: pointer
         }
 
         .aed-rown {
             font-size: 10px;
-            color: #666;
+            color: var(--tx2);
             min-width: 34px;
             text-align: center
         }
@@ -1631,10 +1745,10 @@
             justify-content: center;
             border-radius: 8px;
             border: 1px solid var(--grl);
-            background: #fff;
+            background: var(--w);
             font-size: 15px;
             font-weight: 700;
-            color: #333;
+            color: var(--tx2);
             cursor: pointer;
             user-select: none
         }
@@ -1680,7 +1794,7 @@
             margin-top: 12px
         }
 
-        .aed-pallabel { font-size: 12px; color: #555; flex-shrink: 0 }
+        .aed-pallabel { font-size: 12px; color: var(--tx2); flex-shrink: 0 }
 
         .aed-palette {
             flex: 1;
@@ -1702,7 +1816,7 @@
             height: 40px;
             border: 1px solid var(--grl);
             border-radius: 8px;
-            background: #fff;
+            background: var(--w);
             font-size: 18px;
             cursor: pointer
         }
@@ -1713,7 +1827,7 @@
             background: var(--grb);
             border-radius: 8px;
             font-size: 12px;
-            color: #444;
+            color: var(--tx2);
             text-align: center;
             line-height: 1.5
         }
@@ -1725,7 +1839,7 @@
             position: relative;
             width: 100%;
             aspect-ratio: 3 / 2;             /* negozio 3:2 (lati lunghi N/S) */
-            background: #fbfbfb;
+            background: var(--grb);
             border: 2px solid var(--gr);
             border-radius: 8px;
             touch-action: none;
@@ -1738,13 +1852,13 @@
             box-sizing: border-box;
             border: 1px solid var(--grl);
             border-radius: 6px;
-            background: #fff;
+            background: var(--w);
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: 700;
             font-size: 13px;
-            color: #333;
+            color: var(--tx2);
             touch-action: none;
             cursor: grab
         }
@@ -1785,7 +1899,7 @@
             padding: 8px 10px;
             border: 1px solid var(--grl);
             border-radius: 8px;
-            background: #fff;
+            background: var(--w);
             font-size: 13px;
             cursor: pointer
         }
@@ -1833,7 +1947,7 @@
             display: block;
             margin: 8px 0 4px;
             font-size: 12px;
-            color: #555
+            color: var(--tx2)
         }
 
         .rc-status {
@@ -2033,7 +2147,7 @@
         .vc-qty {
             width: 54px;
             padding: 6px;
-            border: 1px solid #ddd;
+            border: 1px solid var(--grl);
             border-radius: 8px;
             font-size: 14px;
             text-align: center
@@ -2066,7 +2180,7 @@
         .rc-det {
             font-size: 12px;
             font-weight: 600;
-            color: #333;
+            color: var(--tx2);
             word-break: break-word
         }
 
@@ -2097,7 +2211,7 @@
             border: 2px solid var(--grl);
             border-radius: 8px;
             font-size: 13px;
-            background: #fff
+            background: var(--w)
         }
 
         .rc-pr {
@@ -2129,7 +2243,7 @@
             align-items: center;
             gap: 4px;
             font-weight: 600;
-            color: #333
+            color: var(--tx2)
         }
 
         .stcard {
@@ -2333,7 +2447,7 @@
             gap: 8px;
             font-size: 12px;
             padding: 3px 0;
-            color: #444
+            color: var(--tx2)
         }
 
         .st-detail-row .q {
@@ -2353,7 +2467,7 @@
         .st-trip-day {
             font-size: 14px;
             font-weight: 700;
-            color: #333
+            color: var(--tx2)
         }
 
         .st-trip-time {
@@ -2388,7 +2502,7 @@
             width: 100%;
             padding: 10px;
             margin-top: 12px;
-            background: #fff;
+            background: var(--w);
             color: var(--gr);
             border: 1px solid var(--grl);
             border-radius: var(--rad);
@@ -2408,7 +2522,12 @@
             font-size: 13px;
             font-weight: 600;
             z-index: 300;
-            transition: transform .3s;
+            transition: transform .3s, opacity .3s;
+            opacity: 0;
+            pointer-events: none;
+            max-width: calc(100vw - 24px);
+            overflow: hidden;
+            text-overflow: ellipsis;
             white-space: nowrap
         }
 
@@ -2424,7 +2543,9 @@
         }
 
         .toast.v {
-            transform: translateX(-50%) translateY(0)
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+            pointer-events: auto
         }
 
         ::-webkit-scrollbar {
@@ -2448,14 +2569,14 @@
     <div class="header">
         <h1>🛒 <span id="hT">Spesa</span></h1>
         <div class="header-actions"><span id="cn" class="obadge off">locale</span><button class="hbtn" id="rcBtn"
-                style="display:none" onclick="startReceiptScan()" title="Scansiona scontrino">🧾</button><button class="hbtn"
-                onclick="showShareModal()">📤</button><button class="hbtn" onclick="showSettings()">⚙️</button></div>
+                style="display:none" onclick="startReceiptScan()" title="Scansiona scontrino" aria-label="Scansiona scontrino">🧾</button><button class="hbtn"
+                onclick="showShareModal()" title="Condividi la lista" aria-label="Condividi la lista">📤</button><button class="hbtn" onclick="showSettings()" title="Impostazioni" aria-label="Impostazioni">⚙️</button></div>
     </div>
     <input type="file" id="rcF" accept="image/*" style="display:none" onchange="onReceiptFile(event)">
     <div id="cP" class="page active">
         <div class="sbox-wrap">
             <div class="sbox"><span>🔍</span><input type="text" id="sI" placeholder="Cerca prodotto..."
-                    autocomplete="off"><button class="sclr" id="sC" onclick="clearSearch()">✕</button></div>
+                    autocomplete="off"><button class="sclr" aria-label="Cancella ricerca" id="sC" onclick="clearSearch()">✕</button></div>
         </div>
         <div class="chips" id="ch"></div>
         <div class="cnt"><span id="cT"></span><button class="abtn" onclick="showProductForm()">＋ Nuovo</button></div>
@@ -2465,7 +2586,7 @@
         <div class="sbox-wrap">
             <div class="sbox-row">
                 <div class="sbox"><span>🔍</span><input type="text" id="lSI" placeholder="Cerca nella lista..."
-                        autocomplete="off"><button class="sclr" id="lSC" onclick="clearListSearch()">✕</button></div>
+                        autocomplete="off"><button class="sclr" aria-label="Cancella ricerca" id="lSC" onclick="clearListSearch()">✕</button></div>
             </div>
         </div>
         <div id="lC"></div>
@@ -2479,7 +2600,7 @@
     <div id="paP" class="page">
         <div class="sbox-wrap">
             <div class="sbox"><span>🔍</span><input type="text" id="paSI" placeholder="Cerca in dispensa..."
-                    autocomplete="off"><button class="sclr" id="paSC" onclick="clearPantrySearch()">✕</button></div>
+                    autocomplete="off"><button class="sclr" aria-label="Cancella ricerca" id="paSC" onclick="clearPantrySearch()">✕</button></div>
         </div>
         <div id="paC"></div>
     </div>
@@ -2496,7 +2617,7 @@
             onclick="goToTab('map')" id="tMa" style="display:none"><span class="tab-icon">🗺️</span>Mappa</button><button class="tab"
             onclick="goToTab('pantry')" id="tPa"><span class="tab-icon">🏠</span>Dispensa</button><button class="tab"
             onclick="goToTab('stats')" id="t3" style="display:none"><span class="tab-icon">📊</span>Stats</button></div>
-    <div class="mo" id="sM" onclick="if(event.target===this)closeModal('sM')">
+    <div class="mo" role="dialog" aria-modal="true" id="sM" onclick="if(event.target===this)closeModal('sM')">
         <div class="md">
             <h2>📤 Condividi</h2>
             <p style="text-align:center;font-size:13px;margin-bottom:10px">Invia link + password:</p>
@@ -2504,7 +2625,7 @@
                 onclick="closeModal('sM')">Chiudi</button>
         </div>
     </div>
-    <div class="mo" id="pM" onclick="if(event.target===this)closeModal('pM')">
+    <div class="mo" role="dialog" aria-modal="true" id="pM" onclick="if(event.target===this)closeModal('pM')">
         <div class="md">
             <h2 id="pT">Nuovo Prodotto</h2><input type="hidden" id="pI">
             <div class="fg"><label>Nome</label><input type="text" id="fN" placeholder="es. Pasta Barilla"></div>
@@ -2535,6 +2656,22 @@
     </div>
     <div id="sS" class="ss" style="display:none">
         <div class="ss-top"><h2>⚙️ Impostazioni</h2><button class="ss-close" onclick="hideSettings()" aria-label="Chiudi impostazioni">✕</button></div>
+
+        <div class="ss-g">Aspetto</div>
+        <div class="ss-card">
+            <div class="ss-sub">Tema</div>
+            <div class="seg" id="schemeSeg">
+                <button onclick="setScheme('auto')" data-v="auto">Automatico</button>
+                <button onclick="setScheme('light')" data-v="light">Chiaro</button>
+                <button onclick="setScheme('dark')" data-v="dark">Scuro</button>
+            </div>
+            <div class="ss-sub">Dimensione del testo</div>
+            <div class="seg" id="textSeg">
+                <button onclick="setTextSize('1')" data-v="1">Normale</button>
+                <button onclick="setTextSize('1.15')" data-v="1.15">Grande</button>
+                <button onclick="setTextSize('1.3')" data-v="1.3">Molto grande</button>
+            </div>
+        </div>
 
         <div class="ss-g">Funzioni</div>
         <div class="ss-card">
@@ -2591,7 +2728,7 @@
         </div>
         <div class="sn" style="margin-top:16px;text-align:center;opacity:.5">v<span id="appV"></span></div>
     </div>
-    <div class="mo" id="rowM" onclick="if(event.target===this)closeModal('rowM')">
+    <div class="mo" role="dialog" aria-modal="true" id="rowM" onclick="if(event.target===this)closeModal('rowM')">
         <div class="md">
             <div class="qa-name" id="rowName"></div><input type="hidden" id="rowId">
             <div class="row-qty">Quantità<button class="qb r" onclick="rowQty(-1)">−</button><span class="qv" id="rowQ"></span><button class="qb a" onclick="rowQty(1)">+</button></div>
@@ -2601,7 +2738,7 @@
             <button class="mb s" onclick="closeModal('rowM')">Annulla</button>
         </div>
     </div>
-    <div class="mo" id="qaM" onclick="if(event.target===this)closeModal('qaM')">
+    <div class="mo" role="dialog" aria-modal="true" id="qaM" onclick="if(event.target===this)closeModal('qaM')">
         <div class="md">
             <h2>↪ Cambia corsia</h2>
             <div class="qa-name" id="qaName"></div><input type="hidden" id="qaId">
@@ -2618,19 +2755,19 @@
                 onclick="closeModal('qaM')">Annulla</button>
         </div>
     </div>
-    <div class="mo center" id="phM" onclick="closeModal('phM')">
+    <div class="mo center" role="dialog" aria-modal="true" id="phM" onclick="closeModal('phM')">
         <div class="ph-zoom"><img id="phZImg" alt="foto prodotto">
             <div class="ph-zname" id="phZName"></div>
         </div>
     </div>
-    <div class="mo" id="aisleM" onclick="if(event.target===this)closeModal('aisleM')">
+    <div class="mo" role="dialog" aria-modal="true" id="aisleM" onclick="if(event.target===this)closeModal('aisleM')">
         <div class="md">
             <h2>👁️ Anteprima corsie</h2>
             <div id="aisleMapBody"></div>
             <button class="mb s" onclick="closeModal('aisleM')">Chiudi</button>
         </div>
     </div>
-    <div class="mo" id="rcM" onclick="if(event.target===this)closeModal('rcM')">
+    <div class="mo" role="dialog" aria-modal="true" id="rcM" onclick="if(event.target===this)closeModal('rcM')">
         <div class="md">
             <h2>🧾 Scansiona scontrino</h2>
             <div id="rcStatus" class="rc-status"></div>
@@ -2638,7 +2775,7 @@
             <div id="rcActions"></div>
         </div>
     </div>
-    <div class="mo" id="addM" onclick="if(event.target===this)closeQuickAdd()">
+    <div class="mo" role="dialog" aria-modal="true" id="addM" onclick="if(event.target===this)closeQuickAdd()">
         <div class="md qadd">
             <h2>＋ Aggiungi alla Lista</h2>
             <div id="qaddList" class="qadd-list"></div>
@@ -2650,7 +2787,7 @@
             <button class="mb" onclick="closeQuickAdd()">Fatto</button>
         </div>
     </div>
-    <div class="mo" id="vcM" onclick="if(event.target===this)closeVoiceModal()">
+    <div class="mo" role="dialog" aria-modal="true" id="vcM" onclick="if(event.target===this)closeVoiceModal()">
         <div class="md">
             <h2>🎤 Detta la spesa</h2>
             <div id="vcStatus" class="rc-status"></div>
@@ -2658,13 +2795,13 @@
             <div id="vcActions"></div>
         </div>
     </div>
-    <div class="toast" id="tt"></div>
+    <div class="toast" id="tt" role="status" aria-live="polite"></div>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script>
         const DF = [{ n: "Tassoni", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Chinò Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Serprino", a: "4", c: "Bevande", pr: 3.50, no: "Vino frizzante" }, { n: "Birra piccola", a: "6", c: "Bevande", pr: 1.50, no: "" }, { n: "Aperitivo genziana Lurisia", a: "2", c: "Bevande", pr: 2.50, no: "" }, { n: "Lemonsoda Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Coca Cola Zero", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Acqua naturale", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Succhetti alla pera", a: "5", c: "Bevande", pr: 2.00, no: "" }, { n: "Birra IPA Moretti", a: "6", c: "Bevande", pr: 2.00, no: "" }, { n: "Succo pera 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Birra grande", a: "6", c: "Bevande", pr: 2.50, no: "" }, { n: "Succo Ace 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Acqua frizzante", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Menta Fabbri", a: "", c: "Bevande", pr: 4.00, no: "Sciroppo" }, { n: "Acqua demineralizzata", a: "", c: "Bevande", pr: 1.00, no: "" }, { n: "Diger", a: "", c: "Bevande", pr: 3.50, no: "" }, { n: "Tisane Pompadur", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Cialde caffè", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Cialde caffè deca", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Infuso Mela d'Oriente", a: "20", c: "Tè e Tisane", pr: 3.50, no: "" }, { n: "Tisane fredde", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Thè", a: "20", c: "Tè e Tisane", pr: 2.50, no: "" }, { n: "Té allo zenzero", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Gingerini", a: "1", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Farfalle integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Casarecce integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Sedanini integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Caserecce integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "I sedani rigati Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La mezza manica Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La linguina Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Il Fusillo Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Linguine", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Spaghetti", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Trofie", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Pasta generica", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Pasta integrale", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Riso carnaroli", a: "7", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Riso basmati", a: "", c: "Riso e Cereali", pr: 2.80, no: "" }, { n: "Avena", a: "", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Polenta", a: "", c: "Riso e Cereali", pr: 2.00, no: "" }, { n: "Fette biscottate", a: "24", c: "Pane e Forno", pr: 1.40, no: "" }, { n: "Macoritti integrali", a: "26", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Ricciolino olio/integrale", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Bruschette", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Piadelle", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crackers al riso", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Grissini grossi", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Pane", a: "", c: "Pane e Forno", pr: 1.80, no: "" }, { n: "Pane grattuggiato", a: "", c: "Pane e Forno", pr: 1.50, no: "" }, { n: "Pane integrale hamburger", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crostini insalate/vellutate", a: "28", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Taralli", a: "28", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Cioccolatini fondenti", a: "1", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Cioccolata nocciole Novi", a: "1", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Biscotti", a: "18", c: "Dolci e Snack", pr: 2.50, no: "Saracene, Bucaneve, Fagottini, Tre Marie" }, { n: "Digestives cioccolato", a: "18", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Fonzie", a: "28", c: "Dolci e Snack", pr: 1.50, no: "" }, { n: "Patatine", a: "28", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Biscotti per torta", a: "18", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Pop corn", a: "", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Cioccolata mandorle", a: "", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Crema Pistacchio", a: "", c: "Dolci e Snack", pr: 5.00, no: "" }, { n: "Crema cioccolato fondente", a: "22", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Marmellatine formaggi", a: "", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Mostarda", a: "", c: "Dolci e Snack", pr: 4.00, no: "" }, { n: "Cacao amaro", a: "29", c: "Farine e Ingredienti", pr: 3.00, no: "" }, { n: "Fecola di patate", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina di riso", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina integrale", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina manitoba/Caputo", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina 00", a: "29", c: "Farine e Ingredienti", pr: 1.00, no: "" }, { n: "Zucchero bianco", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Zucchero di canna", a: "29", c: "Farine e Ingredienti", pr: 1.80, no: "" }, { n: "Zucchero a velo", a: "", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Zucchero", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Vanillina", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Lievito pizza", a: "", c: "Farine e Ingredienti", pr: 0.50, no: "" }, { n: "Lievito dolci", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Colla di pesce", a: "", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Passata pizza", a: "14", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Aceto balsamico Due vittorie", a: "12", c: "Salse e Condimenti", pr: 3.50, no: "" }, { n: "Maionese", a: "12", c: "Salse e Condimenti", pr: 2.20, no: "" }, { n: "Maionese monoporzioni", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Salsa BBQ", a: "", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Aceto lavastoviglie", a: "12", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Funghi", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "In vasetto" }, { n: "Sottaceti", a: "", c: "Salse e Condimenti", pr: 2.00, no: "" }, { n: "Concentrato pomodoro", a: "", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Dadi Bauer", a: "14", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Pesto", a: "", c: "Salse e Condimenti", pr: 2.80, no: "" }, { n: "Curcuma", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Cumino", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Paprika", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Peperoncino oliera", a: "14", c: "Spezie", pr: 1.50, no: "" }, { n: "Chiodi di garofano", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Pepe da macinare", a: "14", c: "Spezie", pr: 3.00, no: "" }, { n: "Sale grosso", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Sale fino", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Tonno", a: "10", c: "Conserve", pr: 3.50, no: "" }, { n: "Tonno in vetro", a: "10", c: "Conserve", pr: 4.50, no: "" }, { n: "Acciughe", a: "10", c: "Conserve", pr: 3.00, no: "" }, { n: "Fagioli rossi", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Fagioli borlotti", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Pinoli", a: "", c: "Conserve", pr: 6.00, no: "" }, { n: "Olio cuore", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Olio con aglio", a: "10", c: "Olio", pr: 4.50, no: "" }, { n: "Olio oliva condire", a: "10", c: "Olio", pr: 6.50, no: "" }, { n: "Olio da cucina", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Mandorle sgusciate", a: "32", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Noci sgusciate", a: "32", c: "Frutta Secca", pr: 5.50, no: "" }, { n: "Anacardi", a: "", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Tortellini", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Veggy food", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Stracchini", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Ricottine", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Mozzarelle", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Sottilette Light", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Falafel", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Pasta sfoglia", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Pancetta cubetti", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Sfoglia pasticcio", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Burro", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Yogurt magro Tanja", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Yogurt per torta", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Yogurt per Michele", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Grana", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Grana da grattuggiare", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Busta grana", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Fiocchi di latte", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Gelato", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Gelato Loacker", a: "BF", c: "Banco Frigo", pr: 4.50, no: "" }, { n: "Maxibon", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Taleggio/Morlacco/Scamorza", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Ricotta", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Yogurt Vipiteno Magro", a: "BF", c: "Banco Frigo", pr: 3.50, no: "Frutti bosco, fragola, vaniglia" }, { n: "Pasta sfoglia senza glutine", a: "", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Mascarpone", a: "", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Panna per torta", a: "", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Prosciutto cotto", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Asiago", a: "", c: "Salumeria", pr: 4.00, no: "" }, { n: "Formaggio a fette", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Prosciutto crudo", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Provola/scamorza", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Brie", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Pecossi", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Salame", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Fette filanti s.lattosio", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Latte parz. scremato", a: "31", c: "Latte e Panna", pr: 1.60, no: "Brick rossi" }, { n: "Panna Light cucina", a: "31", c: "Latte e Panna", pr: 1.20, no: "" }, { n: "Besciamella s.glutine", a: "", c: "Latte e Panna", pr: 2.00, no: "" }, { n: "Sfoglia pasticcio s.glutine", a: "", c: "Latte e Panna", pr: 2.50, no: "" }, { n: "Uova", a: "31", c: "Uova", pr: 2.80, no: "" }, { n: "Salsiccia", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Petti di pollo", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Pollo", a: "", c: "Carne", pr: 7.00, no: "" }, { n: "Carne da grigliare", a: "", c: "Carne", pr: 10.00, no: "" }, { n: "Carne spezzatino", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Costicine", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Carne per ragù", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Hamburger", a: "", c: "Carne", pr: 6.00, no: "" }, { n: "Alette", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Cevapcici", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Pesce per sugo", a: "BP", c: "Banco Pesce", pr: 8.00, no: "" }, { n: "Gamberi", a: "BP", c: "Banco Pesce", pr: 12.00, no: "" }, { n: "Capesante", a: "BP", c: "Banco Pesce", pr: 15.00, no: "" }, { n: "Pesce da grigliare", a: "BP", c: "Banco Pesce", pr: 10.00, no: "" }, { n: "Salmone", a: "", c: "Pesce", pr: 12.00, no: "" }, { n: "Mele", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Banane", a: "", c: "Frutta", pr: 1.80, no: "" }, { n: "Mandarini", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Arance", a: "", c: "Frutta", pr: 2.20, no: "" }, { n: "Pere", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Lamponi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutti rossi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutta per torta", a: "", c: "Frutta", pr: 3.00, no: "" }, { n: "Limoni", a: "", c: "Frutta", pr: 1.50, no: "" }, { n: "Avocado", a: "", c: "Frutta", pr: 2.00, no: "" }, { n: "Patate", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Carote", a: "", c: "Verdura", pr: 1.20, no: "" }, { n: "Aglio", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Peperoni", a: "", c: "Verdura", pr: 3.00, no: "" }, { n: "Porro", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Finocchi", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Radicchio", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Zucchine", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Melanzane", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori passata", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Asparagi", a: "", c: "Verdura", pr: 3.50, no: "" }, { n: "Cipolle rosse", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Pomodorini", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Cipolle bianche", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Broccoli", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Cavolfiori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Spinaci", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Insalata", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Saponetta Nesti Firenze", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Elmex arancione", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Elmex verde", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Deodorante Dove", a: "11", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Crema mani L'Erboristica", a: "", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Sapone I provenzali", a: "9", c: "Igiene Persona", pr: 2.50, no: "" }, { n: "Sapone Fresh&Clean", a: "9", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Shampoo capelli mossi", a: "9", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Bagnoschiuma", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Labello", a: "", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Cotone struccante", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Rasoi", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Ceretta viso", a: "", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Crema dopo sole", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Acetone", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Fazzoletti", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Assorbenti giorno", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Assorbenti notte", a: "13", c: "Igiene Femminile", pr: 3.50, no: "" }, { n: "Salvaslip cotone", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Salvaslip perizoma", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Pastiglie lavastoviglie", a: "21", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Detersivo neonati Winni's", a: "", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Ammorbidente Chanteclair", a: "15", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Smacchiatore Omino Bianco", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Anticalcare Calgon", a: "15", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Detersivo piatti Svelto", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Spray sgrassante cucina", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Wc net candeggina", a: "17", c: "Pulizia Casa", pr: 2.50, no: "" }, { n: "Detersivo lavatrice Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Candeggina delicata", a: "15", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Candeggina", a: "15", c: "Pulizia Casa", pr: 1.50, no: "" }, { n: "Detersivo Perlana", a: "15", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Detersivo Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Sale lavastoviglie", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Viakal profumato", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Quasar vetri", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Quasar doccia", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray sgrassante bagno", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray multisuperficie", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Brillantante lavastoviglie", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Limone lavastoviglie", a: "", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Veleno formiche", a: "25", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Diavolina", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Carta igienica Sensitive", a: "", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Carta cucina Sensitive", a: "", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchetti 10L umido", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchi 46L plastica", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Guanti S piatti", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Spugne Vileda", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Pellicola trasparente", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchetti freezer piccoli", a: "21", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchetti freezer medi", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Vaschette freezer", a: "21", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Tovaglioli FATO grigi", a: "30", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Roll pelucchi", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Panno vetri Vileda", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Spugne Glitzi", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Spugne piatte", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Guanti S pulizie", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchi 50x60", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchi 40L pannolini", a: "19", c: "Carta e Casa", pr: 3.50, no: "" }, { n: "Sacchi 80L secco", a: "19", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Sacchetti di carta", a: "", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Carta forno", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Fiocchetti regalo", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Carta da regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Etichette", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Sacchetti regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Spruzzino", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Coperchi vasetti 70mm", a: "", c: "Regali e Varie", pr: 2.50, no: "" }, { n: "Pannolini", a: "22", c: "Bambini", pr: 8.00, no: "" }, { n: "Magretti", a: "0", c: "Animali", pr: 3.00, no: "" }, { n: "Ossetti", a: "", c: "Animali", pr: 3.00, no: "" }, { n: "Crocchette Churro", a: "27", c: "Animali", pr: 10.00, no: "Miglior cane Active" }, { n: "Crocchette Sancho", a: "27", c: "Animali", pr: 8.00, no: "Miglior gatto sterilizzato" }, { n: "Pile AA", a: "4", c: "Varie", pr: 4.00, no: "" }, { n: "Semi giardino", a: "", c: "Varie", pr: 3.00, no: "" }, { n: "Terriccio acidofile", a: "", c: "Varie", pr: 5.00, no: "" }];
-        const APP_VERSION = '1.9.0';
+        const APP_VERSION = '1.10.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -3177,9 +3314,9 @@
                     }
                     h += '</div>'
                         + '<div class="qc">'
-                        + '<button class="qb r" onclick="adjustPantry(\'' + p.id + '\',-1)">−</button>'
+                        + '<button class="qb r" aria-label="Diminuisci" onclick="adjustPantry(\'' + p.id + '\',-1)">−</button>'
                         + '<div class="qv">' + p.qty + '</div>'
-                        + '<button class="qb a" onclick="adjustPantry(\'' + p.id + '\',1)">+</button>'
+                        + '<button class="qb a" aria-label="Aumenta" onclick="adjustPantry(\'' + p.id + '\',1)">+</button>'
                         + '</div></div>';
                 });
                 h += '</div>';
@@ -3370,11 +3507,11 @@
                     + (p.no ? '<div class="pno">' + escapeHtml(p.no) + '</div>' : '')
                     + '</div>'
                     + '<div class="qc">'
-                    + '<button class="qb r" onclick="removeFromCart(\'' + p.id + '\');renderCatalog()">−</button>'
-                    + '<span class="qv">' + cartQty + '</span>'
-                    + '<button class="qb a" onclick="addToCart(\'' + p.id + '\');renderCatalog()">+</button>'
+                    + (cartQty ? '<button class="qb r" aria-label="Togli un pezzo dalla Lista" onclick="removeFromCart(\'' + p.id + '\');renderCatalog()">−</button>'
+                        + '<span class="qv">' + cartQty + '<small>in lista</small></span>' : '')
+                    + '<button class="qb a" aria-label="Aggiungi ' + escapeHtml(p.n) + ' alla Lista" onclick="addToCart(\'' + p.id + '\');renderCatalog()">+</button>'
                     + '</div>'
-                    + '<button class="eb" onclick="showProductForm(\'' + p.id + '\')">✏️</button>'
+                    + '<button class="eb" aria-label="Modifica ' + escapeHtml(p.n) + '" onclick="showProductForm(\'' + p.id + '\')">✏️</button>'
                     + '</div>';
             }).join('');
         }
@@ -3599,7 +3736,7 @@
                     const sec = sectorLabel(item.se);
                     const ph = listPhotos ? productPhoto(item) : '';
                     h += '<div class="li" data-id="' + item.id + '"' + (shop.on ? ' onclick="shopRowTap(\'' + item.id + '\')" onpointerdown="lpStart(event,\'' + item.id + '\')" oncontextmenu="return false"' : '') + '>'
-                        + (shop.on ? '<span class="ck">✓</span>' : '<button class="ck" onclick="completeItem(\'' + item.id + '\',this)">✓</button>')
+                        + (shop.on ? '<span class="ck">✓</span>' : '<button class="ck" aria-label="Segna come preso" onclick="completeItem(\'' + item.id + '\',this)">✓</button>')
                         + (ph ? '<img class="li-ph" src="' + ph + '" alt="">' : '')
                         + '<div class="lin">'
                         + '<div class="lnm">' + escapeHtml(item.n) + '</div>'
@@ -3609,9 +3746,9 @@
                         + (shop.on
                             ? (item.qty > 1 ? '<span class="shop-q">×' + item.qty + '</span>' : '')
                             : '<div class="qc">'
-                            + '<button class="qb r" onclick="removeFromCart(\'' + item.id + '\')">−</button>'
+                            + '<button class="qb r" aria-label="Diminuisci" onclick="removeFromCart(\'' + item.id + '\')">−</button>'
                             + '<span class="qv">' + item.qty + '</span>'
-                            + '<button class="qb a" onclick="addToCart(\'' + item.id + '\')">+</button>'
+                            + '<button class="qb a" aria-label="Aumenta" onclick="addToCart(\'' + item.id + '\')">+</button>'
                             + '</div>'
                             + '<button class="li-more" onclick="showRowMenu(\'' + item.id + '\')" aria-label="Altre azioni">⋮</button>')
                         + '</div>';
@@ -4657,6 +4794,23 @@
             $('maP').classList.remove('active');
             $('stP').classList.remove('active');
         }
+
+        // === Aspetto: tema chiaro/scuro e dimensione del testo (per dispositivo) ===
+        let schemePref = localStorage.getItem('scheme') || 'auto';
+        let textSize = localStorage.getItem('txt') || '1';
+        const darkMq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+        function applyAppearance() {
+            const dark = schemePref === 'dark' || (schemePref === 'auto' && darkMq && darkMq.matches);
+            document.documentElement.dataset.scheme = dark ? 'dark' : 'light';
+            document.documentElement.style.zoom = textSize === '1' ? '' : textSize;
+            document.querySelectorAll('#schemeSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === schemePref));
+            document.querySelectorAll('#textSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === textSize));
+        }
+        if (darkMq && darkMq.addEventListener) darkMq.addEventListener('change', applyAppearance);
+
+        function setScheme(v) { schemePref = v; localStorage.setItem('scheme', v); applyAppearance(); }
+        function setTextSize(v) { textSize = v; localStorage.setItem('txt', v); applyAppearance(); }
 
         function openStats() {
             $('sS').style.display = 'none';
@@ -5720,6 +5874,7 @@
             if (!voiceSupported()) $('vcBtn').style.display = 'none';
             document.body.classList.toggle('shop', shop.on);
             acquireWake();
+            applyAppearance();
             applyAdvFeatures();
             applySuggestTab();
             applyMapTab();
