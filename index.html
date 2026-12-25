@@ -7689,7 +7689,13 @@
             if (!localStorage.getItem('lid')) { apply(); return true; }               // dispositivo nuovo: nessuna domanda
             askConfirm('Questo invito usa una sincronizzazione diversa da quella di questo dispositivo.\n\nAccettando esci dalla lista attuale' + (getFirebaseConfig() && !isLocalOnly() ? ' (resta online, ci rientri con il suo link e la password)' : ' e i suoi dati, che stanno solo su questo dispositivo, vengono cancellati: fai prima un backup se ti servono') + '.',
                 { title: '📨 Invito a un\'altra lista', ok: 'Accetta l\'invito', danger: true })
-                .then(yes => { if (yes) apply(); else { clean(); init(); } });
+                .then(yes => {
+                    if (yes) { apply(); return; }
+                    // invito rifiutato: si resta sulla propria lista, senza altre domande
+                    const mine = localStorage.getItem('lid');
+                    window.history.replaceState(null, '', location.pathname + (mine ? '#list=' + mine : ''));
+                    init();
+                });
             return true;
         }
 
