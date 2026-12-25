@@ -30,7 +30,7 @@ const PREFS = ['suggestTab', 'mapTab', 'pantryTab', 'quickAisle', 'thEnabled', '
     const pr = {}; products.forEach(x => { pr[x.id] = { n: x.n, a: x.a0 || x.a || '', c: x.c, pr: x.pr, no: '', th: 2 }; });
     window.__put('lists/demo/products', pr);
     window.__put('lists/demo/meta', { pinHash: 'x', createdBy: 'owner' });
-    window.__put('lists/demo/users', { owner: { name: 'Michele' }, guest: { name: 'Anna' } });
+    window.__put('lists/demo/users', { owner: Object.assign({ name: 'Michele' }, o.seen ? { seen: o.seen } : {}), guest: { name: 'Anna' } });
     if (o.settings) window.__put('lists/demo/settings', o.settings);
     PREFS.concat(['ownerOf']).forEach(k => localStorage.removeItem(k));
     // valori di default di un dispositivo nuovo, più quelli scelti qui
@@ -86,6 +86,30 @@ const PREFS = ['suggestTab', 'mapTab', 'pantryTab', 'quickAisle', 'thEnabled', '
   // ---------- utilizzatore, lista senza impostazioni pubblicate ----------
   await start({ me: 'guest' });
   ok('lista senza impostazioni (proprietario non ancora aggiornato): nessun riordino automatico, niente pubblicato', await cartN() === 0 && Object.keys(await remote()).length === 0);
+
+  // ---------- proprietario attivo: nessuno può prendere il suo posto ----------
+  await start({ me: 'guest', seen: Date.now() - 86400000 });
+  await p.evaluate(() => { showSettings(); }); await p.waitForTimeout(250);
+  ok('proprietario visto di recente: il pulsante per prenderne il posto non c\'è', await p.evaluate(() => getComputedStyle(ownClaim).display === 'none' && !canClaim()));
+  await p.evaluate(() => { claimOwnership(); }); await p.waitForTimeout(200);
+  ok('e anche forzando la funzione viene rifiutato', await p.evaluate(() => !document.querySelector('#dlgM.active') && window.__get('lists/demo/meta/createdBy') === 'owner'));
+  await p.evaluate(() => { hideSettings(); });
+
+  // ---------- proprietario sparito (dispositivo perso): recupero con la password ----------
+  await start({ me: 'guest', settings: { thEnabled: false, mapTab: true } });
+  await p.evaluate(async () => { window.__put('lists/demo/meta/pinHash', await hashPassword('segreta')); showSettings(); }); await p.waitForTimeout(250);
+  ok('proprietario assente da oltre 30 giorni: compare "Sono io il proprietario"', await p.evaluate(() => getComputedStyle(ownClaim).display !== 'none' && thI.disabled));
+  await p.evaluate(() => { claimOwnership(); }); await answer(p, 'sbagliata'); await p.waitForTimeout(250);
+  ok('password errata: la proprietà non cambia', await p.evaluate(() => window.__get('lists/demo/meta/createdBy') === 'owner' && tt.textContent.includes('errata') && !canManage()));
+  await p.evaluate(() => { claimOwnership(); }); await answer(p, 'segreta'); await p.waitForTimeout(300);
+  const c = await p.evaluate(() => ({ by: window.__get('lists/demo/meta/createdBy'), seen: window.__get('lists/demo/users/guest/seen') > 0, can: canManage(), note: document.querySelector('.own-note').textContent, btn: getComputedStyle(ownClaim).display, dis: thI.disabled, set: window.__get('lists/demo/settings') }));
+  ok('password giusta: divento proprietario, controlli sbloccati, corona visibile', c.by === 'guest' && c.seen && c.can && c.note.includes('👑') && c.btn === 'none' && !c.dis, c);
+  ok('le impostazioni ereditate restano quelle della lista e vengono completate', c.set.thEnabled === false && c.set.mapTab === true && 'pantryTab' in c.set, c.set);
+  await p.evaluate(() => { hideSettings(); });
+
+  // ---------- il proprietario segnala la sua presenza ----------
+  await start({ me: 'owner' });
+  ok('il proprietario, aprendo l\'app, registra che è attivo', await p.evaluate(() => Date.now() - window.__get('lists/demo/users/owner/seen') < 5000 && localStorage.getItem('ownerOf') === 'demo'));
 
   // ---------- modalità locale ----------
   await p.evaluate(() => { db = null; showSettings(); }); await p.waitForTimeout(200);
