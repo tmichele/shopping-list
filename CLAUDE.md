@@ -9,6 +9,9 @@ Guida per Claude Code su questo repository.
 - Persistenza: **Firebase Realtime Database** se configurato, altrimenti **localStorage** (modalità locale).
   La configurazione di base è `DEFAULT_FB_CONFIG` in `index.html`; un dispositivo può usarne una
   diversa (`localStorage['fbConf']`), che il link di invito porta con sé (`#list=…&cfg=…`).
+- Chi crea una lista online ne è il **proprietario** (`meta/createdBy`): le impostazioni della lista
+  (`LIST_PREFS`, in `lists/{id}/settings`) e le azioni di gestione le decide lui (`canManage()`,
+  `ownerOnly()`); gli altri le ereditano. Il controllo è solo nell'app, non nelle regole del database.
 - Hosting statico (GitHub Pages). Nessun backend.
 
 ## Convenzioni
