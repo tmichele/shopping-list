@@ -66,18 +66,29 @@ https://TUOUSERNAME.github.io/lista-spesa/
 
 ### Passo 3: Configura Firebase nell'app (1 min)
 
+L'app può avere una **configurazione di base** scritta nel codice (`DEFAULT_FB_CONFIG` in
+`index.html`): in quel caso la sincronizzazione funziona senza impostare nulla e puoi
+saltare questo passo.
+
+Per usare una configurazione **diversa** su un dispositivo:
+
 1. Apri l'URL della tua app dal telefono
-2. Tocca **⚙️** in alto a destra
+2. Tocca **⚙️** → **Dati** → **☁️ Sincronizzazione (Firebase)**
 3. Incolla la configurazione Firebase (il JSON tra le parentesi graffe)
-4. Tocca **"Salva e Connetti"**
+4. Tocca **"Usa questa configurazione"**
 5. Lo stato cambierà da "📱 locale" a "🟢 sync"
 
 ### Passo 4: Condividi con l'altra persona (30 sec)
 
 1. Tocca **📤** in alto a destra
-2. Copia il link e invialo
-3. L'altra persona apre il link e configura Firebase con la **stessa** configurazione
+2. Tocca **"Invia il link…"** (oppure copia il link) e comunica a parte la **password** della lista
+3. L'altra persona apre il link, scrive il suo nome e la password
 4. Ora siete sincronizzati! 🎉
+
+Se usi una configurazione diversa da quella di base, **il link di invito la contiene**: chi lo
+apre viene portato sullo stesso database senza dover configurare nulla. La configurazione web
+di Firebase non è un segreto: identifica il progetto. A proteggere i dati sono la password
+della lista e le regole del database (vedi sotto).
 
 ---
 
