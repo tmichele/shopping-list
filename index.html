@@ -3311,6 +3311,7 @@
                 <textarea id="fI" class="si" rows="7" placeholder='{"apiKey":"...","databaseURL":"..."}'></textarea>
                 <button class="sb" onclick="saveFirebaseConfig()">💾 Usa questa configurazione</button>
                 <button class="sb sk" id="fbReset" onclick="resetFirebaseConfig()" style="display:none">↩️ Torna alla configurazione di base</button>
+                <button class="sb" id="fbEnable" onclick="enableSync()" style="display:none">☁️ Porta questa lista online</button>
             </details>
             <details class="ss-det">
                 <summary>⚠️ Cancellazione dati</summary>
@@ -3443,7 +3444,7 @@
     <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
     <script>
         const DF = [{ n: "Tassoni", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Chinò Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Serprino", a: "4", c: "Bevande", pr: 3.50, no: "Vino frizzante" }, { n: "Birra piccola", a: "6", c: "Bevande", pr: 1.50, no: "" }, { n: "Aperitivo genziana Lurisia", a: "2", c: "Bevande", pr: 2.50, no: "" }, { n: "Lemonsoda Zero", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Coca Cola Zero", a: "5", c: "Bevande", pr: 1.80, no: "" }, { n: "Acqua naturale", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Succhetti alla pera", a: "5", c: "Bevande", pr: 2.00, no: "" }, { n: "Birra IPA Moretti", a: "6", c: "Bevande", pr: 2.00, no: "" }, { n: "Succo pera 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Birra grande", a: "6", c: "Bevande", pr: 2.50, no: "" }, { n: "Succo Ace 1L", a: "5", c: "Bevande", pr: 1.50, no: "" }, { n: "Acqua frizzante", a: "", c: "Bevande", pr: 0.50, no: "" }, { n: "Menta Fabbri", a: "", c: "Bevande", pr: 4.00, no: "Sciroppo" }, { n: "Acqua demineralizzata", a: "", c: "Bevande", pr: 1.00, no: "" }, { n: "Diger", a: "", c: "Bevande", pr: 3.50, no: "" }, { n: "Tisane Pompadur", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Cialde caffè", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Cialde caffè deca", a: "20", c: "Tè e Tisane", pr: 5.00, no: "" }, { n: "Infuso Mela d'Oriente", a: "20", c: "Tè e Tisane", pr: 3.50, no: "" }, { n: "Tisane fredde", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Thè", a: "20", c: "Tè e Tisane", pr: 2.50, no: "" }, { n: "Té allo zenzero", a: "20", c: "Tè e Tisane", pr: 3.00, no: "" }, { n: "Gingerini", a: "1", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Farfalle integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Casarecce integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali Barilla", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Sedanini integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "Caserecce integrali", a: "7", c: "Pasta", pr: 1.30, no: "" }, { n: "I sedani rigati Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La mezza manica Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "La linguina Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Il Fusillo Voiello", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Linguine", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Spaghetti", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Trofie", a: "8", c: "Pasta", pr: 1.50, no: "" }, { n: "Pasta generica", a: "8", c: "Pasta", pr: 1.20, no: "" }, { n: "Pasta integrale", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Tortiglioni integrali", a: "17", c: "Pasta", pr: 1.30, no: "" }, { n: "Riso carnaroli", a: "7", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Riso basmati", a: "", c: "Riso e Cereali", pr: 2.80, no: "" }, { n: "Avena", a: "", c: "Riso e Cereali", pr: 2.50, no: "" }, { n: "Polenta", a: "", c: "Riso e Cereali", pr: 2.00, no: "" }, { n: "Fette biscottate", a: "24", c: "Pane e Forno", pr: 1.40, no: "" }, { n: "Macoritti integrali", a: "26", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Ricciolino olio/integrale", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Bruschette", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Piadelle", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crackers al riso", a: "26", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Grissini grossi", a: "", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Pane", a: "", c: "Pane e Forno", pr: 1.80, no: "" }, { n: "Pane grattuggiato", a: "", c: "Pane e Forno", pr: 1.50, no: "" }, { n: "Pane integrale hamburger", a: "", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Crostini insalate/vellutate", a: "28", c: "Pane e Forno", pr: 2.00, no: "" }, { n: "Taralli", a: "28", c: "Pane e Forno", pr: 2.50, no: "" }, { n: "Cioccolatini fondenti", a: "1", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Cioccolata nocciole Novi", a: "1", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Biscotti", a: "18", c: "Dolci e Snack", pr: 2.50, no: "Saracene, Bucaneve, Fagottini, Tre Marie" }, { n: "Digestives cioccolato", a: "18", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Fonzie", a: "28", c: "Dolci e Snack", pr: 1.50, no: "" }, { n: "Patatine", a: "28", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Biscotti per torta", a: "18", c: "Dolci e Snack", pr: 2.50, no: "" }, { n: "Pop corn", a: "", c: "Dolci e Snack", pr: 2.00, no: "" }, { n: "Cioccolata mandorle", a: "", c: "Dolci e Snack", pr: 3.00, no: "" }, { n: "Crema Pistacchio", a: "", c: "Dolci e Snack", pr: 5.00, no: "" }, { n: "Crema cioccolato fondente", a: "22", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Marmellatine formaggi", a: "", c: "Dolci e Snack", pr: 3.50, no: "" }, { n: "Mostarda", a: "", c: "Dolci e Snack", pr: 4.00, no: "" }, { n: "Cacao amaro", a: "29", c: "Farine e Ingredienti", pr: 3.00, no: "" }, { n: "Fecola di patate", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina di riso", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina integrale", a: "29", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Farina manitoba/Caputo", a: "29", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Farina 00", a: "29", c: "Farine e Ingredienti", pr: 1.00, no: "" }, { n: "Zucchero bianco", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Zucchero di canna", a: "29", c: "Farine e Ingredienti", pr: 1.80, no: "" }, { n: "Zucchero a velo", a: "", c: "Farine e Ingredienti", pr: 1.50, no: "" }, { n: "Zucchero", a: "29", c: "Farine e Ingredienti", pr: 1.20, no: "" }, { n: "Vanillina", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Lievito pizza", a: "", c: "Farine e Ingredienti", pr: 0.50, no: "" }, { n: "Lievito dolci", a: "", c: "Farine e Ingredienti", pr: 0.80, no: "" }, { n: "Colla di pesce", a: "", c: "Farine e Ingredienti", pr: 2.00, no: "" }, { n: "Passata pizza", a: "14", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Aceto balsamico Due vittorie", a: "12", c: "Salse e Condimenti", pr: 3.50, no: "" }, { n: "Maionese", a: "12", c: "Salse e Condimenti", pr: 2.20, no: "" }, { n: "Maionese monoporzioni", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Salsa BBQ", a: "", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Aceto lavastoviglie", a: "12", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Funghi", a: "12", c: "Salse e Condimenti", pr: 2.50, no: "In vasetto" }, { n: "Sottaceti", a: "", c: "Salse e Condimenti", pr: 2.00, no: "" }, { n: "Concentrato pomodoro", a: "", c: "Salse e Condimenti", pr: 1.50, no: "" }, { n: "Dadi Bauer", a: "14", c: "Salse e Condimenti", pr: 2.50, no: "" }, { n: "Pesto", a: "", c: "Salse e Condimenti", pr: 2.80, no: "" }, { n: "Curcuma", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Cumino", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Paprika", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Peperoncino oliera", a: "14", c: "Spezie", pr: 1.50, no: "" }, { n: "Chiodi di garofano", a: "14", c: "Spezie", pr: 2.00, no: "" }, { n: "Pepe da macinare", a: "14", c: "Spezie", pr: 3.00, no: "" }, { n: "Sale grosso", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Sale fino", a: "14", c: "Spezie", pr: 0.80, no: "" }, { n: "Tonno", a: "10", c: "Conserve", pr: 3.50, no: "" }, { n: "Tonno in vetro", a: "10", c: "Conserve", pr: 4.50, no: "" }, { n: "Acciughe", a: "10", c: "Conserve", pr: 3.00, no: "" }, { n: "Fagioli rossi", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Fagioli borlotti", a: "14", c: "Conserve", pr: 1.20, no: "" }, { n: "Pinoli", a: "", c: "Conserve", pr: 6.00, no: "" }, { n: "Olio cuore", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Olio con aglio", a: "10", c: "Olio", pr: 4.50, no: "" }, { n: "Olio oliva condire", a: "10", c: "Olio", pr: 6.50, no: "" }, { n: "Olio da cucina", a: "10", c: "Olio", pr: 4.00, no: "" }, { n: "Mandorle sgusciate", a: "32", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Noci sgusciate", a: "32", c: "Frutta Secca", pr: 5.50, no: "" }, { n: "Anacardi", a: "", c: "Frutta Secca", pr: 5.00, no: "" }, { n: "Tortellini", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Veggy food", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Stracchini", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Ricottine", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Mozzarelle", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Sottilette Light", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Falafel", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Pasta sfoglia", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Pancetta cubetti", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Sfoglia pasticcio", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Burro", a: "BF", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Yogurt magro Tanja", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Yogurt per torta", a: "BF", c: "Banco Frigo", pr: 1.50, no: "" }, { n: "Yogurt per Michele", a: "BF", c: "Banco Frigo", pr: 3.00, no: "" }, { n: "Grana", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Grana da grattuggiare", a: "BF", c: "Banco Frigo", pr: 5.00, no: "" }, { n: "Busta grana", a: "BF", c: "Banco Frigo", pr: 3.50, no: "" }, { n: "Fiocchi di latte", a: "BF", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Gelato", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Gelato Loacker", a: "BF", c: "Banco Frigo", pr: 4.50, no: "" }, { n: "Maxibon", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Taleggio/Morlacco/Scamorza", a: "BF", c: "Banco Frigo", pr: 4.00, no: "" }, { n: "Ricotta", a: "BF", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Yogurt Vipiteno Magro", a: "BF", c: "Banco Frigo", pr: 3.50, no: "Frutti bosco, fragola, vaniglia" }, { n: "Pasta sfoglia senza glutine", a: "", c: "Banco Frigo", pr: 2.50, no: "" }, { n: "Mascarpone", a: "", c: "Banco Frigo", pr: 2.00, no: "" }, { n: "Panna per torta", a: "", c: "Banco Frigo", pr: 1.80, no: "" }, { n: "Prosciutto cotto", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Asiago", a: "", c: "Salumeria", pr: 4.00, no: "" }, { n: "Formaggio a fette", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Prosciutto crudo", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Provola/scamorza", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Brie", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Pecossi", a: "", c: "Salumeria", pr: 3.00, no: "" }, { n: "Salame", a: "", c: "Salumeria", pr: 3.50, no: "" }, { n: "Fette filanti s.lattosio", a: "", c: "Salumeria", pr: 2.50, no: "" }, { n: "Latte parz. scremato", a: "31", c: "Latte e Panna", pr: 1.60, no: "Brick rossi" }, { n: "Panna Light cucina", a: "31", c: "Latte e Panna", pr: 1.20, no: "" }, { n: "Besciamella s.glutine", a: "", c: "Latte e Panna", pr: 2.00, no: "" }, { n: "Sfoglia pasticcio s.glutine", a: "", c: "Latte e Panna", pr: 2.50, no: "" }, { n: "Uova", a: "31", c: "Uova", pr: 2.80, no: "" }, { n: "Salsiccia", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Petti di pollo", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Pollo", a: "", c: "Carne", pr: 7.00, no: "" }, { n: "Carne da grigliare", a: "", c: "Carne", pr: 10.00, no: "" }, { n: "Carne spezzatino", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Costicine", a: "", c: "Carne", pr: 8.00, no: "" }, { n: "Carne per ragù", a: "", c: "Carne", pr: 9.00, no: "" }, { n: "Hamburger", a: "", c: "Carne", pr: 6.00, no: "" }, { n: "Alette", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Cevapcici", a: "", c: "Carne", pr: 5.00, no: "" }, { n: "Pesce per sugo", a: "BP", c: "Banco Pesce", pr: 8.00, no: "" }, { n: "Gamberi", a: "BP", c: "Banco Pesce", pr: 12.00, no: "" }, { n: "Capesante", a: "BP", c: "Banco Pesce", pr: 15.00, no: "" }, { n: "Pesce da grigliare", a: "BP", c: "Banco Pesce", pr: 10.00, no: "" }, { n: "Salmone", a: "", c: "Pesce", pr: 12.00, no: "" }, { n: "Mele", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Banane", a: "", c: "Frutta", pr: 1.80, no: "" }, { n: "Mandarini", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Arance", a: "", c: "Frutta", pr: 2.20, no: "" }, { n: "Pere", a: "", c: "Frutta", pr: 2.50, no: "" }, { n: "Lamponi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutti rossi", a: "", c: "Frutta", pr: 3.50, no: "" }, { n: "Frutta per torta", a: "", c: "Frutta", pr: 3.00, no: "" }, { n: "Limoni", a: "", c: "Frutta", pr: 1.50, no: "" }, { n: "Avocado", a: "", c: "Frutta", pr: 2.00, no: "" }, { n: "Patate", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Carote", a: "", c: "Verdura", pr: 1.20, no: "" }, { n: "Aglio", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Peperoni", a: "", c: "Verdura", pr: 3.00, no: "" }, { n: "Porro", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Finocchi", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Radicchio", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Zucchine", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Melanzane", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori passata", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Pomodori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Asparagi", a: "", c: "Verdura", pr: 3.50, no: "" }, { n: "Cipolle rosse", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Pomodorini", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Cipolle bianche", a: "", c: "Verdura", pr: 1.00, no: "" }, { n: "Broccoli", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Cavolfiori", a: "", c: "Verdura", pr: 2.00, no: "" }, { n: "Spinaci", a: "", c: "Verdura", pr: 2.50, no: "" }, { n: "Insalata", a: "", c: "Verdura", pr: 1.50, no: "" }, { n: "Saponetta Nesti Firenze", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Elmex arancione", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Elmex verde", a: "11", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Deodorante Dove", a: "11", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Crema mani L'Erboristica", a: "", c: "Igiene Persona", pr: 3.50, no: "" }, { n: "Sapone I provenzali", a: "9", c: "Igiene Persona", pr: 2.50, no: "" }, { n: "Sapone Fresh&Clean", a: "9", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Shampoo capelli mossi", a: "9", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Bagnoschiuma", a: "9", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Labello", a: "", c: "Igiene Persona", pr: 3.00, no: "" }, { n: "Cotone struccante", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Rasoi", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Ceretta viso", a: "", c: "Igiene Persona", pr: 4.00, no: "" }, { n: "Crema dopo sole", a: "", c: "Igiene Persona", pr: 5.00, no: "" }, { n: "Acetone", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Fazzoletti", a: "", c: "Igiene Persona", pr: 2.00, no: "" }, { n: "Assorbenti giorno", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Assorbenti notte", a: "13", c: "Igiene Femminile", pr: 3.50, no: "" }, { n: "Salvaslip cotone", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Salvaslip perizoma", a: "13", c: "Igiene Femminile", pr: 3.00, no: "" }, { n: "Pastiglie lavastoviglie", a: "21", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Detersivo neonati Winni's", a: "", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Ammorbidente Chanteclair", a: "15", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Smacchiatore Omino Bianco", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Anticalcare Calgon", a: "15", c: "Pulizia Casa", pr: 5.00, no: "" }, { n: "Detersivo piatti Svelto", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Spray sgrassante cucina", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Wc net candeggina", a: "17", c: "Pulizia Casa", pr: 2.50, no: "" }, { n: "Detersivo lavatrice Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Candeggina delicata", a: "15", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Candeggina", a: "15", c: "Pulizia Casa", pr: 1.50, no: "" }, { n: "Detersivo Perlana", a: "15", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Detersivo Chanteclair", a: "15", c: "Pulizia Casa", pr: 6.00, no: "" }, { n: "Sale lavastoviglie", a: "21", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Viakal profumato", a: "17", c: "Pulizia Casa", pr: 3.50, no: "" }, { n: "Quasar vetri", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Quasar doccia", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray sgrassante bagno", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Spray multisuperficie", a: "17", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Brillantante lavastoviglie", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Limone lavastoviglie", a: "", c: "Pulizia Casa", pr: 2.00, no: "" }, { n: "Veleno formiche", a: "25", c: "Pulizia Casa", pr: 4.00, no: "" }, { n: "Diavolina", a: "", c: "Pulizia Casa", pr: 3.00, no: "" }, { n: "Carta igienica Sensitive", a: "", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Carta cucina Sensitive", a: "", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchetti 10L umido", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchi 46L plastica", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Guanti S piatti", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Spugne Vileda", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Pellicola trasparente", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Sacchetti freezer piccoli", a: "21", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchetti freezer medi", a: "21", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Vaschette freezer", a: "21", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Tovaglioli FATO grigi", a: "30", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Roll pelucchi", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Panno vetri Vileda", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Spugne Glitzi", a: "19", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Spugne piatte", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Guanti S pulizie", a: "19", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Sacchi 50x60", a: "19", c: "Carta e Casa", pr: 3.00, no: "" }, { n: "Sacchi 40L pannolini", a: "19", c: "Carta e Casa", pr: 3.50, no: "" }, { n: "Sacchi 80L secco", a: "19", c: "Carta e Casa", pr: 4.00, no: "" }, { n: "Sacchetti di carta", a: "", c: "Carta e Casa", pr: 2.00, no: "" }, { n: "Carta forno", a: "", c: "Carta e Casa", pr: 2.50, no: "" }, { n: "Fiocchetti regalo", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Carta da regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Etichette", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Sacchetti regalo", a: "23", c: "Regali e Varie", pr: 3.00, no: "" }, { n: "Spruzzino", a: "23", c: "Regali e Varie", pr: 2.00, no: "" }, { n: "Coperchi vasetti 70mm", a: "", c: "Regali e Varie", pr: 2.50, no: "" }, { n: "Pannolini", a: "22", c: "Bambini", pr: 8.00, no: "" }, { n: "Magretti", a: "0", c: "Animali", pr: 3.00, no: "" }, { n: "Ossetti", a: "", c: "Animali", pr: 3.00, no: "" }, { n: "Crocchette Churro", a: "27", c: "Animali", pr: 10.00, no: "Miglior cane Active" }, { n: "Crocchette Sancho", a: "27", c: "Animali", pr: 8.00, no: "Miglior gatto sterilizzato" }, { n: "Pile AA", a: "4", c: "Varie", pr: 4.00, no: "" }, { n: "Semi giardino", a: "", c: "Varie", pr: 3.00, no: "" }, { n: "Terriccio acidofile", a: "", c: "Varie", pr: 5.00, no: "" }];
-        const APP_VERSION = '1.27.0';
+        const APP_VERSION = '1.27.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -3560,7 +3561,27 @@
         // database. La configurazione web di Firebase non è un segreto: identifica
         // il progetto. A proteggere i dati sono la password della lista e le regole
         // del database.
-        let DEFAULT_FB_CONFIG = null;
+        let DEFAULT_FB_CONFIG = {
+            apiKey: 'AIzaSyAioxMwmZ1swri4bWxdXsj-hsDBHXrczXc',
+            authDomain: 'lista-spesa-b108a.firebaseapp.com',
+            databaseURL: 'https://lista-spesa-b108a-default-rtdb.europe-west1.firebasedatabase.app',
+            projectId: 'lista-spesa-b108a',
+            storageBucket: 'lista-spesa-b108a.firebasestorage.app',
+            messagingSenderId: '741958709403',
+            appId: '1:741958709403:web:eab0be0b6d4fb65acd563e'
+        };
+
+        // Una lista nata senza sincronizzazione resta "solo locale" anche se esiste
+        // una configurazione di base: i suoi dati stanno solo su questo dispositivo
+        // e non vanno cercati online. Si porta online con enableSync().
+        function isLocalOnly() { return localStorage.getItem('localOnly') === '1'; }
+        // Primo avvio dopo l'arrivo della configurazione di base: riconosce le
+        // liste locali esistenti (lista + dati locali, nessuna sincronizzazione).
+        function detectLocalOnly() {
+            if (localStorage.getItem('modeSet')) return;
+            if (localStorage.getItem('lid') && localStorage.getItem('lPr') && !getCustomFbConfig()) localStorage.setItem('localOnly', '1');
+            localStorage.setItem('modeSet', '1');
+        }
 
         function validFbConfig(c) { return !!(c && typeof c === 'object' && typeof c.apiKey === 'string' && c.apiKey && typeof c.databaseURL === 'string' && /^https:\/\//.test(c.databaseURL)); }
         function sameFbConfig(a, b) { return !!a && !!b && a.databaseURL === b.databaseURL && a.apiKey === b.apiKey; }
@@ -3591,7 +3612,7 @@
 
         function initFirebase() {
             const config = getFirebaseConfig();
-            if (!config) return false;
+            if (!config || isLocalOnly()) return false;
             try {
                 if (!firebase.apps.length) firebase.initializeApp(config);
                 db = firebase.database();
@@ -3608,7 +3629,7 @@
             if (isConnected) {
                 el.className = 'obadge on';
                 el.textContent = '🟢 sync';
-            } else if (getFirebaseConfig()) {
+            } else if (getFirebaseConfig() && !isLocalOnly()) {
                 el.className = 'obadge off';
                 el.textContent = '🔴';
             } else {
@@ -3655,7 +3676,10 @@
                     listId = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
                     localStorage.setItem('lid', listId);
                     location.hash = 'list=' + listId;
-                    initLocal();
+                    // dati locali in attesa di essere portati online ma senza rete: restano dove sono
+                    if (localStorage.getItem('migrateLocal') && localStorage.getItem('lPr')) localStorage.removeItem('migrateLocal');
+                    else initLocal();
+                    localStorage.setItem('localOnly', '1'); localStorage.setItem('modeSet', '1');
                 } else {
                     const linked = getHashListId(), localId = localStorage.getItem('lid');
                     // Un link porta a una lista sincronizzata: senza sincronizzazione qui non c'è
@@ -3688,11 +3712,20 @@
                     listId = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
                     location.hash = 'list=' + listId;
                     await db.ref('lists/' + listId + '/meta').set({ pinHash: pinHash, createdBy: uid, createdAt: Date.now() });
-                    const prods = {};
-                    DF.forEach((p, i) => { prods['p' + i] = p });
-                    await db.ref('lists/' + listId + '/products').set(prods);
-                    await db.ref('lists/' + listId + '/cart').set({});
+                    const local = localStorage.getItem('migrateLocal') ? localListData() : null;
+                    if (local) {
+                        await db.ref('lists/' + listId).update(local);
+                    } else {
+                        const prods = {};
+                        DF.forEach((p, i) => { prods['p' + i] = p });
+                        await db.ref('lists/' + listId + '/products').set(prods);
+                        await db.ref('lists/' + listId + '/cart').set({});
+                    }
                     await db.ref('lists/' + listId + '/users/' + uid).set({ name: name });
+                    if (local) {      // ora i dati stanno online: via la copia locale
+                        ['migrateLocal', 'lPr', 'lCa', 'lPa', 'lHi', 'lAc'].forEach(k => localStorage.removeItem(k));
+                        Object.keys(localStorage).filter(k => /^aTs(@.+)?$/.test(k)).forEach(k => localStorage.setItem(k, String(Date.now())));
+                    }
                     localStorage.setItem('lid', listId);
                     localStorage.setItem('uN', name);
                 } else {
@@ -3706,6 +3739,7 @@
                     localStorage.setItem('uN', name);
                 }
 
+                localStorage.removeItem('localOnly'); localStorage.setItem('modeSet', '1');
                 $('AS').style.display = 'none';
                 $('hT').textContent = name;
                 listenFirebase();
@@ -4032,9 +4066,28 @@
             if (openMap) showAisleMap(); else goToTab('list');
         }
 
+        // Dati di una lista locale, letti da localStorage, pronti per essere caricati online
+        function localListData() {
+            const read = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+            const products = read('lPr', null);
+            if (!products || typeof products !== 'object' || !Object.keys(products).length) return null;
+            return { products, cart: read('lCa', {}), pantry: read('lPa', {}), history: read('lHi', []), actualCosts: read('lAc', {}), stores: read('stores', {}) };
+        }
+
+        // Porta online una lista solo locale: si crea una lista sincronizzata con
+        // gli stessi dati (catalogo, lista, dispensa, storico, negozi, piantine).
+        async function enableSync() {
+            if (!validFbConfig(getFirebaseConfig())) { toast('❌ Nessuna configurazione di sincronizzazione disponibile'); return; }
+            if (!(await askConfirm('Portare online questa lista?\n\nSceglierai di nuovo nome e password e i dati di questo dispositivo verranno caricati nella nuova lista condivisa. Poi potrai invitare altre persone con 📤.', { title: '☁️ Attiva la sincronizzazione', ok: 'Porta online' }))) return;
+            localStorage.setItem('migrateLocal', '1');
+            ['localOnly', 'lid', 'uN', 'lP'].forEach(k => localStorage.removeItem(k));
+            window.history.replaceState(null, '', location.pathname);
+            location.reload();
+        }
+
         async function doLogout() {
             if (!(await askConfirm('Uscire da questa lista su questo dispositivo?' + (db && listId ? ' I dati restano online: per rientrare servono il link e la password.' : ' In modalità locale catalogo, lista e dispensa di questo dispositivo vengono cancellati: fai prima un backup se ti servono.'), { title: '🚪 Esci', ok: 'Esci', danger: true }))) return;
-            ['lid', 'uN', 'lP', 'lPr', 'lCa', 'lPa', 'lAc', 'fbConf', 'stores', 'curStore'].forEach(k => localStorage.removeItem(k));
+            ['lid', 'uN', 'lP', 'lPr', 'lCa', 'lPa', 'lAc', 'fbConf', 'stores', 'curStore', 'localOnly', 'migrateLocal'].forEach(k => localStorage.removeItem(k));
             // via anche le piantine: appartengono alla lista da cui si esce, non devono finire nella prossima
             Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k) || k === 'fTour' || k === 'shop').forEach(k => localStorage.removeItem(k));
             location.hash = '';
@@ -5588,11 +5641,12 @@
                     + (canShare ? '<button class="mb" onclick="shareLink()">📤 Invia il link…</button>' : '')
                     + '<button class="mb' + (canShare ? ' s' : '') + '" onclick="copyShareLink()">📋 Copia il link</button>';
             } else {
-                h += '<p class="dlg-x">Questa lista è <b>solo su questo dispositivo</b>: un link non la porterebbe a nessun altro.\nPer usarla in più persone in tempo reale serve la sincronizzazione (⚙️ Impostazioni → Dati).</p>';
+                h += '<p class="dlg-x">Questa lista è <b>solo su questo dispositivo</b>: un link non la porterebbe a nessun altro.\nPer usarla in più persone in tempo reale va portata online.</p>';
             }
             h += hasItems
                 ? '<button class="mb' + (synced ? ' s' : '') + '" onclick="shareListText()">📝 Invia la lista come testo' + (canShare ? '…' : ' (copia)') + '</button>'
                 : '<div class="ss-sub" style="text-align:center;margin-bottom:10px">La Lista è vuota: niente da inviare come testo.</div>';
+            if (!synced && isLocalOnly() && validFbConfig(getFirebaseConfig())) h += '<button class="mb" onclick="closeModal(\'sM\');enableSync()">☁️ Porta questa lista online per condividerla</button>';
             if (!synced) h += '<button class="mb s" onclick="closeModal(\'sM\');exportBackup()">💾 Esporta un backup da portare su un altro dispositivo</button>';
             $('shBody').innerHTML = h;
             $('sM').classList.add('active');
@@ -6263,7 +6317,10 @@
         function showSettings() {
             const custom = usingCustomFbConfig() ? getCustomFbConfig() : null, hasBase = validFbConfig(DEFAULT_FB_CONFIG);
             $('fI').value = custom ? JSON.stringify(custom, null, 2) : '';
-            $('fbState').textContent = custom ? 'In uso: configurazione personalizzata (' + (custom.projectId || custom.databaseURL) + ').'
+            const localOnly = isLocalOnly();
+            $('fbEnable').style.display = localOnly && validFbConfig(getFirebaseConfig()) ? '' : 'none';
+            $('fbState').textContent = localOnly ? 'Questa lista è solo su questo dispositivo. Puoi portarla online per condividerla: i dati vengono caricati in una nuova lista sincronizzata.'
+                : custom ? 'In uso: configurazione personalizzata (' + (custom.projectId || custom.databaseURL) + ').'
                 : hasBase ? 'In uso: configurazione di base. La sincronizzazione funziona senza impostare nulla.'
                     : 'Nessuna configurazione: l\'app funziona solo su questo dispositivo.';
             $('fbReset').style.display = custom ? '' : 'none';
@@ -7604,27 +7661,40 @@
         // attendere (conferma in corso o ricarica): in quel caso init() si ferma.
         function handleInviteConfig() {
             const prm = hashParams(), raw = prm.get('cfg'), list = prm.get('list');
-            if (!raw) return false;
             const clean = () => window.history.replaceState(null, '', location.pathname + (list ? '#list=' + list : ''));
+            // Link a una lista condivisa aperto su un dispositivo che ha una lista solo locale
+            if (!raw && list && isLocalOnly() && list !== localStorage.getItem('lid') && validFbConfig(getFirebaseConfig())) {
+                askConfirm('Questo link apre una lista condivisa, ma su questo dispositivo c\'è una lista solo locale.\n\nAccettando la lista locale viene cancellata da questo dispositivo: fai prima un backup se ti serve.',
+                    { title: '📨 Invito a una lista condivisa', ok: 'Accetta l\'invito', danger: true })
+                    .then(yes => {
+                        if (!yes) { window.history.replaceState(null, '', location.pathname + '#list=' + localStorage.getItem('lid')); init(); return; }
+                        ['lid', 'uN', 'lP', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour', 'localOnly'].forEach(k => localStorage.removeItem(k));
+                        Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k)).forEach(k => localStorage.removeItem(k));
+                        location.reload();
+                    });
+                return true;
+            }
+            if (!raw) return false;
             const c = decodeFbConfig(raw);
             if (!c) { clean(); toast('⚠️ Configurazione del link non valida: ignorata'); return false; }
             if (sameFbConfig(c, getFirebaseConfig())) { clean(); return false; }      // è già quella in uso
             const apply = () => {
                 // la lista di prima sta su un altro database: qui si riparte dall'invito
-                ['lid', 'uN', 'lP', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour'].forEach(k => localStorage.removeItem(k));
+                ['lid', 'uN', 'lP', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour', 'localOnly'].forEach(k => localStorage.removeItem(k));
                 Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k)).forEach(k => localStorage.removeItem(k));
                 if (sameFbConfig(c, DEFAULT_FB_CONFIG)) localStorage.removeItem('fbConf'); else localStorage.setItem('fbConf', JSON.stringify(c));
                 clean();
                 location.reload();
             };
             if (!localStorage.getItem('lid')) { apply(); return true; }               // dispositivo nuovo: nessuna domanda
-            askConfirm('Questo invito usa una sincronizzazione diversa da quella di questo dispositivo.\n\nAccettando esci dalla lista attuale' + (getFirebaseConfig() ? ' (resta online, ci rientri con il suo link e la password)' : ' e i suoi dati, che stanno solo su questo dispositivo, vengono cancellati: fai prima un backup se ti servono') + '.',
+            askConfirm('Questo invito usa una sincronizzazione diversa da quella di questo dispositivo.\n\nAccettando esci dalla lista attuale' + (getFirebaseConfig() && !isLocalOnly() ? ' (resta online, ci rientri con il suo link e la password)' : ' e i suoi dati, che stanno solo su questo dispositivo, vengono cancellati: fai prima un backup se ti servono') + '.',
                 { title: '📨 Invito a un\'altra lista', ok: 'Accetta l\'invito', danger: true })
                 .then(yes => { if (yes) apply(); else { clean(); init(); } });
             return true;
         }
 
         function init() {
+            detectLocalOnly();
             if (handleInviteConfig()) return;
             const hasFirebase = initFirebase();
             updateConnectionBadge();

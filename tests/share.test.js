@@ -10,8 +10,8 @@ const { open } = require('./lib');
   await stub(true);
   await p.tap('.hbtn[onclick="showShareModal()"]'); await p.waitForTimeout(200);
   const loc = await p.evaluate(() => ({ text: shBody.textContent, link: !!document.querySelector('#shBody .ml'), buttons: [...document.querySelectorAll('#shBody button')].map(b => b.textContent) }));
-  ok('locale: nessun link, spiegazione chiara', !loc.link && loc.text.includes('solo su questo dispositivo') && loc.text.includes('sincronizzazione'), loc.text.slice(0, 80));
-  ok('locale: offre la lista come testo e il backup', loc.buttons.length === 2 && loc.buttons[0].includes('lista come testo') && loc.buttons[1].includes('backup'), loc.buttons);
+  ok('locale: nessun link, spiegazione chiara', !loc.link && loc.text.includes('solo su questo dispositivo') && loc.text.includes('portata online'), loc.text.slice(0, 80));
+  ok('locale: offre la lista come testo e il backup', loc.buttons.length === 3 && loc.buttons[0].includes('lista come testo') && loc.buttons[1].includes('online') && loc.buttons[2].includes('backup'), loc.buttons);
   await p.tap('#shBody button'); await p.waitForTimeout(200);
   const sh = await p.evaluate(() => window.__shared[0]);
   ok('"Invia la lista come testo" apre il menu di condivisione con la lista', sh && sh.text.startsWith('🛒 Lista della spesa (4)') && sh.text.includes('• Birra Moretti ×6') && !sh.url, sh && sh.text);
@@ -23,7 +23,7 @@ const { open } = require('./lib');
   ok('senza menu di condivisione la lista viene copiata', await p.evaluate(() => window.__copied.length === 1 && window.__copied[0].includes('• Pane integrale') && tt.textContent.includes('copiata')));
   // lista vuota
   await p.evaluate(() => { Object.keys(cart).forEach(k => delete cart[k]); saveLocal(); render(); showShareModal(); }); await p.waitForTimeout(150);
-  ok('lista vuota: niente invio come testo, resta il backup', await p.evaluate(() => shBody.textContent.includes('La Lista è vuota') && document.querySelectorAll('#shBody button').length === 1));
+  ok('lista vuota: niente invio come testo, resta il backup', await p.evaluate(() => shBody.textContent.includes('La Lista è vuota') && document.querySelectorAll('#shBody button').length === 2));
   // --- sincronizzata (database simulato) ---
   await stub(true);
   await p.evaluate(() => { closeModal('sM'); cart.p0 = { qty: 1 }; db = { ref: () => ({ set() { return Promise.resolve(); }, remove() { return Promise.resolve(); }, update() { return Promise.resolve(); }, on() { }, onDisconnect: () => ({ remove() { } }) }) }; listId = 'demo'; showShareModal(); });

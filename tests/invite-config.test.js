@@ -19,7 +19,7 @@ const OTHER = { apiKey: 'AIzaOther999', databaseURL: 'https://altra-default-rtdb
   ok('se coincide con quella di base, il link torna corto', await p.evaluate(() => shareUrl().endsWith('#list=demo') && !usingCustomFbConfig() && !!getFirebaseConfig()));
   await p.evaluate(() => { DEFAULT_FB_CONFIG = null; db = { ref: () => ({ on() { }, set() { return Promise.resolve(); }, remove() { return Promise.resolve(); }, onDisconnect: () => ({ remove() { } }) }) }; showShareModal(); });
   ok('il pannello Condividi avvisa che il link contiene la configurazione', await p.evaluate(() => shBody.textContent.includes('contiene anche la tua configurazione') && sU.textContent.includes('&cfg=')));
-  await p.evaluate(() => { closeModal('sM'); db = null; showSettings(); });
+  await p.evaluate(() => { closeModal('sM'); db = null; localStorage.removeItem('localOnly'); showSettings(); });   // come su un dispositivo sincronizzato
   ok('Impostazioni: stato "personalizzata" e pulsante per toglierla', await p.evaluate(() => fbState.textContent.includes('personalizzata') && fbReset.style.display !== 'none' && fI.value.includes('AIzaTestKey123')));
   await done();
 
