@@ -43,10 +43,15 @@ exports.open = async (opts = {}) => {
   }).listen(0);
   const port = srv.address().port;
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: opts.dark ? 'dark' : 'light' });
+  // I test non devono MAI raggiungere Firebase: l'app ha una configurazione di
+  // base reale. Tre barriere: niente service worker (scaricherebbe le librerie
+  // aggirando il blocco delle richieste), richieste HTTP bloccate a livello di
+  // contesto, WebSocket chiusi. done() verifica che l'SDK non sia stato caricato.
+  const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: opts.dark ? 'dark' : 'light', serviceWorkers: 'block' });
+  await ctx.route(/gstatic|firebase|googleapis/, r => r.abort());
+  if (ctx.routeWebSocket) await ctx.routeWebSocket(/firebase|googleapis/, ws => ws.close());
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(String(e)));
-  await p.route(/gstatic|firebase/, r => r.abort());
   await p.addInitScript((o) => {
     if (localStorage.getItem('seeded') || o.fresh) return;
     const names = [['Latte intero', '3', 'Latticini', 1.4, 'C'], ['Pane integrale', '1', 'Panetteria', 2.1, 'I'], ['Birra Moretti', '5', 'Bevande', 1.2, ''], ['Caffè Lavazza', '7', 'Colazione', 4.5, 'F'], ['Mele Golden', '2', 'Frutta', 2.3, ''], ['Mozzarella', 'BF', 'Latticini', 1.9, ''], ['Pasta Barilla', '4', 'Dispensa', 1.1, 'I'], ['Detersivo piatti', '9', 'Casa', 2.2, ''], ['Yogurt greco', '3', 'Latticini', 1.6, 'F'], ['Biscotti', '7', 'Colazione', 2.4, '']];
@@ -65,6 +70,8 @@ exports.open = async (opts = {}) => {
   const ok = (name, cond, extra) => { console.log((cond ? '  ✔ ' : '  ✘ ') + name + (extra !== undefined ? ' → ' + JSON.stringify(extra) : '')); if (!cond) fails.push(name); };
   const done = async () => {
     ok('nessun errore JS', errs.length === 0, errs);
+    const sdk = await p.evaluate(() => !!(window.firebase && window.firebase.SDK_VERSION)).catch(() => false);
+    ok('nessun collegamento a Firebase reale durante il test', !sdk);
     await b.close(); srv.close();
     if (fails.length) { console.log('FALLITI: ' + fails.join('; ')); process.exit(1); }
     console.log('TUTTO OK');
