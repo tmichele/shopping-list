@@ -39,6 +39,14 @@ const { open } = require('./lib');
   const L = await where();
   ok('mano sinistra: tutti i comandi principali sono a sinistra', main.every(k => L[k] === 'sinistra'), L);
   ok('mano sinistra: i comandi secondari sono a destra', sec.every(k => L[k] === 'destra'), sec.map(k => k + ':' + L[k]));
+  // Mappa: le spunte sono allineate sul bordo della scheda, non subito dopo il nome
+  const edge = () => p.evaluate(() => { goToTab('map'); const card = document.querySelector('#maC .stcard').getBoundingClientRect(); const b = [...document.querySelectorAll('.ms-take')].map(x => x.getBoundingClientRect()); return { n: b.length, right: b.map(r => Math.round(card.right - r.right)), left: b.map(r => Math.round(r.left - card.left)) }; });
+  const eL = await edge();
+  ok('mano sinistra, Mappa: spunte incolonnate vicino al bordo sinistro', eL.n >= 2 && new Set(eL.left).size === 1 && eL.left[0] < 80, eL.left);
+  await p.evaluate(() => setHand('right')); await p.waitForTimeout(150);
+  const eR = await edge();
+  ok('mano destra, Mappa: spunte incolonnate sul bordo destro, qualunque sia la lunghezza del nome', eR.n >= 2 && new Set(eR.right).size === 1 && eR.right[0] < 40, eR.right);
+  await p.evaluate(() => setHand('left')); await p.waitForTimeout(150);
   // niente si rompe: righe intere, nessuno scorrimento orizzontale, bersagli invariati
   await p.evaluate(() => goToTab('list')); await p.waitForTimeout(150);
   ok('nessuno scorrimento orizzontale e spunta sempre da 44 px', await p.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1 && document.querySelector('#lC .ck').getBoundingClientRect().width >= 44));
