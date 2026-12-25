@@ -19,7 +19,7 @@ const OTHER = { apiKey: 'AIzaOther999', databaseURL: 'https://altra-default-rtdb
   ok('se coincide con quella di base, il link torna corto', await p.evaluate(() => shareUrl().endsWith('#list=demo') && !usingCustomFbConfig() && !!getFirebaseConfig()));
   await p.evaluate(() => { DEFAULT_FB_CONFIG = null; db = { ref: () => ({ on() { }, set() { return Promise.resolve(); }, remove() { return Promise.resolve(); }, onDisconnect: () => ({ remove() { } }) }) }; showShareModal(); });
   ok('il pannello Condividi avvisa che il link contiene la configurazione', await p.evaluate(() => shBody.textContent.includes('contiene anche la tua configurazione') && sU.textContent.includes('&cfg=')));
-  await p.evaluate(() => { closeModal('sM'); db = null; showSettings(); });
+  await p.evaluate(() => { closeModal('sM'); db = null; localStorage.removeItem('localOnly'); showSettings(); });   // come su un dispositivo sincronizzato
   ok('Impostazioni: stato "personalizzata" e pulsante per toglierla', await p.evaluate(() => fbState.textContent.includes('personalizzata') && fbReset.style.display !== 'none' && fI.value.includes('AIzaTestKey123')));
   await done();
 
@@ -46,7 +46,7 @@ const OTHER = { apiKey: 'AIzaOther999', databaseURL: 'https://altra-default-rtdb
   await p.goto(base + '/index.html#list=Lnew&cfg=' + enc2); await p.reload(); await p.waitForSelector('#dlgM.active');
   ok('invito con sincronizzazione diversa: chiede conferma prima di cambiare', await p.evaluate(() => dlgT.textContent.includes('Invito') && dlgX.textContent.includes('esci dalla lista attuale') && dlgX.textContent.includes('backup')));
   await answer(p, false); await p.waitForTimeout(500);
-  ok('rifiutato: lista e dati intatti, app avviata, link ripulito', await p.evaluate(() => localStorage.getItem('lid') === 'demo' && !localStorage.getItem('fbConf') && products.length === 10 && !location.hash.includes('cfg=')));
+  ok('rifiutato: lista e dati intatti, app avviata, link ripulito', await p.evaluate(() => localStorage.getItem('lid') === 'demo' && !localStorage.getItem('fbConf') && products.length === 10 && location.hash === '#list=demo' && !dlgM.classList.contains('active')));
   await p.goto(base + '/index.html#list=Lnew&cfg=' + enc2); await p.reload(); await p.waitForSelector('#dlgM.active');
   await answer(p, true); await p.waitForTimeout(900);
   ok('accettato: nuova configurazione salvata, vecchia lista lasciata, pronta la schermata di accesso', await p.evaluate(c => JSON.parse(localStorage.getItem('fbConf')).databaseURL === c.databaseURL && !localStorage.getItem('lid') && !localStorage.getItem('lPr') && location.hash === '#list=Lnew' && AS.style.display === 'flex', OTHER));
