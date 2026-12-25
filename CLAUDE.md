@@ -7,6 +7,8 @@ Guida per Claude Code su questo repository.
 - L'app è interamente in **`index.html`** (HTML + CSS + JS inline, niente build step).
 - `manifest.json` e `sw.js` completano la PWA; `sw.js` fa caching network-first.
 - Persistenza: **Firebase Realtime Database** se configurato, altrimenti **localStorage** (modalità locale).
+  La configurazione di base è `DEFAULT_FB_CONFIG` in `index.html`; un dispositivo può usarne una
+  diversa (`localStorage['fbConf']`), che il link di invito porta con sé (`#list=…&cfg=…`).
 - Hosting statico (GitHub Pages). Nessun backend.
 
 ## Convenzioni
