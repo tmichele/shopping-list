@@ -42,7 +42,7 @@ const { open, answer } = require('./lib');
   await p.evaluate(async () => {
     window.__meta = { pinHash: await hashPassword('nuova1234') }; window.__sets = [];
     const ref = path => ({ once: () => Promise.resolve({ val: () => path.endsWith('/meta/pinHash') ? window.__meta.pinHash : null }), set: v => { window.__sets.push([path, v]); if (path.endsWith('/meta/pinHash')) window.__meta.pinHash = v; return Promise.resolve(); }, remove: () => Promise.resolve(), update: () => Promise.resolve(), on() { }, onDisconnect: () => ({ remove() { } }) });
-    db = { ref }; listId = 'demo';
+    db = { ref }; listId = 'demo'; localStorage.setItem('ownerOf', 'demo');      // questo dispositivo ha creato la lista
     hideSettings(); showShareModal();
   });
   await p.waitForTimeout(300);
