@@ -1280,6 +1280,29 @@
             display: none !important
         }
 
+        /* Condividi */
+        .sh-row {
+            display: flex;
+            gap: 8px
+        }
+
+        .sh-row .mb {
+            flex: 1
+        }
+
+        .qr-img {
+            width: min(240px, 70vw);
+            margin: 4px auto 8px;
+            background: #fff;      /* sempre chiaro: serve il contrasto per la fotocamera */
+            border-radius: 12px;
+            line-height: 0
+        }
+
+        .qr-img svg {
+            width: 100%;
+            height: auto
+        }
+
         /* Persone nella lista */
         .ppl-row {
             padding: 10px 0;
@@ -3637,7 +3660,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.31.1';
+        const APP_VERSION = '1.32.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -6158,9 +6181,11 @@
                 h += '<p class="dlg-x">Chi apre questo link e conosce la <b>password</b> della lista la vede e la modifica insieme a te, in tempo reale.</p>'
                     + '<div class="ml" id="sU">' + escapeHtml(shareUrl()) + '</div>'
                     + (usingCustomFbConfig() ? '<div class="ss-sub" style="text-align:center">Il link contiene anche la tua configurazione di sincronizzazione: a chi lo apre bastano il link e la password.</div>' : '')
-                    + (canShare ? '<button class="mb" onclick="shareLink()">📤 Invia il link…</button>' : '')
-                    + '<button class="mb' + (canShare ? ' s' : '') + '" onclick="copyShareLink()">📋 Copia il link</button>'
-                    + '<div class="ss-sub" style="margin-top:6px">Password da comunicare a parte:</div><div id="pwBoxShare"></div>';
+                    + '<button class="mb" id="invBtn" onclick="sendInvite()">📨 Invia l\'invito' + (canShare ? '…' : ' (copia)') + '</button>'
+                    + '<div class="ss-sub" id="invHint" style="text-align:center;margin:-4px 0 10px"></div>'
+                    + '<div class="sh-row"><button class="mb s" onclick="copyShareLink()">📋 Copia il link</button><button class="mb s" id="qrBtn" onclick="toggleInviteQr()" aria-expanded="false">▦ Codice QR</button></div>'
+                    + '<div id="qrBox" style="display:none"></div>'
+                    + '<div class="ss-sub" style="margin-top:6px">Password della lista:</div><div id="pwBoxShare"></div>';
             } else {
                 h += '<p class="dlg-x">Questa lista è <b>solo su questo dispositivo</b>: un link non la porterebbe a nessun altro.\nPer usarla in più persone in tempo reale va portata online.</p>';
             }
@@ -6172,7 +6197,49 @@
             $('shBody').innerHTML = h;
             $('sM').classList.add('active');
             pwShown.pwBoxShare = false;      // a ogni apertura riparte nascosta
-            if (synced) renderPwBox('pwBoxShare');
+            if (synced) { renderPwBox('pwBoxShare'); updateInviteHint(); }
+        }
+
+        // Invito in un solo messaggio: link e, se questo dispositivo la conosce, la password
+        async function inviteText() {
+            const k = await knownPassword();
+            return { text: 'Ti invito alla nostra lista della spesa 🛒\nApri questo link: ' + shareUrl() + (k.pw ? '\nPassword: ' + k.pw : '\nLa password te la dico io.'), pw: !!k.pw };
+        }
+
+        async function updateInviteHint() {
+            const k = await knownPassword(), el = $('invHint');
+            if (el) el.textContent = k.pw ? 'Un solo messaggio con link e password: mandalo solo a chi vuoi nella lista.' : 'Il messaggio contiene il link; la password va comunicata a parte.';
+        }
+
+        async function sendInvite() {
+            const inv = await inviteText();
+            if (typeof navigator.share === 'function') {
+                navigator.share({ title: 'Lista della spesa', text: inv.text }).then(() => closeModal('sM')).catch(() => { });      // annullato: resta aperto
+            } else {
+                copyText(inv.text).then(() => { toast(inv.pw ? '✅ Invito copiato, con link e password' : '✅ Invito copiato: la password va detta a parte'); closeModal('sM'); })
+                    .catch(() => toast('❌ Non riesco a copiare l\'invito'));
+            }
+        }
+
+        // Codice QR del link (senza password), per chi è nella stessa stanza. Il
+        // generatore (vendor/qrcode.js, licenza MIT) viene caricato solo quando serve.
+        function loadQrLib() {
+            if (window.qrcode) return Promise.resolve();
+            return new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = () => res(); sc.onerror = () => rej(new Error('qr')); document.head.appendChild(sc); });
+        }
+
+        async function toggleInviteQr() {
+            const box = $('qrBox'), btn = $('qrBtn');
+            if (box.style.display !== 'none') { box.style.display = 'none'; btn.setAttribute('aria-expanded', 'false'); return; }
+            try {
+                await loadQrLib();
+                const qr = window.qrcode(0, 'M');
+                qr.addData(shareUrl()); qr.make();
+                box.innerHTML = '<div class="qr-img" role="img" aria-label="Codice QR del link di invito">' + qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true }) + '</div>'
+                    + '<div class="ss-sub" style="text-align:center">Fallo inquadrare con la fotocamera dell\'altro telefono: apre la lista. Poi serve la password.</div>';
+                box.style.display = ''; btn.setAttribute('aria-expanded', 'true');
+                box.scrollIntoView({ block: 'nearest' });
+            } catch (e) { toast('❌ Non riesco a creare il codice QR: usa il link'); }
         }
 
         // Copia negli appunti, con ripiego per i browser senza Clipboard API
@@ -6191,11 +6258,6 @@
         function copyShareLink() {
             copyText(shareUrl()).then(() => { toast('✅ Link copiato'); closeModal('sM'); })
                 .catch(() => toast('❌ Non riesco a copiare: tieni premuto sul link per copiarlo'));
-        }
-
-        function shareLink() {
-            navigator.share({ title: 'Lista della spesa', text: 'Apri la nostra lista della spesa (ti serve la password):', url: shareUrl() })
-                .then(() => closeModal('sM')).catch(() => { });      // annullato dall'utente: resta aperto
         }
 
         function shareListText() {

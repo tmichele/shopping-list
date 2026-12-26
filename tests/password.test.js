@@ -46,7 +46,7 @@ const { open, answer } = require('./lib');
     hideSettings(); showShareModal();
   });
   await p.waitForTimeout(300);
-  ok('Condividi: la password compare sotto il link, nascosta, con Mostra e Copia', await p.evaluate(() => /^•+$/.test(document.querySelector('#pwBoxShare .pw-val').textContent) && document.querySelectorAll('#pwBoxShare button').length === 2 && shBody.textContent.includes('comunicare a parte')));
+  ok('Condividi: la password compare sotto il link, nascosta, con Mostra e Copia', await p.evaluate(() => /^•+$/.test(document.querySelector('#pwBoxShare .pw-val').textContent) && document.querySelectorAll('#pwBoxShare button').length === 2 && shBody.textContent.includes('Password della lista')));
   await p.tap('#pwBoxShare button'); await p.waitForTimeout(200);
   ok('Condividi: "Mostra" la rivela', await p.evaluate(() => document.querySelector('#pwBoxShare .pw-val').textContent === 'nuova1234'));
   await p.evaluate(() => { closeModal('sM'); changePassword(); }); await answer(p, 'online-5678'); await p.waitForTimeout(400);
