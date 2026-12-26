@@ -976,6 +976,20 @@
             color: var(--gr)
         }
 
+        .es-x {
+            font-size: 13px;
+            line-height: 1.45;
+            max-width: 320px;
+            margin: 0 auto
+        }
+
+        .es-go {
+            margin-top: 18px;
+            width: auto;
+            padding-left: 22px;
+            padding-right: 22px
+        }
+
         .ei {
             font-size: 56px;
             margin-bottom: 12px
@@ -3692,7 +3706,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.33.1';
+        const APP_VERSION = '1.33.2';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -5737,15 +5751,30 @@
         function renderSuggestions() {
             const el = $('suC');
 
+            // Pagina vuota: dire a che punto si è e dare un posto dove andare
+            const empty = (icon, title, text) => {
+                el.innerHTML = '<div class="es"><div class="ei">' + icon + '</div><div class="et">' + title + '</div><div class="es-x">' + text + '</div>'
+                    + '<button class="mb es-go" onclick="goToTab(\'list\')">📋 Vai alla Lista</button></div>';
+            };
             if (!history.length) {
-                el.innerHTML = '<div class="es"><div class="ei">💡</div><div class="et">Ancora nessun suggerimento</div><div style="font-size:13px">Completa qualche spesa: imparerò ogni quanto ricompri ciascun prodotto.</div></div>';
+                empty('💡', 'Ancora nessun suggerimento', 'I suggerimenti nascono dalle tue spese: quando avrai comprato lo stesso prodotto <b>almeno due volte</b>, saprò ogni quanto lo ricompri e te lo ricorderò.<br><br><b>Spese completate finora: 0</b>');
                 return;
             }
 
             // Mostra solo i prodotti ancora presenti a catalogo
             const list = computeRepurchase().filter(s => findProductForSuggestion(s));
             if (!list.length) {
-                el.innerHTML = '<div class="es"><div class="ei">✅</div><div class="et">Nulla da riacquistare</div><div style="font-size:13px">Servono almeno 2 acquisti dello stesso prodotto per stimarne la frequenza. Torna più avanti!</div></div>';
+                const rates = computeConsumptionRates(), n = history.length;
+                if (!rates.length) {
+                    empty('⏳', 'Ci siamo quasi', 'Hai completato <b>' + n + (n === 1 ? ' spesa' : ' spese') + '</b>. I primi suggerimenti arrivano quando ricompri un prodotto per la seconda volta.');
+                } else {
+                    const now = Date.now();
+                    const next = rates.map(r => ({ r, due: r.lastTs + r.unitInterval * (r.lastQty || 1) * DAY_MS }))
+                        .filter(x => x.due > now && (now - x.r.lastTs) / DAY_MS <= maxSinceLastDays && findProductForSuggestion(x.r)).sort((x, y) => x.due - y.due)[0];
+                    const days = next ? Math.max(1, Math.round((next.due - now) / DAY_MS)) : 0;
+                    empty('✅', 'Per ora non manca nulla', 'Sto seguendo <b>' + rates.length + (rates.length === 1 ? ' prodotto' : ' prodotti') + '</b> che compri con regolarità: compaiono qui quando è ora di ricomprarli.'
+                        + (next ? '<br><br>Il prossimo: <b>' + escapeHtml(next.r.name) + '</b>, tra circa ' + days + (days === 1 ? ' giorno' : ' giorni') + '.' : ''));
+                }
                 return;
             }
 
