@@ -3579,6 +3579,11 @@
                 <button class="sb sk" id="storeDel" onclick="deleteStore()" style="color:var(--r)">🗑️ Elimina</button>
             </div>
             <button class="sb" id="aisleBtn" onclick="showAisleMap()">🗺️ Disposizione delle corsie</button>
+            <div class="mig-row store-row">
+                <button class="sb sk" onclick="sharePlan()">📤 Condividi la piantina</button>
+                <button class="sb sk" data-own onclick="$('planF').click()">📥 Importa una piantina…</button>
+                <input type="file" id="planF" accept=".json,application/json" style="display:none" onchange="onPlanFile(event)" aria-label="File della piantina da importare">
+            </div>
             <div id="aColsRow">
                 <label class="ss-sub" for="aColsI">Corsie per fila (ordinamento a serpentina della Lista)</label>
                 <div class="mig-row">
@@ -3749,6 +3754,7 @@
             <p class="dlg-x" id="dlgX"></p>
             <input type="text" id="dlgI" class="dlg-i" autocomplete="off" aria-labelledby="dlgX">
             <button class="mb" id="dlgOk" onclick="dlgAnswer(true)"></button>
+            <button class="mb s" id="dlgAlt" style="display:none" onclick="dlgAnswer('alt')"></button>
             <button class="mb s" id="dlgNo" onclick="dlgAnswer(null)">Annulla</button>
         </div>
     </div>
@@ -3771,7 +3777,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.35.1';
+        const APP_VERSION = '1.36.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -4328,6 +4334,8 @@
             const ok = $('dlgOk');
             ok.textContent = o.ok || 'Conferma';
             ok.classList.toggle('d', !!o.danger);
+            $('dlgAlt').style.display = o.alt && !isText ? '' : 'none';      // terza scelta facoltativa: risponde 'alt'
+            $('dlgAlt').textContent = o.alt || '';
             $('dlgM').classList.add('active');
             if (isText) setTimeout(() => { inp.focus(); inp.select(); }, 50);
             return new Promise(res => { dlgResolve = res; });
@@ -4337,7 +4345,7 @@
             const res = dlgResolve; dlgResolve = null;
             closeModal('dlgM');
             if (!res) return;
-            res(dlgIsText ? (yes ? $('dlgI').value : null) : !!yes);
+            res(dlgIsText ? (yes ? $('dlgI').value : null) : (yes === 'alt' ? 'alt' : !!yes));
         }
 
         function askConfirm(text, o) { return dlgOpen(text, o, false); }
@@ -4540,6 +4548,7 @@
                 }
                 applyOwnership();
                 syncPrefs();
+                importPendingPlan();
             }, () => { });
             setRef.on('value', snap => { remotePrefs = snap.val() || {}; syncPrefs(); }, () => { });
             listenPresence();
@@ -6391,6 +6400,132 @@
             });
             if ($('ownClaim')) $('ownClaim').style.display = canClaim() ? '' : 'none';
             renderPeople();
+        }
+
+        // === Piantina condivisibile tra liste ==============================
+        // La piantina di un negozio (corsie, disposizione, dimensioni) e la corsia
+        // dei prodotti si possono passare a un'altra lista, che non ha nulla in
+        // comune con questa: con un link (la copia sta online in lists/PL…/plan,
+        // un percorso che le regole del database già ammettono) o con un file.
+        // È una copia di quel momento: le due liste poi evolvono per conto proprio.
+        // I prodotti si riconoscono dal nome; chi importa sceglie se aggiungerla
+        // come nuovo negozio o sostituire quella del negozio attivo.
+        const planKey = n => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+
+        function buildPlan() {
+            const L = layoutFromLocal(curStore), pos = {};
+            products.forEach(x => { const k = planKey(x.n); if (k && x.a) pos[k] = { a: String(x.a), se: x.se || '' }; });
+            return { app: 'lista-spesa', kind: 'plan', v: 1, name: curStore === MAIN_STORE ? (listName || storeName(curStore)) : storeName(curStore), by: localStorage.getItem('uN') || '', ts: Date.now(),
+                layout: { cols: L.cols, grid: L.grid, free: L.free, mode: L.mode }, pos };
+        }
+
+        function planProblem(pl) {
+            if (!pl || pl.app !== 'lista-spesa' || pl.kind !== 'plan' || !pl.layout || typeof pl.layout !== 'object') return 'Non è una piantina di Lista Spesa.';
+            if (pl.v > 1) return 'Questa piantina viene da una versione più recente dell\'app: aggiorna e riprova.';
+            return '';
+        }
+
+        function planLink(id) { return location.origin + location.pathname + '#plan=' + id; }
+
+        async function sharePlan() {
+            const pl = buildPlan(), nPos = Object.keys(pl.pos).length;
+            let link = '';
+            if (db && listId) {
+                try { const id = 'PL' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); await db.ref('lists/' + id + '/plan').set(pl); link = planLink(id); } catch (e) { link = ''; }
+            }
+            window.__plan = pl;
+            const canShare = typeof navigator.share === 'function';
+            $('shBody').innerHTML = '<p class="dlg-x">Piantina di <b>' + escapeHtml(pl.name) + '</b>' + (nPos ? ' con la corsia di <b>' + nPos + '</b> prodotti (solo nome e corsia)' : '') + '.\nChi la riceve la aggiunge alla propria lista: è una copia di adesso, poi ognuno modifica la sua.</p>'
+                + (link ? '<div class="ml" id="plU">' + escapeHtml(link) + '</div>'
+                    + (canShare ? '<button class="mb" onclick="sendPlanLink()">📤 Invia il link…</button>' : '')
+                    + '<button class="mb' + (canShare ? ' s' : '') + '" onclick="copyPlanLink()">📋 Copia il link</button>'
+                    : '<div class="ss-sub" style="text-align:center;margin-bottom:10px">Questa lista è solo su questo dispositivo: la piantina si passa come file.</div>')
+                + '<button class="mb' + (link ? ' s' : '') + '" onclick="downloadPlan()">💾 Scarica come file</button>';
+            $('shBody').dataset.link = link;
+            $('sM').classList.add('active');
+        }
+        function copyPlanLink() { copyText($('shBody').dataset.link).then(() => { toast('✅ Link della piantina copiato'); closeModal('sM'); }).catch(() => toast('❌ Non riesco a copiare: tieni premuto sul link')); }
+        function sendPlanLink() { navigator.share({ title: 'Piantina del negozio', text: 'Ti passo la piantina di ' + window.__plan.name + ' per Lista Spesa:', url: $('shBody').dataset.link }).then(() => closeModal('sM')).catch(() => { }); }
+        function downloadPlan() {
+            const pl = window.__plan || buildPlan();
+            const blob = new Blob([JSON.stringify(pl)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'piantina-' + (planKey(pl.name).replace(/ /g, '-') || 'negozio') + '.json';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+            toast('💾 Piantina salvata come file');
+        }
+
+        function onPlanFile(e) {
+            const f = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!f) return;
+            const rd = new FileReader();
+            rd.onload = () => { let pl = null; try { pl = JSON.parse(rd.result); } catch (err) { } importPlan(pl); };
+            rd.onerror = () => toast('❌ Non riesco a leggere il file');
+            rd.readAsText(f);
+        }
+
+        // Link #plan=… aperto: lo si ricorda (anche attraverso accesso e ricariche) e
+        // lo si propone appena la lista è pronta
+        function capturePlanLink() {
+            const id = hashParams().get('plan');
+            if (!id) return;
+            sessionStorage.setItem('planIn', id);
+            const list = hashParams().get('list');
+            window.history.replaceState(null, '', location.pathname + (list ? '#list=' + list : ''));
+        }
+        async function importPendingPlan() {
+            const id = sessionStorage.getItem('planIn');
+            if (!id || !listId) return;
+            if (db && ownerUid === null) return;              // non si sa ancora chi è il proprietario: si riprova dopo
+            sessionStorage.removeItem('planIn');
+            if (!db) { toast('📥 Questa lista è solo su questo dispositivo: fatti mandare la piantina come file'); return; }
+            if (!canManage()) { toast('🔒 Solo il proprietario della lista può importare una piantina'); return; }
+            let pl = null;
+            try { pl = (await db.ref('lists/' + id + '/plan').once('value')).val(); } catch (e) { }
+            if (!pl) { toast('❌ Piantina non trovata: chiedi di rimandartela'); return; }
+            importPlan(pl);
+        }
+
+        async function importPlan(pl) {
+            if (!ownerOnly()) return false;
+            const bad = planProblem(pl);
+            if (bad) { toast('❌ ' + bad); return false; }
+            const pos = pl.pos && typeof pl.pos === 'object' ? pl.pos : {};
+            const match = products.filter(x => pos[planKey(x.n)]);
+            const name = String(pl.name || 'Negozio').trim().slice(0, 40) || 'Negozio';
+            const ans = await askConfirm('«' + name + '»' + (pl.by ? ', condivisa da ' + pl.by : '') + '.\n'
+                + (Object.keys(pos).length ? 'Contiene la corsia di ' + Object.keys(pos).length + ' prodotti: ' + (match.length === 1 ? '1 è anche nel tuo catalogo e prenderà quella corsia.' : match.length + ' sono anche nel tuo catalogo e prenderanno quella corsia.') : 'Contiene solo la disposizione delle corsie.')
+                + '\n\nCome nuovo negozio non tocca nulla di ciò che hai già.',
+                { title: '📥 Importare questa piantina?', ok: '➕ Aggiungi come nuovo negozio', alt: 'Sostituisci «' + storeName(curStore) + '»' });
+            if (!ans) return false;
+            const layout = { cols: pl.layout.cols, grid: pl.layout.grid, free: pl.layout.free, mode: pl.layout.mode, ts: Date.now() };
+            let sid = curStore;
+            if (ans !== 'alt') {
+                sid = 's' + Date.now().toString(36);
+                stores[sid] = { name };
+                saveStoresLocal();
+                if (db && listId) db.ref('lists/' + listId + '/stores/' + sid).set({ name });
+            }
+            layoutToLocal(sid, layout);
+            // corsie dei prodotti riconosciuti dal nome
+            const upd = {};
+            match.forEach(x => {
+                const q = pos[planKey(x.n)], a = String(q.a || '').slice(0, 12), se = ['I', 'C', 'F'].includes(q.se) ? q.se : '';
+                if (sid === MAIN_STORE) { x.a0 = a; x.se0 = se; if (curStore === MAIN_STORE) { x.a = a; x.se = se; } upd[x.id + '/a'] = a; upd[x.id + '/se'] = se; }
+                else { x.st = x.st || {}; x.st[sid] = { a, se }; if (curStore === sid) { x.a = a; x.se = se; } upd[x.id + '/st/' + sid] = { a, se }; }
+            });
+            if (db && listId) { if (Object.keys(upd).length) db.ref('lists/' + listId + '/products').update(upd); touchMod(); }
+            else saveLocal();
+            if (sid !== curStore) setCurStore(sid);
+            else { aisleCols = parseInt(localStorage.getItem(sk('aCols'))) || 2; loadAisleLayout(); clearFreeTourPin(); }
+            layoutChanged();
+            if (settingsOpen()) { $('aColsI').value = aisleCols; applySettingsVisibility(); renderStoreUI(); }
+            render();
+            toast('🗺️ Piantina «' + name + '» importata' + (match.length ? ': ' + match.length + ' prodotti con la corsia' : ''));
+            return true;
         }
 
         // === Nome della lista ==============================================
@@ -8805,6 +8940,7 @@
 
         function init() {
             detectLocalOnly();
+            capturePlanLink();
             if (handleInviteConfig()) return;
             const hasFirebase = initFirebase();
             updateConnectionBadge();
@@ -8849,6 +8985,7 @@
                 loadLocal();
                 render();
                 checkAllThresholds();
+                importPendingPlan();
             }
             else {
                 showAuth();
