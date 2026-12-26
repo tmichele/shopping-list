@@ -26,5 +26,7 @@ const { open } = require('./lib');
   // anteprima nelle impostazioni
   await p.evaluate(() => { showSettings(); showAisleMap(); }); await p.waitForTimeout(400);
   ok('anteprima della disposizione con il nuovo disegno', await p.evaluate(() => document.querySelectorAll('#aisleMapBody svg rect[fill="#8D8D8D"]').length > 4));
+  await p.evaluate(() => { if (shop.on) { shop.on = false; shop.at = null; saveShop(); } mapTab = true; applyMapTab(); goToTab('map'); }); await p.waitForTimeout(400);
+  ok('la Mappa riporta anche quante svolte ha il giro', await p.evaluate(() => /andata e ritorno · \d+ svolte/.test(maP.textContent)));
   await done();
 })();

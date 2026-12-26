@@ -7,7 +7,7 @@ global.FREE_W = 360; global.FREE_H = 240;
 global.freeModeActive = () => true; global.render = () => {}; global.toast = () => {};
 global.products = []; global.cart = {}; global.aisleFreeLayout = null; global.shop = { on: false }; global.diceCoeff = () => 0; global.isZoneCode = a => /^[A-Za-z]/.test(String(a == null ? '' : a));
 eval(mod + `
-global.T = { freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
+global.T = { setW: (a, b, sl) => { ROUTE_TURN_W = a; ROUTE_UTURN_W = b; if (sl != null) ROUTE_SLACK = sl; }, freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
 let fails = 0;
 const ok = (name, cond, extra) => { console.log((cond ? '  ✔ ' : '  ✘ ') + name + (extra !== undefined ? ' → ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
 const inRect = (p, r, m = 0) => p[0] >= r.x - m && p[0] <= r.x + r.w + m && p[1] >= r.y - m && p[1] <= r.y + r.h + m;
@@ -57,6 +57,37 @@ const o1 = T.getFreeRoute().order.map(o => o.key).join('');
 ok('ordine ottimizzato dall\'ingresso a Sud-Est', o1 === '135' || o1 === '531', o1);
 delete cart.p0; const o2 = T.getFreeRoute().order.map(o => o.key).join('');
 ok('togliere un prodotto non riordina', o2 === o1.replace('1', ''), o2);
+
+console.log('Meno svolte a parità (o quasi) di strada');
+// Stesso elenco calcolato in due modi: solo distanza (pesi a zero) e con le svolte.
+const both = items => { T.setW(0, 0); setList(items); const a = T.getFreeRoute(); T.setW(6, 12); setList(items); const b = T.getFreeRoute(); return [a, b]; };
+const bendsOf = r => r.turns + 2 * r.uturns;
+{
+  const [a, b] = both([[5, 'C'], [6, 'F'], [7, 'C'], [8, 'F'], [9, 'F']]);
+  ok('il giro riporta svolte e inversioni', Number.isInteger(b.turns) && Number.isInteger(b.uturns) && b.turns > 0, [b.turns, b.uturns]);
+  ok('caso noto: poco più lungo (meno del 5%) ma con un\'inversione in meno → vince il più lineare', b.uturns < a.uturns && b.turns <= a.turns && b.dist > a.dist && b.dist <= a.dist * 1.05, { corto: [a.order.map(o => o.key + o.se).join(' '), a.dist, a.turns, a.uturns], scelto: [b.order.map(o => o.key + o.se).join(' '), b.dist, b.turns, b.uturns] });
+  ok('il tracciato scelto resta nei corridoi', pathClear(b.polyPts, world) === null && pathClear(b.returnPts, world) === null);
+  T.setW(6, 12, 0); setList([[5, 'C'], [6, 'F'], [7, 'C'], [8, 'F'], [9, 'F']]); const c = T.getFreeRoute(); T.setW(6, 12, 0.05);
+  ok('senza tolleranza sulla strada vince sempre il più corto', c.dist === a.dist, [c.dist, a.dist]);
+}
+{
+  // 120 liste a caso (seme fisso) sulla piantina del bozzetto
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let fewer = 0, more = 0, tooLong = 0, maxPct = 0;
+  for (let t = 0; t < 120; t++) {
+    const k = 3 + Math.floor(rnd() * 8), items = [];
+    for (let i = 0; i < k; i++) items.push([shapes[Math.floor(rnd() * shapes.length)].n, ['I', 'C', 'F'][Math.floor(rnd() * 3)]]);
+    const [a, b] = both(items);
+    if (bendsOf(b) < bendsOf(a)) fewer++; else if (bendsOf(b) > bendsOf(a)) more++;
+    if (b.dist > a.dist * 1.05 + 1e-9) tooLong++;
+    maxPct = Math.max(maxPct, (b.dist / a.dist - 1) * 100);
+  }
+  ok('su 120 liste: mai più svolte del giro più corto', more === 0, { fewer, more });
+  ok('su 120 liste: mai oltre il 5% di strada in più', tooLong === 0, maxPct.toFixed(1) + '%');
+  ok('in una parte significativa dei casi le svolte diminuiscono davvero', fewer >= 15, fewer);
+}
+aisleFreeLayout = { shapes };
+setList([[1, 'C'], [3, 'C'], [5, 'C'], [7, 'C']]); { const r0 = T.getFreeRoute().order.map(o => o.key).join(''); delete cart.p1; const r1 = T.getFreeRoute().order.map(o => o.key).join(''); ok('spesa in corso: togliere una tappa non rimescola le altre', r1 === r0.replace('3', ''), [r0, r1]); }
 
 console.log('Casi particolari');
 // corsia orizzontale
