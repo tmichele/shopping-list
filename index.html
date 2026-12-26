@@ -3692,7 +3692,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.33.0';
+        const APP_VERSION = '1.33.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -4006,7 +4006,7 @@
                 $('hT').textContent = name;
                 loadLocal();
                 render();
-                startOnboarding();
+                startOnboarding(false, 'owner');
                 return;
             }
 
@@ -4051,7 +4051,7 @@
                 $('AS').style.display = 'none';
                 $('hT').textContent = name;
                 listenFirebase();
-                startOnboarding();
+                startOnboarding(false, authMode === 'join' ? 'guest' : 'owner');
             } catch (e) {
                 errorEl.textContent = 'Errore: ' + e.message;
             }
@@ -4349,28 +4349,41 @@
         // === Primo avvio guidato (tre passi) ================================
         // Compare una sola volta dopo aver creato o aperto una lista; si rivede
         // da Impostazioni → Dati → Guida rapida.
-        const ONB_STEPS = [
-            { i: '📋', t: 'La tua lista della spesa', d: 'Nella <b>Lista</b> tocca <b>＋</b> in basso per aggiungere prodotti: scrivi il nome oppure dettali con 🎤. Dal <b>Catalogo</b> crei i prodotti nuovi con corsia e prezzo.' },
-            { i: '🛒', t: 'In negozio, con una mano', d: 'Tocca <b>▶️ Inizia spesa</b>: il prossimo prodotto resta in basso con un grande <b>✓ Preso</b>, lo schermo non si spegne e ogni spunta si può annullare.' },
-            { i: '🗺️', t: 'Il tuo supermercato', d: 'Disponi le corsie come nel tuo negozio: la Lista si ordina lungo il percorso più breve. Puoi farlo ora o più tardi da <b>⚙️ Impostazioni → Negozio</b>.' }
-        ];
-        let onbStep = 0;
+        // Guida iniziale. Cambia a seconda di chi la legge: chi ha creato la lista
+        // impara a invitare e a disporre le corsie; chi è stato invitato impara che
+        // la lista è di tutti e che le impostazioni le decide il proprietario.
+        const ONB_LIST = { i: '📋', t: 'La tua lista della spesa', d: 'Nella <b>Lista</b> tocca <b>＋</b> in basso per aggiungere prodotti: scrivi il nome oppure dettali con 🎤. Dal <b>Catalogo</b> crei i prodotti nuovi con corsia e prezzo.' };
+        const ONB_SHOP = { i: '🛒', t: 'In negozio, con una mano', d: 'Tocca <b>▶️ Inizia spesa</b>: il prossimo prodotto resta in basso con un grande <b>✓ Preso</b>, lo schermo non si spegne e ogni spunta si può annullare.' };
+        const ONB_MAP = { i: '🗺️', t: 'Il tuo supermercato', d: 'Disponi le corsie come nel tuo negozio: la Lista si ordina lungo il percorso più breve. Puoi farlo ora o più tardi da <b>⚙️ Impostazioni → Negozio</b>.', map: true };
+        let onbStep = 0, onbRole = 'owner';
 
-        function startOnboarding(force) {
+        function onbSteps() {
+            if (onbRole === 'guest') {
+                const who = ownerName ? escapeHtml(ownerName) : 'chi l\'ha creata';
+                return [ONB_LIST, ONB_SHOP, { i: '👥', t: 'Una lista di tutti', d: 'Sei nella lista di <b>' + who + '</b>: ciò che aggiungi o prendi lo vedono subito tutti, e in riga leggi chi ha aggiunto cosa. Le impostazioni, i negozi e la piantina li decide ' + who + '.' }];
+            }
+            const share = db && listId
+                ? { i: '👥', t: 'Insieme a chi vuoi', d: 'Tocca <b>📤</b> in alto e poi <b>Invia l\'invito</b>: un solo messaggio con link e password. Chi entra vede la lista in tempo reale; le impostazioni le decidi tu.' }
+                : { i: '👥', t: 'Insieme a chi vuoi', d: 'Per ora la lista è solo su questo dispositivo. Quando vuoi usarla in più persone tocca <b>📤</b> in alto e portala online.' };
+            return [ONB_LIST, ONB_SHOP, share, ONB_MAP];
+        }
+
+        function startOnboarding(force, role) {
             if (!force && localStorage.getItem('onb')) return;
             localStorage.setItem('onb', '1');
+            onbRole = role || (canManage() ? 'owner' : 'guest');
             onbStep = 0;
             renderOnboarding();
             $('onbM').classList.add('active');
         }
 
         function renderOnboarding() {
-            const st = ONB_STEPS[onbStep], last = onbStep === ONB_STEPS.length - 1;
+            const steps = onbSteps(), st = steps[onbStep], last = onbStep === steps.length - 1;
             $('onbBody').innerHTML = '<div class="onb-i">' + st.i + '</div><h2>' + st.t + '</h2><p class="onb-d">' + st.d + '</p>'
-                + '<div class="onb-dots">' + ONB_STEPS.map((_, k) => '<i' + (k === onbStep ? ' class="on"' : '') + '></i>').join('') + '</div>'
-                + (last
-                    ? '<button class="mb" onclick="endOnboarding(true)">🗺️ Disponi le corsie ora</button><button class="mb s" onclick="endOnboarding()">Più tardi</button>'
-                    : '<button class="mb" onclick="onbStep++;renderOnboarding()">Avanti</button><button class="mb s" onclick="endOnboarding()">Salta la guida</button>');
+                + '<div class="onb-dots">' + steps.map((_, k) => '<i' + (k === onbStep ? ' class="on"' : '') + '></i>').join('') + '</div>'
+                + (!last ? '<button class="mb" onclick="onbStep++;renderOnboarding()">Avanti</button><button class="mb s" onclick="endOnboarding()">Salta la guida</button>'
+                    : st.map ? '<button class="mb" onclick="endOnboarding(true)">🗺️ Disponi le corsie ora</button><button class="mb s" onclick="endOnboarding()">Più tardi</button>'
+                        : '<button class="mb" onclick="endOnboarding()">Vai alla Lista</button>');
         }
 
         function endOnboarding(openMap) {
