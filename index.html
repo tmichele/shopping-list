@@ -3712,7 +3712,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.34.1';
+        const APP_VERSION = '1.34.2';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -6103,7 +6103,11 @@
         // === Navigazione tab ===
         function goToTab(tab) {
             if (shop.on && cartLoaded && tab !== 'list' && !Object.keys(cart).length) endShopMode();
-            if ($('sS').style.display === 'block') $('sS').style.display = 'none';   // un tab porta via dalle Impostazioni
+            // Ogni pagina ha la sua posizione di scorrimento: cambiando tab non si
+            // eredita quella della pagina lasciata (es. il fondo di una Lista lunga).
+            const fromSettings = $('sS').style.display === 'block', changed = fromSettings || tab !== currentTab;
+            if (!fromSettings && tab !== currentTab) tabScroll[currentTab] = window.scrollY;
+            if (fromSettings) $('sS').style.display = 'none';   // un tab porta via dalle Impostazioni
             currentTab = tab;
             document.body.dataset.theme = tab;
             $('cP').classList.toggle('active', tab === 'catalog');
@@ -6123,7 +6127,11 @@
             if (tab === 'suggest') renderSuggestions();
             if (tab === 'map') renderMapTab();
             if (tab === 'stats') renderStats();
+            // Elenchi (Catalogo, Lista, Dispensa): si torna dove si era. Le altre
+            // pagine si aprono sempre dall'inizio.
+            if (changed) window.scrollTo(0, ['catalog', 'list', 'pantry'].includes(tab) ? (tabScroll[tab] || 0) : 0);
         }
+        const tabScroll = {};
 
         // === Ricerca ===
         $('sI').addEventListener('input', e => {
