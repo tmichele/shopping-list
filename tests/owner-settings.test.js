@@ -67,7 +67,7 @@ const PREFS = ['suggestTab', 'mapTab', 'pantryTab', 'quickAisle', 'thEnabled', '
   ok('utilizzatore: lo stato è scritto in chiaro ("Attivo" / "Non attivo") al posto delle caselle grigie', pills.on.includes('Attivo') && !pills.on.includes('Non') && pills.off === 'Non attivo' && pills.boxHidden && pills.w, pills);
   ok('le impostazioni personali restano caselle normali', pills.mine === 'none' || pills.mine === '', pills);
   ok('la nota sul proprietario compare una volta sola; la piantina è "Vedi", senza corsie per fila', pills.notes === 1 && pills.cols === 'none' && pills.btn.includes('Vedi'), pills);
-  ok('utilizzatore: azioni di gestione nascoste (negozi, migrazione, cancellazioni, password, importa backup)', g1.vis === 0, g1);
+  ok('utilizzatore: azioni di gestione nascoste (negozi, migrazione, cancellazioni, password, importa backup, server per esperti)', g1.vis === 0, g1);
   ok('restano personali il promemoria e il negozio attivo', g1.personal);
   // anche forzando le funzioni, non passa
   await p.evaluate(() => { toggleThresholds(true); toggleMapTab(false); saveMaxSinceLast('90'); }); await p.waitForTimeout(150);

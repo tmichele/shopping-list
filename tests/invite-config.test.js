@@ -20,7 +20,7 @@ const OTHER = { apiKey: 'AIzaOther999', databaseURL: 'https://altra-default-rtdb
   await p.evaluate(() => { DEFAULT_FB_CONFIG = null; db = { ref: () => ({ on() { }, set() { return Promise.resolve(); }, remove() { return Promise.resolve(); }, onDisconnect: () => ({ remove() { } }) }) }; showShareModal(); });
   ok('il pannello Condividi avvisa che il link contiene la configurazione', await p.evaluate(() => shBody.textContent.includes('contiene anche la tua configurazione') && sU.textContent.includes('&cfg=')));
   await p.evaluate(() => { closeModal('sM'); db = null; localStorage.removeItem('localOnly'); showSettings(); });   // come su un dispositivo sincronizzato
-  ok('Impostazioni: stato "personalizzata" e pulsante per toglierla', await p.evaluate(() => fbState.textContent.includes('personalizzata') && fbReset.style.display !== 'none' && fI.value.includes('AIzaTestKey123')));
+  ok('Impostazioni: stato "personalizzata" e pulsante per toglierla', await p.evaluate(() => fbState.textContent.includes('personalizzato') && fbAdv.open && fbReset.style.display !== 'none' && fI.value.includes('AIzaTestKey123')));
   await done();
 
   // ---------- dispositivo nuovo che apre un invito ----------
