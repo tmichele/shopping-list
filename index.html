@@ -375,10 +375,22 @@
         }
 
         .obadge {
-            font-size: 10px;
-            font-weight: 600;
-            padding: 2px 8px;
-            border-radius: 10px
+            font-size: 11px;
+            font-weight: 700;
+            padding: 5px 9px;
+            border-radius: 999px;
+            border: 0;
+            font-family: inherit;
+            white-space: nowrap;
+            cursor: pointer;
+            position: relative
+        }
+
+        /* area di tocco più alta dell'etichetta */
+        .obadge::after {
+            content: '';
+            position: absolute;
+            inset: -12px -4px
         }
 
         .obadge.on {
@@ -3294,7 +3306,7 @@
     </div>
     <div class="header">
         <h1>🛒 <span id="hT">Spesa</span></h1>
-        <div class="header-actions"><span id="cn" class="obadge off">locale</span><button class="hbtn" id="rcBtn"
+        <div class="header-actions"><button type="button" id="cn" class="obadge off" onclick="showShareModal()">📱 Solo qui</button><button class="hbtn" id="rcBtn"
                 style="display:none" onclick="startReceiptScan()" title="Scansiona scontrino" aria-label="Scansiona scontrino">🧾</button><button class="hbtn"
                 onclick="showShareModal()" title="Condividi la lista" aria-label="Condividi la lista">📤</button><button class="hbtn" onclick="showSettings()" title="Impostazioni" aria-label="Impostazioni">⚙️</button></div>
     </div>
@@ -3625,7 +3637,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.31.0';
+        const APP_VERSION = '1.31.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -3805,18 +3817,25 @@
             } catch (e) { return false }
         }
 
+        // Stato della lista nell'intestazione, sempre a parole: solo su questo
+        // dispositivo, condivisa (con quante persone), oppure momentaneamente non in
+        // linea. Toccandolo si apre Condividi.
         function updateConnectionBadge() {
-            const el = $('cn');
-            if (isConnected) {
-                el.className = 'obadge on';
-                el.textContent = '🟢 sync';
-            } else if (getFirebaseConfig() && !isLocalOnly()) {
-                el.className = 'obadge off';
-                el.textContent = '🔴';
-            } else {
-                el.className = 'obadge off';
-                el.textContent = '📱 locale';
+            const el = $('cn'); if (!el) return;
+            const online = !!getFirebaseConfig() && !isLocalOnly();
+            let cls = 'off', txt, say;
+            if (!online) { txt = '📱 Solo qui'; say = 'Lista solo su questo dispositivo'; }
+            else if (!isConnected) { txt = '⚠️ Non in linea'; say = 'Lista condivisa, ma ora non in linea: le modifiche partiranno al ritorno della connessione'; }
+            else {
+                const n = typeof listPeople === 'function' ? listPeople().length : 0;
+                cls = 'on';
+                txt = n > 1 ? '👥 Condivisa · ' + n : '☁️ Online';
+                say = n > 1 ? 'Lista condivisa tra ' + n + ' persone' : 'Lista online, per ora ci sei solo tu';
             }
+            el.className = 'obadge ' + cls;
+            el.textContent = txt;
+            el.setAttribute('aria-label', say + '. Apri Condividi');
+            el.title = say;
         }
 
         // === Schermata di autenticazione ===
@@ -5359,6 +5378,7 @@
             db.ref('lists/' + listId + '/users').on('value', snap => {
                 const me = myUid(), all = snap.val() || {}, now = Date.now();
                 listUsers = all;
+                updateConnectionBadge();
                 if (me && all[me] && all[me].name) wasMember = true;
                 else if (wasMember) { wasMember = false; removedFromList(); }
                 renderPeople();

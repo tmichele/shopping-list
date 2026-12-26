@@ -17,7 +17,7 @@ const { open, answer } = require('./lib');
   // ---------- chi ha una lista solo locale: resta locale ----------
   ({ p, ok, done } = await open({ cart: [0, 1] }));
   const s0 = await p.evaluate(() => ({ local: isLocalOnly(), n: products.length, rows: document.querySelectorAll('#lC .li').length, badge: cn.textContent, auth: AS.style.display, db: db === null }));
-  ok('lista locale esistente: riconosciuta, resta locale e funziona come prima', s0.local && s0.n === 10 && s0.rows === 2 && s0.badge.includes('locale') && s0.auth !== 'flex' && s0.db, s0);
+  ok('lista locale esistente: riconosciuta, resta locale e funziona come prima', s0.local && s0.n === 10 && s0.rows === 2 && s0.badge.includes('Solo qui') && s0.auth !== 'flex' && s0.db, s0);
   await p.reload(); await p.waitForTimeout(600);
   ok('anche ai riavvii successivi', await p.evaluate(() => isLocalOnly() && products.length === 10 && AS.style.display !== 'flex'));
   await p.evaluate(() => showSettings());
