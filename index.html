@@ -3712,7 +3712,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.34.2';
+        const APP_VERSION = '1.34.3';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -7895,6 +7895,72 @@
             return { steps, path };
         }
 
+        // A parità di lunghezza e di svolte si preferiscono i tratti dritti più
+        // lunghi. Dove il percorso fa una "Z" (dritto, traverso, di nuovo dritto nello
+        // stesso verso) il traverso può stare in più punti senza cambiare né i passi
+        // né le svolte: lo si sposta verso un estremo, così uno dei due tratti dritti
+        // diventa il più lungo possibile. Vale solo se il nuovo tracciato è libero e
+        // non passa più vicino agli scaffali (stesso peso o minore).
+        let ROUTE_STRAIGHT = true;
+        function pathRuns(cells) {
+            const runs = [];
+            for (let i = 1; i < cells.length; i++) {
+                const d = cells[i] - cells[i - 1];
+                if (runs.length && runs[runs.length - 1].d === d) runs[runs.length - 1].n++; else runs.push({ d, n: 1 });
+            }
+            return runs;
+        }
+        // fixed = indici di celle che devono restare dove sono (le tappe)
+        function straightenPath(world, cells, fixed) {
+            if (!ROUTE_STRAIGHT || cells.length < 4) return cells;
+            const { blocked, weight } = world, W = FREE_GW;
+            const walk = (from, runs) => {       // celle e peso di una sequenza di tratti; null se si esce o si urta
+                const out = []; let c = from, w = 0;
+                for (const r of runs) for (let k = 0; k < r.n; k++) {
+                    const x = c % W;
+                    if ((r.d === 1 && x === W - 1) || (r.d === -1 && x === 0)) return null;
+                    c += r.d;
+                    if (c < 0 || c >= blocked.length || blocked[c]) return null;
+                    out.push(c); w += weight[c];
+                }
+                return { out, w };
+            };
+            let guard = 0, changed = true;
+            while (changed && guard++ < 40) {
+                changed = false;
+                const runs = pathRuns(cells);
+                let pos = 0;                      // indice in cells dell'inizio del tratto i
+                for (let i = 0; i + 2 < runs.length; i++) {
+                    const a = runs[i], b = runs[i + 1], c = runs[i + 2];
+                    if (a.d === c.d && b.d !== a.d && b.d !== -a.d) {
+                        const from = cells[pos], cur = walk(from, [a, b, c]);
+                        const score = (x, y) => x * x + y * y;
+                        let best = null;
+                        // dai due estremi verso il centro: il primo tracciato valido è il migliore di quel lato
+                        const tryShift = dlt => {
+                            const na = a.n + dlt, nc = c.n - dlt;
+                            if (na < 1 || nc < 1 || score(na, nc) <= score(a.n, c.n)) return false;
+                            if (best && score(na, nc) <= best.s) return false;
+                            const alt = walk(from, [{ d: a.d, n: na }, b, { d: c.d, n: nc }]);
+                            if (!alt || !cur || alt.w > cur.w) return false;
+                            if (fixed) for (const f of fixed) if (f > pos && f < pos + a.n + b.n + c.n && alt.out[f - pos - 1] !== cells[f]) return false;
+                            best = { s: score(na, nc), out: alt.out };
+                            return true;
+                        };
+                        for (let dlt = c.n - 1; dlt > 0; dlt--) if (tryShift(dlt)) break;
+                        for (let dlt = -(a.n - 1); dlt < 0; dlt++) if (tryShift(dlt)) break;
+                        if (best) {
+                            cells = cells.slice(0, pos + 1).concat(best.out, cells.slice(pos + 1 + a.n + b.n + c.n));
+                            changed = true;
+                            break;                // i tratti sono cambiati: si riparte
+                        }
+                    }
+                    pos += a.n;
+                }
+            }
+            return cells;
+        }
+
         // Punto di sosta DENTRO una corsia per un settore: al centro della corsia,
         // all'altezza del terzo giusto. Verticale: Inizio = Sud, Fine = Nord.
         // Orizzontale: Inizio = Est, Fine = Ovest. Senza settore = Centro.
@@ -7997,14 +8063,14 @@
             // celle, numero di svolte, direzione di partenza e direzione d'arrivo.
             const dirOf = (a, b) => { const d = b - a; return d === -1 ? 0 : d === 1 ? 2 : d < 0 ? 1 : 3; };
             const flip = d => d < 0 ? -1 : (d + 2) % 4;
-            const NOLEG = { n: BIG, turns: 0, dep: -1, arr: -1 };
+            const NOLEG = { n: BIG, turns: 0, dep: -1, arr: -1, runs: [] };
             const legOf = cells => {
                 let turns = 0, dep = -1, prev = -1;
                 for (let i = 1; i < cells.length; i++) { const d = dirOf(cells[i - 1], cells[i]); if (prev < 0) dep = d; else if (d !== prev) turns++; prev = d; }
-                return { n: cells.length - 1, turns, dep, arr: prev };
+                return { n: cells.length - 1, turns, dep, arr: prev, runs: pathRuns(cells).map(r => r.n) };
             };
             const L = Array.from({ length: m + 1 }, () => new Array(m + 1).fill(NOLEG));
-            const setLeg = (a, b, leg) => { L[a][b] = leg; L[b][a] = { n: leg.n, turns: leg.turns, dep: flip(leg.arr), arr: flip(leg.dep) }; };
+            const setLeg = (a, b, leg) => { L[a][b] = leg; L[b][a] = { n: leg.n, turns: leg.turns, dep: flip(leg.arr), arr: flip(leg.dep), runs: leg.runs.slice().reverse() }; };
             for (let i = 0; i < m; i++) {
                 if (fields[i].steps[ent] >= 0) setLeg(0, i + 1, legOf(fields[i].path(ent)));
                 for (let j = i + 1; j < m; j++) {
@@ -8039,6 +8105,20 @@
                     if (b !== 0) { const k = bend(L[a][b].arr, L[b][t[(i + 2) % t.length]].dep); if (k === 2) uturns++; else if (k === 1) turns++; }
                 }
                 return { turns, uturns };
+            };
+
+            // Quanto è "dritto" un giro: somma dei quadrati dei rettilinei, uniti
+            // attraverso le tappe dove si prosegue senza girare. A parità di passi e di
+            // svolte è più alta quando i tratti dritti sono più lunghi.
+            const straightness = t => {
+                let sum = 0, run = 0;
+                for (let i = 0; i < t.length; i++) {
+                    const a = t[i], b = t[(i + 1) % t.length], leg = L[a][b];
+                    leg.runs.forEach((n, k) => { if (k === 0) run += n; else { sum += run * run; run = n; } });
+                    const through = b !== 0 && bend(leg.arr, L[b][t[(i + 2) % t.length]].dep) === 0 && leg.arr >= 0;
+                    if (!through) { sum += run * run; run = 0; }
+                }
+                return sum + run * run;
             };
 
             const stopId = st => st.key + '|' + st.se;
@@ -8100,15 +8180,31 @@
                 if (ROUTE_TURN_W > 0 || ROUTE_UTURN_W > 0) cands.push(optimize(cost, shortest), optimize(cost, nn));
                 const minSteps = Math.min(...cands.map(steps));
                 tour = cands.filter(t => steps(t) <= minSteps * (1 + ROUTE_SLACK) + 1e-9)
-                    .map(t => ({ t, b: bends(t), s: steps(t) }))
-                    .sort((x, y) => (x.b.turns + 2 * x.b.uturns) - (y.b.turns + 2 * y.b.uturns) || x.s - y.s)[0].t;
+                    .map(t => ({ t, b: bends(t), s: steps(t), g: straightness(t) }))
+                    .sort((x, y) => (x.b.turns + 2 * x.b.uturns) - (y.b.turns + 2 * y.b.uturns) || x.s - y.s || y.g - x.g)[0].t;
+                // Rifinitura: ultime mosse che migliorano nell'ordine svolte, passi,
+                // rettilinei — senza mai uscire dalla tolleranza sulla strada.
+                if (ROUTE_STRAIGHT && (ROUTE_TURN_W > 0 || ROUTE_UTURN_W > 0)) {
+                    const key = t => { const b = bends(t); return [b.turns + 2 * b.uturns, steps(t), -straightness(t)]; };
+                    const lt = (x, y) => x[0] !== y[0] ? x[0] < y[0] : x[1] !== y[1] ? x[1] < y[1] : x[2] < y[2];
+                    const maxSteps = minSteps * (1 + ROUTE_SLACK) + 1e-9;
+                    let best = key(tour), improved = true, guard = 0;
+                    while (improved && guard++ < 20) {
+                        improved = false;
+                        for (let i = 1; i < tour.length - 1 && !improved; i++) {
+                            for (let j = i + 1; j < tour.length; j++) {
+                                const nt = tour.slice(0, i).concat(tour.slice(i, j + 1).reverse(), tour.slice(j + 1)), k = key(nt);
+                                if (k[1] <= maxSteps && lt(k, best)) { tour = nt; best = k; improved = true; break; }
+                            }
+                        }
+                    }
+                }
             }
             const { turns, uturns } = bends(tour);
             const orderIdx = tour.slice(1).map(x => x - 1);
 
             // Tracciato dei tratti: si seguono i puntatori del campo fino alla tappa
             const pt = c => [(c % FREE_GW) * FREE_CS + FREE_CS / 2, ((c / FREE_GW) | 0) * FREE_CS + FREE_CS / 2];
-            const pathCells = (startCell, field) => field.path(startCell);
             const smooth = pts => {           // tiene solo le svolte: tratti dritti lungo i corridoi
                 if (pts.length < 3) return pts;
                 const out = [pts[0]];
@@ -8126,19 +8222,40 @@
                 const st0 = freeStopTargets(world, byKey[startStop.key], startStop.se).filter(c => entField.steps[c] >= 0);
                 if (st0.length) startCell = st0.reduce((b, c) => entField.steps[c] < entField.steps[b] ? c : b, st0[0]);
             }
-            let cur = startCell, totalCells = 0;
+            // Celle di ogni tratto (null = tappa irraggiungibile), più il ritorno all'ingresso
+            let cur = startCell;
+            const legs = orderIdx.map(si => {
+                const f = fields[si];
+                if (f.steps[cur] < 0) return null;
+                const cells = f.path(cur);
+                cur = cells[cells.length - 1];
+                return cells;
+            });
+            legs.push(entField.steps[cur] >= 0 ? entField.path(cur) : null);
+            // I tratti consecutivi formano un unico cammino: lo si raddrizza tutto
+            // insieme (le tappe restano ferme), così un rettilineo che attraversa una
+            // tappa conta per intero.
+            let totalCells = 0, straight = 0;
+            for (let i = 0; i < legs.length;) {
+                if (!legs[i]) { i++; continue; }
+                let j = i, chain = legs[i].slice();
+                const cuts = [0];
+                while (j + 1 < legs.length && legs[j + 1]) { j++; cuts.push(chain.length - 1); chain = chain.concat(legs[j].slice(1)); }
+                chain = straightenPath(world, chain, cuts.slice(1));
+                totalCells += chain.length - 1;
+                pathRuns(chain).forEach(r => { straight += r.n * r.n; });
+                for (let k = i; k <= j; k++) legs[k] = chain.slice(cuts[k - i], (k < j ? cuts[k - i + 1] : chain.length - 1) + 1);
+                i = j + 1;
+            }
             const polyPts = [pt(startCell)];
             const order = [];                 // [{key, se, p:[x,y]}] nell'ordine di visita
-            orderIdx.forEach(si => {
-                const st = stops[si], f = fields[si];
+            orderIdx.forEach((si, k) => {
+                const st = stops[si], cells = legs[k];
                 let p;
-                if (f.steps[cur] >= 0) {
-                    totalCells += f.steps[cur];
-                    const cells = pathCells(cur, f);
+                if (cells) {
                     const pts = smooth(cells.map(pt));
                     for (let i2 = 1; i2 < pts.length; i2++) polyPts.push(pts[i2]);
-                    cur = cells[cells.length - 1];
-                    p = pt(cur);
+                    p = pt(cells[cells.length - 1]);
                 } else {                      // settore irraggiungibile: tratto diretto
                     const sh = byKey[st.key];
                     p = [sh.x + sh.w / 2, sh.y + sh.h / 2];
@@ -8146,18 +8263,15 @@
                 }
                 order.push({ key: st.key, se: st.se, p });
             });
-            let returnPts = null;
-            if (entField.steps[cur] >= 0) {
-                totalCells += entField.steps[cur];
-                returnPts = smooth(pathCells(cur, entField).map(pt));
-            }
+            const back = legs[legs.length - 1];
+            const returnPts = back ? smooth(back.map(pt)) : null;
             // rank per corsia (prima visita) e per settore, per ordinare la Lista
             const rank = {}, sectorRank = {};
             order.forEach((st, i) => {
                 if (rank[st.key] == null) rank[st.key] = i;
                 (sectorRank[st.key] = sectorRank[st.key] || {})[st.se] = i;
             });
-            return { order, rank, sectorRank, polyPts, returnPts, turns, uturns, dist: totalCells * FREE_CS, shelves: world.shelves, here: startCell !== ent ? pt(startCell) : null };
+            return { order, rank, sectorRank, polyPts, returnPts, turns, uturns, straight, dist: totalCells * FREE_CS, shelves: world.shelves, here: startCell !== ent ? pt(startCell) : null };
         }
 
         // === Corsia dedotta per i prodotti senza corsia ====================
