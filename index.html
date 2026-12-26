@@ -1514,6 +1514,32 @@
         }
 
         /* Presenza condivisa */
+        .away {
+            background: var(--w);
+            border-left: 4px solid var(--o);
+            border-radius: var(--rad);
+            box-shadow: var(--sh);
+            padding: 10px 12px;
+            margin-bottom: 10px;
+            font-size: 14px
+        }
+
+        .away-t {
+            font-weight: 800;
+            margin-bottom: 4px
+        }
+
+        .away-l {
+            color: var(--tx2);
+            line-height: 1.4;
+            margin-bottom: 2px
+        }
+
+        .away .fed-btn {
+            margin-top: 8px;
+            min-height: 40px
+        }
+
         .presence {
             display: flex;
             align-items: center;
@@ -3745,7 +3771,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.35.0';
+        const APP_VERSION = '1.35.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -4528,10 +4554,12 @@
             });
             db.ref('lists/' + listId + '/thSkip').on('value', snap => { thSkip = snap.val() || {}; skipKnown = true; sweep(); }, () => { skipKnown = true; sweep(); });
             db.ref('lists/' + listId + '/cart').on('value', snap => {
-                const before = cart, first = !cartSeen;
+                const before = cart, first = !cartSeen, looking = document.visibilityState === 'visible';
                 cart = snap.val() || {};
-                cartSeen = true;
-                if (!first) announceCartChanges(before, cart);
+                cartSeen = true; cartLive = true;
+                if (first) checkAway();                                 // app riaperta: cosa è cambiato dall'ultima volta
+                else if (looking) { announceCartChanges(before, cart); saveCartSnap(); }
+                // schermo spento o app in secondo piano: se ne riparla al rientro
                 cartLoaded = true;
                 render();
                 ++fbReady;
@@ -4654,6 +4682,52 @@
             const one = ids.length === 1 && products.find(x => x.id === ids[0]);
             toast('🔔 ' + (one ? one.n + ' aggiunto' : ids.length + ' prodotti aggiunti') + ' alla Lista: sotto soglia', '↩️ Annulla', () => undoAutoRestock(ids));
         }
+
+        // === Mentre eri via ================================================
+        // L'app ricorda com'era la Lista l'ultima volta che l'hai guardata. Quando
+        // la riapri, o torni dopo aver spento lo schermo, confronta: ciò che altri
+        // hanno aggiunto e ciò che non c'è più viene riassunto in cima alla Lista.
+        let awayInfo = null, cartLive = false;
+        const snapKey = () => 'cSeen@' + listId;
+        function saveCartSnap() {
+            if (!(db && listId)) return;
+            const o = {}; Object.keys(cart).forEach(id => { o[id] = cart[id].au ? '*' : (cart[id].by || ''); });
+            try { localStorage.setItem(snapKey(), JSON.stringify(o)); } catch (e) { }
+        }
+        function checkAway() {
+            if (!(db && listId) || !cartLive) return;
+            let prev = null;
+            try { prev = JSON.parse(localStorage.getItem(snapKey())); } catch (e) { }
+            if (prev) {
+                const me = localStorage.getItem('uN') || '';
+                const added = Object.keys(cart).filter(id => !(id in prev) && (cart[id].au || (cart[id].by && cart[id].by !== me)));
+                const gone = Object.keys(prev).filter(id => !cart[id]);
+                if (added.length || gone.length) {
+                    const a = new Set((awayInfo ? awayInfo.added : []).concat(added)), g = new Set((awayInfo ? awayInfo.gone : []).concat(gone));
+                    awayInfo = { added: [...a].filter(id => cart[id]), gone: [...g].filter(id => !cart[id]) };
+                    if (!awayInfo.added.length && !awayInfo.gone.length) awayInfo = null;
+                    else if (currentTab === 'list' && !settingsOpen()) renderList();
+                    else toast('👋 Mentre eri via la Lista è cambiata', 'Vedi', () => goToTab('list'));
+                }
+            }
+            saveCartSnap();
+        }
+        function dismissAway() { awayInfo = null; if (currentTab === 'list') renderList(); }
+        function awayBanner() {
+            if (!awayInfo) return '';
+            const nm = id => (products.find(x => x.id === id) || {}).n || 'un prodotto';
+            const names = ids => { const l = ids.map(nm); return escapeHtml(l.slice(0, 6).join(', ')) + (l.length > 6 ? ' e altri ' + (l.length - 6) : ''); };
+            const lines = [], byWho = {};
+            awayInfo.added.forEach(id => { const c = cart[id]; if (!c) return; const k = c.au ? '*' : c.by; (byWho[k] = byWho[k] || []).push(id); });
+            Object.keys(byWho).filter(k => k !== '*').forEach(k => lines.push('<b>' + escapeHtml(k) + '</b> ha aggiunto: ' + names(byWho[k])));
+            if (byWho['*']) lines.push('Aggiunti in automatico (sotto soglia): ' + names(byWho['*']));
+            const gone = awayInfo.gone.filter(id => !cart[id]);
+            if (gone.length) lines.push('Non più in Lista (presi o tolti): ' + names(gone));
+            if (!lines.length) return '';
+            return '<div class="away" role="status"><div class="away-t">👋 Mentre eri via</div>' + lines.map(l => '<div class="away-l">' + l + '</div>').join('')
+                + '<button class="fed-btn" onclick="dismissAway()">Ho visto</button></div>';
+        }
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkAway(); });
 
         // Avvisa di ciò che altri (o il riordino automatico di un altro dispositivo)
         // hanno appena aggiunto alla Lista
@@ -5369,7 +5443,7 @@
                 $('shopBar').classList.remove('on');
                 el.innerHTML = (shop.on && cartLoaded)
                     ? '<div class="es"><div class="ei">🎉</div><div class="et">Spesa completata!</div><div style="font-size:13px;margin-bottom:14px">Hai preso ' + shop.done + (shop.done === 1 ? ' prodotto' : ' prodotti') + '.</div><button class="shop-start" onclick="endShopMode()">Termina spesa</button></div>'
-                    : presenceBanner() + reminderBanner() + '<div class="es"><div class="ei">✅</div><div class="et">Lista vuota</div><div style="font-size:13px">Tocca ＋ qui sotto per aggiungere prodotti, anche a voce.</div></div>';
+                    : awayBanner() + presenceBanner() + reminderBanner() + '<div class="es"><div class="ei">✅</div><div class="et">Lista vuota</div><div style="font-size:13px">Tocca ＋ qui sotto per aggiungere prodotti, anche a voce.</div></div>';
                 return;
             }
 
@@ -5395,7 +5469,7 @@
             // Dentro ogni corsia: prima i settori che si incontrano nel verso di percorrenza
             aisles.forEach(a => groups[a].sort((x, y) => sectorOrder(x) - sectorOrder(y)));
 
-            let h = presenceBanner() + reminderBanner() + (shop.on
+            let h = awayBanner() + presenceBanner() + reminderBanner() + (shop.on
                 ? '<div class="shop-top"><span>🛒 Spesa in corso<small>Tocca un prodotto per prenderlo · tieni premuto per quantità e altro</small></span><button onclick="showQuickAdd()" aria-label="Aggiungi prodotti">＋</button><button onclick="endShopMode()">Termina</button></div>'
                 : storeChip());
             // Corsie e zone davvero da visitare: non contano "Senza corsia" né le voci doppie
