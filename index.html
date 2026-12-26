@@ -1291,6 +1291,11 @@
             color: var(--tx2)
         }
 
+        .li-by {
+            white-space: nowrap;
+            font-weight: 600
+        }
+
         /* Condividi */
         .sh-row {
             display: flex;
@@ -3293,12 +3298,25 @@
             opacity: 0;
             pointer-events: none;
             max-width: calc(100vw - 24px);
+            width: max-content;
+            display: flex;
+            align-items: center
+        }
+
+        /* Il messaggio va a capo (al massimo due righe): il pulsante dell'azione
+           resta sempre visibile, anche con testi lunghi */
+        .toast-msg {
+            min-width: 0;
             overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            line-height: 1.3
         }
 
         .toast-act {
+            flex-shrink: 0;
+            white-space: nowrap;
             margin-left: 14px;
             background: none;
             border: none;
@@ -3674,7 +3692,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.32.1';
+        const APP_VERSION = '1.33.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -3757,7 +3775,11 @@
         let toastTimer = null;
         function toast(message, actionLabel, actionFn) {
             const t = $('tt');
-            t.textContent = message;
+            t.textContent = '';
+            const msg = document.createElement('span');
+            msg.className = 'toast-msg';
+            msg.textContent = message;
+            t.appendChild(msg);
             if (actionLabel && actionFn) {
                 const btn = document.createElement('button');
                 btn.className = 'toast-act';
@@ -4387,11 +4409,11 @@
 
         // === Sincronizzazione Firebase (listener realtime) ===
         function listenFirebase() {
-            let fbReady = 0, prefsKnown = false, remotePrefs = null;
+            let fbReady = 0, prefsKnown = false, remotePrefs = null, skipKnown = false, cartSeen = false;
             // Il riordino automatico parte solo quando si conoscono le impostazioni
             // della lista: altrimenti un dispositivo appena entrato, con i valori di
             // default, riempirebbe la lista di tutti con i prodotti sotto soglia.
-            const sweep = () => { if (prefsKnown && fbReady >= 3) checkAllThresholds(); };
+            const sweep = () => { if (prefsKnown && skipKnown && fbReady >= 3) checkAllThresholds(); };
             const setRef = db.ref('lists/' + listId + '/settings');
             const syncPrefs = () => {
                 if (remotePrefs === null || ownerUid === null) return;
@@ -4434,8 +4456,12 @@
                 render();
                 ++fbReady; sweep();
             });
+            db.ref('lists/' + listId + '/thSkip').on('value', snap => { thSkip = snap.val() || {}; skipKnown = true; sweep(); }, () => { skipKnown = true; sweep(); });
             db.ref('lists/' + listId + '/cart').on('value', snap => {
+                const before = cart, first = !cartSeen;
                 cart = snap.val() || {};
+                cartSeen = true;
+                if (!first) announceCartChanges(before, cart);
                 cartLoaded = true;
                 render();
                 ++fbReady;
@@ -4462,6 +4488,7 @@
         // === Storage locale ===
         function initLocal() {
             localStorage.setItem('lPr', JSON.stringify(starterProducts()));
+            localStorage.removeItem('thSkip'); thSkip = {};
             localStorage.setItem('lCa', JSON.stringify({}));
         }
 
@@ -4470,6 +4497,7 @@
                 const p = JSON.parse(localStorage.getItem('lPr'));
                 products = p ? Object.entries(p).map(([k, v]) => applyStore({ id: k, ...v })) : [];
                 cart = JSON.parse(localStorage.getItem('lCa')) || {};
+                try { thSkip = JSON.parse(localStorage.getItem('thSkip')) || {}; } catch (e) { thSkip = {}; }
                 cartLoaded = true;
                 history = JSON.parse(localStorage.getItem('lHi')) || [];
                 pantry = JSON.parse(localStorage.getItem('lPa')) || {};
@@ -4524,8 +4552,57 @@
         }
 
         // === Gestione carrello (lista della spesa) ===
+        // Ogni voce della Lista ricorda chi l'ha messa (by) e se è arrivata da sola
+        // perché sotto soglia (au): così un cambiamento non è mai anonimo.
+        function cartSet(id, qty, auto) {
+            const prev = cart[id];
+            cart[id] = prev ? { ...prev, qty } : { qty, by: localStorage.getItem('uN') || '', ...(auto ? { au: 1 } : {}) };
+        }
+
+        // Riordino automatico rifiutato ("Annulla" o tolto a mano): non si ripropone
+        // finché la giacenza in dispensa di quel prodotto non cambia di nuovo.
+        let thSkip = {};
+        function thSkipped(id) { return !!thSkip[id] && thSkip[id] >= (pantry[id]?.lastModified || 0); }
+        function skipThreshold(id) {
+            thSkip[id] = Date.now();
+            if (db && listId) db.ref('lists/' + listId + '/thSkip/' + id).set(thSkip[id]);
+            else localStorage.setItem('thSkip', JSON.stringify(thSkip));
+        }
+        function undoAutoRestock(ids) {
+            ids.forEach(id => { if (cart[id] && cart[id].au) { delete cart[id]; removeCartItem(id); skipThreshold(id); } });
+            render();
+        }
+        function autoRestockToast(ids) {
+            if (!ids.length) return;
+            const one = ids.length === 1 && products.find(x => x.id === ids[0]);
+            toast('🔔 ' + (one ? one.n + ' aggiunto' : ids.length + ' prodotti aggiunti') + ' alla Lista: sotto soglia', '↩️ Annulla', () => undoAutoRestock(ids));
+        }
+
+        // Avvisa di ciò che altri (o il riordino automatico di un altro dispositivo)
+        // hanno appena aggiunto alla Lista
+        function announceCartChanges(before, after) {
+            const me = localStorage.getItem('uN') || '';
+            const fresh = Object.keys(after).filter(id => !before[id]);
+            if (!fresh.length) return;
+            const auto = fresh.filter(id => after[id].au), manual = fresh.filter(id => !after[id].au && after[id].by && after[id].by !== me);
+            const nm = id => (products.find(x => x.id === id) || {}).n || 'un prodotto';
+            if (auto.length) toast('🔔 ' + (auto.length === 1 ? nm(auto[0]) + ' aggiunto' : auto.length + ' prodotti aggiunti') + ' alla Lista in automatico: sotto soglia', '↩️ Annulla', () => undoAutoRestock(auto));
+            else if (manual.length) {
+                const who = [...new Set(manual.map(id => after[id].by))];
+                toast('👤 ' + (who.length === 1 ? who[0] + ' ha' : 'Altri hanno') + ' aggiunto ' + (manual.length === 1 ? nm(manual[0]) : manual.length + ' prodotti'));
+            }
+        }
+
+        // "da chi" in riga: solo quando serve (lista condivisa e voce non mia, o automatica)
+        function cartOrigin(id) {
+            const c = cart[id]; if (!c) return '';
+            if (c.au) return ' · <span class="li-by">🔔 sotto soglia</span>';
+            const me = localStorage.getItem('uN') || '';
+            return db && listId && c.by && c.by !== me ? ' · <span class="li-by">👤 ' + escapeHtml(c.by) + '</span>' : '';
+        }
+
         function addToCart(id) {
-            cart[id] = { qty: (cart[id]?.qty || 0) + 1 };
+            cartSet(id, (cart[id]?.qty || 0) + 1);
             saveCartItem(id);
         }
 
@@ -4535,6 +4612,7 @@
                 cart[id].qty--;
                 saveCartItem(id);
             } else {
+                if (cart[id].au) skipThreshold(id);      // tolto a mano: non riproporlo subito
                 delete cart[id];
                 removeCartItem(id);
             }
@@ -4628,7 +4706,7 @@
             }
 
             if (shop.on && shop.done > 0) { shop.done--; saveShop(); }
-            cart[u.id] = { qty: u.qty };
+            cartSet(u.id, u.qty);
             saveCartItem(u.id);
 
             const p = products.find(x => x.id === u.id);
@@ -4693,24 +4771,27 @@
             const product = products.find(x => x.id === id);
             if (!product || !product.th || product.th <= 0) return;
             const qty = pantry[id]?.qty || 0;
-            if (qty < product.th && !cart[id]) {
-                cart[id] = { qty: 1 };
+            if (qty < product.th && !cart[id] && !thSkipped(id)) {
+                cartSet(id, 1, true);
                 saveCartItem(id);
-                toast('🔔 ' + product.n + ' aggiunto a carrello (sotto soglia)');
+                autoRestockToast([id]);
             }
         }
 
         function checkAllThresholds() {
             if (!thresholdsEnabled) return;
+            const added = [];
             products.forEach(product => {
                 if (product.th && product.th > 0) {
                     const qty = pantry[product.id]?.qty || 0;
-                    if (qty < product.th && !cart[product.id]) {
-                        cart[product.id] = { qty: 1 };
+                    if (qty < product.th && !cart[product.id] && !thSkipped(product.id)) {
+                        cartSet(product.id, 1, true);
                         saveCartItem(product.id);
+                        added.push(product.id);
                     }
                 }
             });
+            if (added.length) { autoRestockToast(added); if (db && listId) render(); }
         }
 
         // === Gestione dispensa ===
@@ -5267,7 +5348,7 @@
                         + (ph ? '<img class="li-ph" src="' + ph + '" alt="">' : '')
                         + '<div class="lin">'
                         + '<div class="lnm">' + escapeHtml(item.n) + '</div>'
-                        + '<div class="ld">' + escapeHtml(item.c) + (sec ? ' · 📍 ' + sec : '') + (item.no ? ' · ' + escapeHtml(item.no) : '') + '</div>'
+                        + '<div class="ld">' + escapeHtml(item.c) + (sec ? ' · 📍 ' + sec : '') + (item.no ? ' · ' + escapeHtml(item.no) : '') + cartOrigin(item.id) + '</div>'
                         + (item._dup ? '<div class="ld gs-n">❓ Corsia dedotta (' + escapeHtml(item._g.why) + ')</div>'
                             : item._g ? '<div class="ld gs-n">💡 Forse in ' + aisleLabel(item._g.a).replace(/^\S+ /, '') + ': lo trovi anche lì in Lista</div>' : '')
                         + (pantryTab && pantryQty > 0 ? '<div class="ld"><span class="ab dp">🏠 ' + pantryQty + ' in dispensa</span></div>' : '')
@@ -5709,7 +5790,7 @@
         function addAllSuggestions(onlyDue) {
             const ids = [...new Set(pendingSuggestions(onlyDue).map(p => p.id))];
             if (!ids.length) return;
-            ids.forEach(id => { cart[id] = { qty: 1 }; saveCartItem(id); });
+            ids.forEach(id => { cartSet(id, 1); saveCartItem(id); });
             render();
             toast('🛒 ' + ids.length + (ids.length === 1 ? ' prodotto aggiunto' : ' prodotti aggiunti') + ' alla Lista', '↩️ Annulla', () => {
                 ids.forEach(id => { if (cart[id]) { delete cart[id]; removeCartItem(id); } });
@@ -6886,7 +6967,7 @@
                     if (!dup) created++;
                 }
                 if (id) {
-                    cart[id] = { qty: (cart[id]?.qty || 0) + it.qty };
+                    cartSet(id, (cart[id]?.qty || 0) + it.qty);
                     saveCartItem(id);
                     added += it.qty;
                 } else missed.push(it.raw);
