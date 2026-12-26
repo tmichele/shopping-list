@@ -1310,6 +1310,32 @@
             font-weight: 600
         }
 
+        /* Scheda prodotto: i campi meno usati stanno in "Altri dettagli" */
+        .f-more {
+            border-top: 1px solid var(--grl);
+            margin: 4px 0 12px;
+            padding-top: 2px
+        }
+
+        .f-more > summary {
+            font-size: 14px;
+            font-weight: 700;
+            padding: 12px 0;
+            cursor: pointer
+        }
+
+        .f-more > summary span {
+            font-weight: 500;
+            color: var(--tx2);
+            font-size: 12px
+        }
+
+        .f-hint {
+            font-size: 12px;
+            color: var(--tx2);
+            margin-top: 4px
+        }
+
         /* Condividi */
         .sh-row {
             display: flex;
@@ -3443,25 +3469,27 @@
             <div class="fg"><label for="fN">Nome</label><input type="text" id="fN" placeholder="es. Pasta Barilla"></div>
             <div class="fr">
                 <div class="fg"><label for="fA">Corsia</label><input type="text" id="fA" placeholder="5, BF, FV…"></div>
-                <div class="fg"><label for="fP">Prezzo €</label><input type="number" id="fP" step="0.10" placeholder="2.50">
-                </div>
-            </div>
-            <div class="fg"><label for="fSe">Settore corsia</label><select id="fSe">
-                    <option value="">— non specificato —</option>
-                    <option value="I">Inizio (lato Sud)</option>
-                    <option value="C">Centro</option>
-                    <option value="F">Fine (lato Nord)</option>
-                </select></div>
-            <div class="fg"><label>Foto (opzionale)</label>
-                <div class="ph-row"><span id="fPhPrev" class="ph-prev"></span><label class="ph-btn">📷 Scegli
-                        foto<input type="file" id="fPh" accept="image/*" style="display:none"
-                            onchange="pickPhoto(event)"></label><button type="button" class="ph-btn" id="fPhDel"
-                        style="display:none" onclick="removePhoto()">✕ Rimuovi</button></div>
+                <div class="fg"><label for="fSe">Punto della corsia</label><select id="fSe">
+                        <option value="">— non so —</option>
+                        <option value="I">Inizio (lato Sud)</option>
+                        <option value="C">Centro</option>
+                        <option value="F">Fine (lato Nord)</option>
+                    </select></div>
             </div>
             <div class="fg"><label for="fC">Categoria</label><input type="text" id="fC" list="dL"
                     placeholder="Scegli o scrivi"><datalist id="dL"></datalist></div>
-            <div class="fg"><label for="fO">Note</label><input type="text" id="fO" placeholder="Opzionale"></div>
-            <div class="fg" id="fThRow"><label for="fTh">Soglia Dispensa</label><input type="number" id="fTh" min="0" placeholder="0 = no auto-restock"></div><button
+            <details class="f-more" id="fMore">
+                <summary>Altri dettagli <span id="fMoreH"></span></summary>
+                <div class="fg"><label for="fP">Prezzo €</label><input type="number" id="fP" step="0.10" inputmode="decimal" placeholder="2.50"></div>
+                <div class="fg"><label for="fO">Note</label><input type="text" id="fO" placeholder="es. marca, formato"></div>
+                <div class="fg"><label>Foto</label>
+                    <div class="ph-row"><span id="fPhPrev" class="ph-prev"></span><label class="ph-btn">📷 Scegli
+                            foto<input type="file" id="fPh" accept="image/*" style="display:none"
+                                onchange="pickPhoto(event)"></label><button type="button" class="ph-btn" id="fPhDel"
+                            style="display:none" onclick="removePhoto()">✕ Rimuovi</button></div>
+                </div>
+                <div class="fg" id="fThRow"><label for="fTh">Scorta minima in dispensa</label><input type="number" id="fTh" min="0" inputmode="numeric" placeholder="0"><div class="f-hint">Sotto questa quantità il prodotto torna in Lista da solo. 0 = mai.</div></div>
+            </details><button
                 class="mb" onclick="saveProduct()">💾 Salva</button><button class="mb s" onclick="closeModal('pM')">Annulla</button><button class="mb-del" id="dB" style="display:none"
                 onclick="deleteProduct()">🗑️ Elimina prodotto dal catalogo</button>
         </div>
@@ -3712,7 +3740,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.34.3';
+        const APP_VERSION = '1.34.4';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -4976,6 +5004,11 @@
                 if (currentCategory !== 'Tutti') $('fC').value = currentCategory;
             }
             updatePhotoPreview();
+            // "Altri dettagli": chiusi per un prodotto nuovo, aperti se c'è già qualcosa
+            // dentro; il titolo dice cosa contengono.
+            const filled = [parseFloat($('fP').value) > 0 && 'prezzo', $('fO').value.trim() && 'note', formPhoto && 'foto', thresholdsEnabled && parseInt($('fTh').value) > 0 && 'scorta minima'].filter(Boolean);
+            $('fMore').open = filled.length > 0;
+            $('fMoreH').textContent = filled.length ? '· ' + filled.join(', ') : '· prezzo, note, foto' + (thresholdsEnabled ? ', scorta minima' : '');
             $('pM').classList.add('active');
         }
 
