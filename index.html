@@ -1229,8 +1229,43 @@
             display: none !important
         }
 
-        body.not-owner .adv-row:has(input:disabled) {
-            opacity: .6
+/* Utilizzatore: al posto della casella bloccata, lo stato scritto in chiaro */
+        body.not-owner .adv-row:has(input[type=checkbox]:disabled) {
+            cursor: default
+        }
+
+        body.not-owner .adv-row input[type=checkbox]:disabled {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            pointer-events: none
+        }
+
+        body.not-owner .adv-row:has(input[type=checkbox]:disabled)::after {
+            content: 'Non attivo';
+            order: 2;
+            margin-left: auto;
+            flex-shrink: 0;
+            align-self: center;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--grb);
+            color: var(--tx2);
+            border: 1px solid var(--grl)
+        }
+
+        body.not-owner .adv-row:has(input[type=checkbox]:disabled:checked)::after {
+            content: '✓ Attivo';
+            background: var(--gb);
+            color: var(--g);
+            border-color: var(--g)
+        }
+
+        body.not-owner #aColsRow {
+            display: none !important
         }
 
         /* Password della lista */
@@ -3357,7 +3392,7 @@
                 <button class="sb sk" onclick="renameStore()">✏️ Rinomina</button>
                 <button class="sb sk" id="storeDel" onclick="deleteStore()" style="color:var(--r)">🗑️ Elimina</button>
             </div>
-            <button class="sb" onclick="showAisleMap()">🗺️ Disposizione delle corsie</button>
+            <button class="sb" id="aisleBtn" onclick="showAisleMap()">🗺️ Disposizione delle corsie</button>
             <div id="aColsRow">
                 <label class="ss-sub" for="aColsI">Corsie per fila (ordinamento a serpentina della Lista)</label>
                 <div class="mig-row">
@@ -3537,7 +3572,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.30.1';
+        const APP_VERSION = '1.30.2';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -5883,10 +5918,11 @@
             document.body.classList.toggle('not-owner', !can);
             Object.values(LIST_PREFS).forEach(d => { const el = $(d.box); if (el) el.disabled = !can; });
             ['aColsI'].forEach(id => { if ($(id)) $(id).disabled = !can; });
-            document.querySelectorAll('.own-note').forEach(el => {
-                el.style.display = online ? '' : 'none';
+            if ($('aisleBtn')) $('aisleBtn').textContent = can ? '🗺️ Disposizione delle corsie' : '🗺️ Vedi la disposizione delle corsie';
+            document.querySelectorAll('.own-note').forEach((el, i) => {
+                el.style.display = online && (can || i === 0) ? '' : 'none';      // all'utilizzatore basta dirlo una volta
                 el.textContent = can ? '👑 Sei il proprietario della lista: queste scelte valgono per tutti gli utilizzatori.'
-                    : '🔒 Impostazioni decise dal proprietario della lista' + (ownerName ? ' (' + ownerName + ')' : '') + '.';
+                    : '🔒 Queste impostazioni le decide ' + (ownerName || 'il proprietario della lista') + ': qui vedi cosa è attivo.';
             });
             if ($('ownClaim')) $('ownClaim').style.display = canClaim() ? '' : 'none';
         }

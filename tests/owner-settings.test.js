@@ -63,6 +63,10 @@ const PREFS = ['suggestTab', 'mapTab', 'pantryTab', 'quickAisle', 'thEnabled', '
   await p.evaluate(() => { showSettings(); }); await p.waitForTimeout(250);
   const g1 = await p.evaluate(() => ({ note: document.querySelector('.own-note').textContent, allDis: [sugI, mapI, paI, qaI, thI, ceI, advI, maxSinceI, aColsI].every(e => e.disabled), vis: [...document.querySelectorAll('[data-own]')].filter(e => getComputedStyle(e).display !== 'none').length, personal: [remI, storeSel].every(e => !e.disabled), map: mapI.checked, pa: paI.checked }));
   ok('utilizzatore: impostazioni della lista bloccate, con il nome del proprietario', g1.note.includes('🔒') && g1.note.includes('Michele') && g1.allDis && g1.map && !g1.pa, g1);
+  const pills = await p.evaluate(() => { const lab = e => getComputedStyle(e.closest('.adv-row'), '::after').content.replace(/"/g, ''); return { on: lab(mapI), off: lab(paI), mine: lab(remI), boxHidden: getComputedStyle(mapI).opacity === '0', notes: [...document.querySelectorAll('.own-note')].filter(e => getComputedStyle(e).display !== 'none').length, cols: getComputedStyle(aColsRow).display, btn: aisleBtn.textContent, w: document.documentElement.scrollWidth <= innerWidth }; });
+  ok('utilizzatore: lo stato è scritto in chiaro ("Attivo" / "Non attivo") al posto delle caselle grigie', pills.on.includes('Attivo') && !pills.on.includes('Non') && pills.off === 'Non attivo' && pills.boxHidden && pills.w, pills);
+  ok('le impostazioni personali restano caselle normali', pills.mine === 'none' || pills.mine === '', pills);
+  ok('la nota sul proprietario compare una volta sola; la piantina è "Vedi", senza corsie per fila', pills.notes === 1 && pills.cols === 'none' && pills.btn.includes('Vedi'), pills);
   ok('utilizzatore: azioni di gestione nascoste (negozi, migrazione, cancellazioni, password, importa backup)', g1.vis === 0, g1);
   ok('restano personali il promemoria e il negozio attivo', g1.personal);
   // anche forzando le funzioni, non passa
