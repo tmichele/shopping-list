@@ -3572,6 +3572,11 @@
 
         <div class="ss-g">Dati</div>
         <div class="ss-card">
+            <label class="ss-sub" for="lnI">Nome della lista: compare in alto e nell'invito</label>
+            <div class="mig-row" style="margin-bottom:12px">
+                <input type="text" id="lnI" class="si" maxlength="30" placeholder="es. Casa, Montagna" autocomplete="off" style="flex:1" onkeydown="if(event.key==='Enter')saveListName()">
+                <button class="sb mig-btn" data-own onclick="saveListName()">Salva</button>
+            </div>
             <button class="sb" onclick="openStats()">📊 Statistiche e storico spese</button>
             <details class="ss-det">
                 <summary>☁️ Sincronizzazione</summary>
@@ -3740,7 +3745,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.34.4';
+        const APP_VERSION = '1.35.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -3948,21 +3953,22 @@
         // === Schermata di autenticazione ===
         function showAuth() {
             authMode = getHashListId() ? 'join' : 'create';
-            inviteOwner = '';
+            inviteOwner = ''; inviteName = '';
             updateAuthUI();
             $('AS').style.display = 'flex';
             loadInviteOwner();
         }
 
         // Chi ha creato la lista dell'invito: serve a dire "stai entrando nella lista di …"
-        let inviteOwner = '';
+        let inviteOwner = '', inviteName = '';
         function loadInviteOwner() {
             const id = getHashListId();
             if (!db || !id) return;
             try {
                 db.ref('lists/' + id + '/meta/createdBy').once('value')
                     .then(c => c && c.val() ? db.ref('lists/' + id + '/users/' + c.val() + '/name').once('value') : null)
-                    .then(n => { inviteOwner = (n && n.val()) || ''; if (inviteOwner && $('AS').style.display !== 'none' && getHashListId() === id) updateAuthUI(true); })
+                    .then(n => { inviteOwner = (n && n.val()) || ''; return db.ref('lists/' + id + '/meta/name').once('value'); })
+                    .then(n => { inviteName = (n && n.val()) || ''; if ((inviteOwner || inviteName) && $('AS').style.display !== 'none' && getHashListId() === id) updateAuthUI(true); })
                     .catch(() => { });
             } catch (e) { }
         }
@@ -3979,7 +3985,7 @@
             const c = authCase(), isCreate = c === 'create';
             $('aT').textContent = isCreate ? 'Crea una lista nuova' : c === 'back' ? 'Rientra nella tua lista' : 'Entra nella lista';
             $('aS').textContent = isCreate ? 'Sarà la tua lista: poi inviti chi vuoi con Condividi 📤.'
-                : c === 'invite' ? (inviteOwner ? 'Stai entrando nella lista di ' + inviteOwner + '.' : 'Stai entrando in una lista condivisa.') + ' Ti servono un nome e la password che ti hanno dato.'
+                : c === 'invite' ? (inviteName ? 'Stai entrando nella lista «' + inviteName + '»' + (inviteOwner ? ' di ' + inviteOwner : '') + '.' : inviteOwner ? 'Stai entrando nella lista di ' + inviteOwner + '.' : 'Stai entrando in una lista condivisa.') + ' Ti servono un nome e la password che ti hanno dato.'
                     : c === 'back' ? 'Inserisci il tuo nome e la password della lista.'
                         : 'Incolla il link di invito che hai ricevuto, poi nome e password.';
             $('aP').placeholder = isCreate ? 'Scegli una password (min 4)' : 'Password della lista';
@@ -4052,6 +4058,7 @@
 
                 $('AS').style.display = 'none';
                 $('hT').textContent = name;
+                applyListName();
                 loadLocal();
                 render();
                 startOnboarding(false, 'owner');
@@ -4098,6 +4105,7 @@
                 if (kicked) { location.reload(); return; }      // rientro dopo una rimozione: si riparte puliti
                 $('AS').style.display = 'none';
                 $('hT').textContent = name;
+                applyListName();
                 listenFirebase();
                 startOnboarding(false, authMode === 'join' ? 'guest' : 'owner');
             } catch (e) {
@@ -4453,7 +4461,7 @@
             if (!validFbConfig(getFirebaseConfig())) { toast('❌ Nessuna configurazione di sincronizzazione disponibile'); return; }
             if (!(await askConfirm('Portare online questa lista?\n\nSceglierai di nuovo nome e password e i dati di questo dispositivo verranno caricati nella nuova lista condivisa. Poi potrai invitare altre persone con 📤.', { title: '☁️ Attiva la sincronizzazione', ok: 'Porta online' }))) return;
             localStorage.setItem('migrateLocal', '1');
-            ['localOnly', 'lid', 'uN', 'lP', 'lPw'].forEach(k => localStorage.removeItem(k));
+            ['localOnly', 'lid', 'uN', 'lP', 'lPw'].forEach(k => localStorage.removeItem(k));      // il nome della lista resta: la segue online
             window.history.replaceState(null, '', location.pathname);
             location.reload();
         }
@@ -4461,7 +4469,7 @@
         async function doLogout() {
             const alone = db && listId && canManage() && typeof listPeople === 'function' && listPeople().some(u => !u.me);
             if (!(await askConfirm((alone ? 'Sei il proprietario: se esci, gli altri non potranno cambiare le impostazioni finché qualcuno non ne prende il posto. Meglio passare prima la proprietà (👥 Persone nella lista).\n\n' : '') + 'Uscire da questa lista su questo dispositivo?' + (db && listId ? ' I dati restano online: per rientrare servono il link e la password.' : ' In modalità locale catalogo, lista e dispensa di questo dispositivo vengono cancellati: fai prima un backup se ti servono.'), { title: '🚪 Esci', ok: 'Esci', danger: true }))) return;
-            ['lid', 'uN', 'lP', 'lPw', 'lPr', 'lCa', 'lPa', 'lAc', 'fbConf', 'stores', 'curStore', 'localOnly', 'migrateLocal'].forEach(k => localStorage.removeItem(k));
+            ['lid', 'uN', 'lP', 'lPw', 'lName', 'lPr', 'lCa', 'lPa', 'lAc', 'fbConf', 'stores', 'curStore', 'localOnly', 'migrateLocal'].forEach(k => localStorage.removeItem(k));
             // via anche le piantine: appartengono alla lista da cui si esce, non devono finire nella prossima
             Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k) || k === 'fTour' || k === 'shop').forEach(k => localStorage.removeItem(k));
             location.hash = '';
@@ -4493,6 +4501,7 @@
                 sweep();
             };
             ownerUid = null; ownerName = '';
+            db.ref('lists/' + listId + '/meta/name').on('value', snap => { const v = snap.val(); if (v) setListName(v); else if (listName && canManage()) db.ref('lists/' + listId + '/meta/name').set(listName); else setListName(''); }, () => { });
             db.ref('lists/' + listId + '/meta/createdBy').on('value', snap => {
                 ownerUid = snap.val() || '';
                 ownerSeen = 0;
@@ -6299,7 +6308,7 @@
             const online = !!(db && listId), can = canManage();
             document.body.classList.toggle('not-owner', !can);
             Object.values(LIST_PREFS).forEach(d => { const el = $(d.box); if (el) el.disabled = !can; });
-            ['aColsI'].forEach(id => { if ($(id)) $(id).disabled = !can; });
+            ['aColsI', 'lnI'].forEach(id => { if ($(id)) $(id).disabled = !can; });
             if ($('aisleBtn')) $('aisleBtn').textContent = can ? '🗺️ Disposizione delle corsie' : '🗺️ Vedi la disposizione delle corsie';
             document.querySelectorAll('.own-note').forEach((el, i) => {
                 el.style.display = online && (can || i === 0) ? '' : 'none';      // all'utilizzatore basta dirlo una volta
@@ -6308,6 +6317,35 @@
             });
             if ($('ownClaim')) $('ownClaim').style.display = canClaim() ? '' : 'none';
             renderPeople();
+        }
+
+        // === Nome della lista ==============================================
+        // Lo sceglie il proprietario (meta/name; in locale localStorage 'lName').
+        // Compare nell'intestazione al posto del nome della persona, nell'invito e
+        // nella schermata di chi entra.
+        let listName = localStorage.getItem('lName') || '';
+
+        function applyListName() {
+            $('hT').textContent = listName || localStorage.getItem('uN') || 'Spesa';
+            document.title = listName ? listName + ' · Lista Spesa' : 'Lista Spesa';
+            const el = $('lnI');
+            if (el && document.activeElement !== el) el.value = listName;
+        }
+
+        function setListName(v) {
+            listName = String(v || '').trim().slice(0, 30);
+            if (listName) localStorage.setItem('lName', listName); else localStorage.removeItem('lName');
+            applyListName();
+        }
+
+        function saveListName() {
+            if (!ownerOnly()) { $('lnI').value = listName; return; }
+            const v = $('lnI').value.trim().slice(0, 30);
+            if (v === listName) return;
+            $('lnI').blur();
+            setListName(v);
+            if (db && listId) db.ref('lists/' + listId + '/meta/name').set(v || null);
+            toast(v ? '✅ La lista ora si chiama «' + v + '»' : 'Nome della lista tolto');
         }
 
         // === Password della lista ==========================================
@@ -6425,7 +6463,7 @@
         // Invito in un solo messaggio: link e, se questo dispositivo la conosce, la password
         async function inviteText() {
             const k = await knownPassword();
-            return { text: 'Ti invito alla nostra lista della spesa 🛒\nApri questo link: ' + shareUrl() + (k.pw ? '\nPassword: ' + k.pw : '\nLa password te la dico io.'), pw: !!k.pw };
+            return { text: 'Ti invito alla ' + (listName ? 'lista della spesa «' + listName + '»' : 'nostra lista della spesa') + ' 🛒\nApri questo link: ' + shareUrl() + (k.pw ? '\nPassword: ' + k.pw : '\nLa password te la dico io.'), pw: !!k.pw };
         }
 
         async function updateInviteHint() {
@@ -7130,6 +7168,7 @@
             $('sugI').checked = suggestTab;
             $('remI').checked = remindOn;
             $('paI').checked = pantryTab;
+            $('lnI').value = listName;
             pwShown.pwBoxSet = false;
             renderPwBox('pwBoxSet');
             applyOwnership();
@@ -8628,7 +8667,7 @@
 
         async function resetFirebaseConfig() {
             if (!(await askConfirm('Smettere di usare la configurazione personalizzata? La lista attuale resta sul suo database: qui ne servirà un\'altra, nuova o aperta da un link.', { title: '☁️ Sincronizzazione', ok: 'Conferma', danger: true }))) return;
-            ['fbConf', 'lid', 'uN', 'lP', 'lPw'].forEach(k => localStorage.removeItem(k));
+            ['fbConf', 'lid', 'uN', 'lP', 'lPw', 'lName'].forEach(k => localStorage.removeItem(k));
             location.hash = '';
             location.reload();
         }
@@ -8659,7 +8698,7 @@
                     { title: '📨 Invito a una lista condivisa', ok: 'Accetta l\'invito', danger: true })
                     .then(yes => {
                         if (!yes) { window.history.replaceState(null, '', location.pathname + '#list=' + localStorage.getItem('lid')); init(); return; }
-                        ['lid', 'uN', 'lP', 'lPw', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour', 'localOnly'].forEach(k => localStorage.removeItem(k));
+                        ['lid', 'uN', 'lP', 'lPw', 'lName', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour', 'localOnly'].forEach(k => localStorage.removeItem(k));
                         Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k)).forEach(k => localStorage.removeItem(k));
                         location.reload();
                     });
@@ -8671,7 +8710,7 @@
             if (sameFbConfig(c, getFirebaseConfig())) { clean(); return false; }      // è già quella in uso
             const apply = () => {
                 // la lista di prima sta su un altro database: qui si riparte dall'invito
-                ['lid', 'uN', 'lP', 'lPw', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour', 'localOnly'].forEach(k => localStorage.removeItem(k));
+                ['lid', 'uN', 'lP', 'lPw', 'lName', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour', 'localOnly'].forEach(k => localStorage.removeItem(k));
                 Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k)).forEach(k => localStorage.removeItem(k));
                 if (sameFbConfig(c, DEFAULT_FB_CONFIG)) localStorage.removeItem('fbConf'); else localStorage.setItem('fbConf', JSON.stringify(c));
                 clean();
@@ -8721,6 +8760,7 @@
                     db.ref('lists/' + listId + '/users/' + uid).once('value').then(snap => {
                         if (snap.val() && snap.val().name) {      // senza nome non è (più) una persona della lista
                             $('hT').textContent = snap.val().name || 'Spesa';
+                            applyListName();
                             listenFirebase();
                         } else {
                             showAuth();
@@ -8731,6 +8771,7 @@
             else if (!hasFirebase && savedListId && localStorage.getItem('uN')) {
                 listId = savedListId;
                 $('hT').textContent = localStorage.getItem('uN');
+                applyListName();
                 loadLocal();
                 render();
                 checkAllThresholds();
