@@ -3706,7 +3706,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.33.2';
+        const APP_VERSION = '1.34.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -7785,6 +7785,13 @@
         //  steps[c]  = passi dalla cella c alla sorgente più vicina (-1 se irraggiungibile)
         //  path(c)   = celle del percorso da c fino alla sorgente
         const TURN_COST = 18;
+        // Nella scelta dell'ORDINE delle tappe ogni svolta pesa come qualche passo in
+        // più, e un'inversione (tornare da dove si è venuti) il doppio: serve a
+        // generare giri più lineari da confrontare con il più corto. In celle.
+        let ROUTE_TURN_W = 6, ROUTE_UTURN_W = 12;
+        // "Di poco diversi": quanta strada in più si accetta, rispetto al giro più
+        // corto trovato, in cambio di un percorso con meno svolte.
+        let ROUTE_SLACK = 0.05;
         function freeField(world, sources) {
             const n = FREE_GW * FREE_GH, blocked = world.blocked, weight = world.weight;
             const cost = new Float64Array(n * 4).fill(Infinity);
@@ -7932,13 +7939,53 @@
             const entField = fcache.ent || (fcache.ent = freeField(world, [ent]));
             const m = stops.length;
 
-            // Matrice delle distanze a piedi: nodo 0 = ingresso, 1..m = tappe
-            const D = Array.from({ length: m + 1 }, () => new Array(m + 1).fill(0));
-            const minOver = (field, cells) => { let b = BIG; for (const c of cells) { const v = field.steps[c]; if (v >= 0 && v < b) b = v; } return b; };
+            // Tratti tra i nodi (0 = ingresso, 1..m = tappe): per ognuno lunghezza in
+            // celle, numero di svolte, direzione di partenza e direzione d'arrivo.
+            const dirOf = (a, b) => { const d = b - a; return d === -1 ? 0 : d === 1 ? 2 : d < 0 ? 1 : 3; };
+            const flip = d => d < 0 ? -1 : (d + 2) % 4;
+            const NOLEG = { n: BIG, turns: 0, dep: -1, arr: -1 };
+            const legOf = cells => {
+                let turns = 0, dep = -1, prev = -1;
+                for (let i = 1; i < cells.length; i++) { const d = dirOf(cells[i - 1], cells[i]); if (prev < 0) dep = d; else if (d !== prev) turns++; prev = d; }
+                return { n: cells.length - 1, turns, dep, arr: prev };
+            };
+            const L = Array.from({ length: m + 1 }, () => new Array(m + 1).fill(NOLEG));
+            const setLeg = (a, b, leg) => { L[a][b] = leg; L[b][a] = { n: leg.n, turns: leg.turns, dep: flip(leg.arr), arr: flip(leg.dep) }; };
             for (let i = 0; i < m; i++) {
-                D[0][i + 1] = D[i + 1][0] = fields[i].steps[ent] >= 0 ? fields[i].steps[ent] : BIG;
-                for (let j = i + 1; j < m; j++) D[i + 1][j + 1] = D[j + 1][i + 1] = minOver(fields[i], targets[j]);
+                if (fields[i].steps[ent] >= 0) setLeg(0, i + 1, legOf(fields[i].path(ent)));
+                for (let j = i + 1; j < m; j++) {
+                    let bc = -1;
+                    for (const c of targets[j]) { const v = fields[i].steps[c]; if (v >= 0 && (bc < 0 || v < fields[i].steps[bc])) bc = c; }
+                    if (bc >= 0) setLeg(j + 1, i + 1, legOf(fields[i].path(bc)));
+                }
             }
+            // Costo di un tratto: passi + svolte lungo il tratto
+            const D = L.map(row => row.map(l => l.n >= BIG ? BIG : l.n + ROUTE_TURN_W * l.turns));
+            for (let i = 0; i <= m; i++) D[i][i] = 0;
+            // Alla tappa: proseguire dritti non costa, girare sì, tornare indietro di più
+            const bend = (inDir, outDir) => (inDir < 0 || outDir < 0 || inDir === outDir) ? 0 : (inDir === flip(outDir) ? 2 : 1);
+            const bendCost = k => k === 2 ? ROUTE_UTURN_W : k === 1 ? ROUTE_TURN_W : 0;
+            const cost = t => {
+                let sum = 0; const n = t.length;
+                for (let i = 0; i < n; i++) {
+                    const a = t[i], b = t[(i + 1) % n];
+                    sum += D[a][b];
+                    if (b !== 0) sum += bendCost(bend(L[a][b].arr, L[b][t[(i + 2) % n]].dep));
+                }
+                return sum;
+            };
+
+            const steps = t => { let sum = 0; for (let i = 0; i < t.length; i++) sum += L[t[i]][t[(i + 1) % t.length]].n; return sum; };
+            // Svolte e inversioni di un giro (lungo i tratti e alle tappe)
+            const bends = t => {
+                let turns = 0, uturns = 0;
+                for (let i = 0; i < t.length; i++) {
+                    const a = t[i], b = t[(i + 1) % t.length];
+                    turns += L[a][b].turns;
+                    if (b !== 0) { const k = bend(L[a][b].arr, L[b][t[(i + 2) % t.length]].dep); if (k === 2) uturns++; else if (k === 1) turns++; }
+                }
+                return { turns, uturns };
+            };
 
             const stopId = st => st.key + '|' + st.se;
             let tour;
@@ -7953,34 +8000,56 @@
                 extra.forEach(i => {
                     const node = i + 1; let bi = tour.length, bc = Infinity;
                     for (let k = 1; k <= tour.length; k++) {
-                        const a = tour[k - 1], b = tour[k % tour.length];
-                        const c = D[a][node] + D[node][b] - D[a][b];
+                        const c = cost(tour.slice(0, k).concat([node], tour.slice(k)));
                         if (c < bc) { bc = c; bi = k; }
                     }
                     tour.splice(bi, 0, node);
                 });
             } else {
-                // Nearest-neighbor dall'ingresso, poi 2-opt sul giro chiuso (si esce dall'ingresso)
-                tour = [0];
+                // Nearest-neighbor dall'ingresso, poi miglioramento sul giro chiuso (si
+                // esce dall'ingresso): inversione di un tratto (2-opt) e spostamento di
+                // una tappa, finché il costo scende.
+                const nn = [0];
                 const left = new Set(); for (let i = 1; i <= m; i++) left.add(i);
                 while (left.size) {
-                    const c = tour[tour.length - 1];
+                    const c = nn[nn.length - 1];
                     let bn = -1, bd = Infinity;
-                    left.forEach(x => { if (D[c][x] < bd) { bd = D[c][x]; bn = x; } });
-                    tour.push(bn); left.delete(bn);
+                    left.forEach(x => { if (L[c][x].n < bd) { bd = L[c][x].n; bn = x; } });
+                    nn.push(bn); left.delete(bn);
                 }
-                const cost = t => { let s = 0; for (let i = 0; i < t.length; i++) s += D[t[i]][t[(i + 1) % t.length]]; return s; };
-                let improved = true, guard = 0;
-                while (improved && guard++ < 80) {
-                    improved = false;
-                    for (let i = 1; i < tour.length - 1; i++) {
-                        for (let j = i + 1; j < tour.length; j++) {
-                            const nt = tour.slice(0, i).concat(tour.slice(i, j + 1).reverse(), tour.slice(j + 1));
-                            if (cost(nt) < cost(tour)) { tour = nt; improved = true; }
+                const optimize = (costFn, start) => {
+                    let t = start.slice(), best = costFn(t), improved = true, guard = 0;
+                    while (improved && guard++ < 80) {
+                        improved = false;
+                        for (let i = 1; i < t.length - 1; i++) {
+                            for (let j = i + 1; j < t.length; j++) {
+                                const nt = t.slice(0, i).concat(t.slice(i, j + 1).reverse(), t.slice(j + 1)), c = costFn(nt);
+                                if (c < best - 1e-9) { t = nt; best = c; improved = true; }
+                            }
+                        }
+                        for (let i = 1; i < t.length; i++) {
+                            const node = t[i], rest = t.slice(0, i).concat(t.slice(i + 1));
+                            for (let k = 1; k <= rest.length; k++) {
+                                if (k === i) continue;
+                                const nt = rest.slice(0, k).concat([node], rest.slice(k)), c = costFn(nt);
+                                if (c < best - 1e-9) { t = nt; best = c; improved = true; break; }
+                            }
                         }
                     }
-                }
+                    return t;
+                };
+                // Prima il giro più corto; poi le varianti che preferiscono i tratti
+                // dritti. Tra i giri lunghi quasi uguali (entro ROUTE_SLACK dal più
+                // corto) vince quello con meno svolte e inversioni; a parità, il più corto.
+                const shortest = optimize(steps, nn);
+                const cands = [shortest];
+                if (ROUTE_TURN_W > 0 || ROUTE_UTURN_W > 0) cands.push(optimize(cost, shortest), optimize(cost, nn));
+                const minSteps = Math.min(...cands.map(steps));
+                tour = cands.filter(t => steps(t) <= minSteps * (1 + ROUTE_SLACK) + 1e-9)
+                    .map(t => ({ t, b: bends(t), s: steps(t) }))
+                    .sort((x, y) => (x.b.turns + 2 * x.b.uturns) - (y.b.turns + 2 * y.b.uturns) || x.s - y.s)[0].t;
             }
+            const { turns, uturns } = bends(tour);
             const orderIdx = tour.slice(1).map(x => x - 1);
 
             // Tracciato dei tratti: si seguono i puntatori del campo fino alla tappa
@@ -8034,7 +8103,7 @@
                 if (rank[st.key] == null) rank[st.key] = i;
                 (sectorRank[st.key] = sectorRank[st.key] || {})[st.se] = i;
             });
-            return { order, rank, sectorRank, polyPts, returnPts, dist: totalCells * FREE_CS, shelves: world.shelves, here: startCell !== ent ? pt(startCell) : null };
+            return { order, rank, sectorRank, polyPts, returnPts, turns, uturns, dist: totalCells * FREE_CS, shelves: world.shelves, here: startCell !== ent ? pt(startCell) : null };
         }
 
         // === Corsia dedotta per i prodotti senza corsia ====================
@@ -8272,7 +8341,7 @@
             const offMap = Object.keys(counts).filter(k => !r || r.rank[k] == null);
             let h = '<div class="stcard"><h3>🗺️ Mappa del negozio</h3>'
                 + '<div class="sug-sub">' + (r
-                    ? pieces + (pieces === 1 ? ' pezzo' : ' pezzi') + ' in ' + r.order.length + (r.order.length === 1 ? ' tappa' : ' tappe') + ' · circa ' + meters + ' m ' + (r.here ? 'ancora da fare' : 'andata e ritorno') + '.'
+                    ? pieces + (pieces === 1 ? ' pezzo' : ' pezzi') + ' in ' + r.order.length + (r.order.length === 1 ? ' tappa' : ' tappe') + ' · circa ' + meters + ' m ' + (r.here ? 'ancora da fare' : 'andata e ritorno · ' + (r.turns + r.uturns) + ' svolte') + '.'
                     : 'Nessun percorso: la Lista non ha prodotti posizionati sulla piantina.') + '</div>'
                 + '<div class="map-wrap' + (mapZoom ? ' z' : '') + '" id="mapWrap" ondblclick="mapToggleZoom()">' + freeSvg({ shapes: o.shapes, route: r, sel: r && mapSel != null && mapSel < r.order.length ? mapSel : null }) + '</div>'
                 + '<button class="map-zoom" onclick="mapToggleZoom()" aria-pressed="' + (mapZoom ? 'true' : 'false') + '">' + (mapZoom ? '🔍 Riduci la piantina' : '🔍 Ingrandisci la piantina') + '</button>'
