@@ -7,7 +7,7 @@ global.FREE_W = 360; global.FREE_H = 240;
 global.freeModeActive = () => true; global.render = () => {}; global.toast = () => {};
 global.products = []; global.cart = {}; global.aisleFreeLayout = null; global.shop = { on: false }; global.diceCoeff = () => 0; global.isZoneCode = a => /^[A-Za-z]/.test(String(a == null ? '' : a));
 eval(mod + `
-global.T = { setW: (a, b, sl) => { ROUTE_TURN_W = a; ROUTE_UTURN_W = b; if (sl != null) ROUTE_SLACK = sl; }, freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
+global.T = { setS: v => { ROUTE_STRAIGHT = v; }, straightenPath, pathRuns, setW: (a, b, sl) => { ROUTE_TURN_W = a; ROUTE_UTURN_W = b; if (sl != null) ROUTE_SLACK = sl; }, freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
 let fails = 0;
 const ok = (name, cond, extra) => { console.log((cond ? '  ✔ ' : '  ✘ ') + name + (extra !== undefined ? ' → ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
 const inRect = (p, r, m = 0) => p[0] >= r.x - m && p[0] <= r.x + r.w + m && p[1] >= r.y - m && p[1] <= r.y + r.h + m;
@@ -85,6 +85,51 @@ const bendsOf = r => r.turns + 2 * r.uturns;
   ok('su 120 liste: mai più svolte del giro più corto', more === 0, { fewer, more });
   ok('su 120 liste: mai oltre il 5% di strada in più', tooLong === 0, maxPct.toFixed(1) + '%');
   ok('in una parte significativa dei casi le svolte diminuiscono davvero', fewer >= 15, fewer);
+}
+console.log('A parità di strada e di svolte, tratti dritti più lunghi');
+// Stesso elenco con e senza la preferenza per i rettilinei
+const pair = items => { T.setS(false); setList(items); const a = T.getFreeRoute(); T.setS(true); setList(items); const b = T.getFreeRoute(); return [a, b]; };
+{
+  // spazio aperto 20x20 senza ostacoli e con pesi uniformi: una "Z" con il traverso a metà
+  const N = 90 * 60, wOpen = { blocked: new Uint8Array(N), weight: new Uint8Array(N).fill(10) };
+  const z = []; let c = 30 * 90 + 10;
+  z.push(c); for (let i = 0; i < 5; i++) z.push(c += 1); for (let i = 0; i < 4; i++) z.push(c -= 90); for (let i = 0; i < 5; i++) z.push(c += 1);
+  const out = T.straightenPath(wOpen, z), ra = T.pathRuns(z).map(r => r.n), rb = T.pathRuns(out).map(r => r.n);
+  ok('una "Z" 5-4-5 in campo aperto diventa 9-4-1 (o 1-4-9): stessi passi, stesse svolte, un rettilineo molto più lungo', out.length === z.length && rb.length === 3 && Math.max(...rb) === 9 && rb[1] === 4 && out[0] === z[0] && out[out.length - 1] === z[z.length - 1], { prima: ra, dopo: rb });
+  const fixedMid = T.straightenPath(wOpen, z, [3]);
+  ok('una tappa a metà del primo rettilineo resta sul percorso', fixedMid.includes(z[3]) && fixedMid.indexOf(z[3]) === 3, T.pathRuns(fixedMid).map(r => r.n));
+  // un ostacolo sul tracciato alternativo: non si sposta lì
+  const wBlock = { blocked: new Uint8Array(N), weight: new Uint8Array(N).fill(10) };
+  for (let x = 16; x <= 20; x++) wBlock.blocked[30 * 90 + x] = 1; for (let x = 10; x <= 14; x++) wBlock.blocked[26 * 90 + x] = 1;
+  const kept = T.straightenPath(wBlock, z);
+  ok('se gli estremi sono occupati da scaffali il tracciato non li attraversa', kept.every(q => !wBlock.blocked[q]) && kept.length === z.length);
+  // passare più vicino agli scaffali (peso maggiore) non è "a parità": resta com'è
+  const wNear = { blocked: new Uint8Array(N), weight: new Uint8Array(N).fill(10) };
+  for (let i = 0; i < N; i++) { const y = (i / 90) | 0; if (y === 30 || y === 26) wNear.weight[i] = 15; }
+  for (const q of z) wNear.weight[q] = 10;
+  ok('se spostarsi costa di più (più vicino agli scaffali) il tracciato resta com\'è', T.pathRuns(T.straightenPath(wNear, z)).map(r => r.n).join() === '5,4,5');
+}
+{
+  // negozio con una grande area aperta: tre corsie corte in alto, un banco, il resto libero
+  const openShop = [{ n: 1, x: 60, y: 20, w: 24, h: 70 }, { n: 2, x: 150, y: 20, w: 24, h: 70 }, { n: 3, x: 240, y: 20, w: 24, h: 70 }, { n: 'BF', x: 20, y: 150, w: 40, h: 40 }];
+  let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let up = 0, down = 0, changedLen = 0, changedTurns = 0, dirty = 0;
+  for (const sh of [shapes, openShop]) {
+    aisleFreeLayout = { shapes: sh }; const w = T.freeWorld(sh);
+    for (let t = 0; t < 60; t++) {
+      const k = 2 + Math.floor(rnd() * 7), items = [];
+      for (let i = 0; i < k; i++) items.push([sh[Math.floor(rnd() * sh.length)].n, ['I', 'C', 'F'][Math.floor(rnd() * 3)]]);
+      const [a, b] = pair(items);
+      if (b.straight > a.straight) up++; else if (b.straight < a.straight) down++;
+      if (b.dist > a.dist) changedLen++;
+      if (bendsOf(b) > bendsOf(a)) changedTurns++;
+      if (pathClear(b.polyPts, w) !== null || pathClear(b.returnPts, w) !== null) dirty++;
+    }
+  }
+  ok('su 120 liste in due piantine: i rettilinei non si accorciano mai', down === 0, { up, down });
+  ok('mai più strada e mai più svolte per avere rettilinei più lunghi', changedLen === 0 && changedTurns === 0, { changedLen, changedTurns });
+  ok('il tracciato resta sempre nei corridoi', dirty === 0, dirty);
+  ok('in una parte significativa dei casi i rettilinei si allungano davvero', up >= 20, up);
 }
 aisleFreeLayout = { shapes };
 setList([[1, 'C'], [3, 'C'], [5, 'C'], [7, 'C']]); { const r0 = T.getFreeRoute().order.map(o => o.key).join(''); delete cart.p1; const r1 = T.getFreeRoute().order.map(o => o.key).join(''); ok('spesa in corso: togliere una tappa non rimescola le altre', r1 === r0.replace('3', ''), [r0, r1]); }
