@@ -30,5 +30,10 @@ const { open } = require('./lib');
   await p.evaluate(() => { showSettings(); openStats(); }); await p.waitForTimeout(200);
   await p.tap('#t2'); await p.waitForTimeout(200);
   ok('dalle Statistiche un tab porta alla sua pagina', await p.evaluate(() => currentTab === 'list' && !stP.classList.contains('active')));
+  // linguaggio: niente termini tecnici in vista
+  await p.evaluate(() => { showSettings(); }); await p.waitForTimeout(200);
+  const w = await p.evaluate(() => ({ sums: [...document.querySelectorAll('#sS > .ss-card > details > summary')].map(x => x.textContent), out: outBtn.textContent, advOpen: fbAdv.open, advIn: !!fbAdv.querySelector('#fI'), visible: [...document.querySelectorAll('#sS summary, #sS button, #sS .ss-g')].filter(e => e.offsetParent && !e.closest('#fbAdv')).map(e => e.textContent).join(' | ') }));
+  ok('"Sincronizzazione" senza nomi tecnici; "Esci da questa lista" al posto di "account"', w.sums.some(x => x.trim() === '☁️ Sincronizzazione') && w.out.includes('Esci da questa lista') && !/Firebase|account/i.test(w.visible), w);
+  ok('la configurazione del server sta chiusa dentro "Per esperti"', w.advIn && w.advOpen === false, w);
   await done();
 })();

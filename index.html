@@ -1280,6 +1280,17 @@
             display: none !important
         }
 
+        .ss-adv {
+            margin-top: 8px;
+            border-top: 1px dashed var(--grl)
+        }
+
+        .ss-adv > summary {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--tx2)
+        }
+
         /* Condividi */
         .sh-row {
             display: flex;
@@ -3497,13 +3508,16 @@
         <div class="ss-card">
             <button class="sb" onclick="openStats()">📊 Statistiche e storico spese</button>
             <details class="ss-det">
-                <summary>☁️ Sincronizzazione (Firebase)</summary>
+                <summary>☁️ Sincronizzazione</summary>
                 <div class="ss-sub" id="fbState"></div>
-                <label class="ss-sub" for="fI">Configurazione Firebase personalizzata (vedi README). Se la usi, il link di invito la porta con sé.</label>
-                <textarea id="fI" class="si" rows="7" placeholder='{"apiKey":"...","databaseURL":"..."}'></textarea>
-                <button class="sb" onclick="saveFirebaseConfig()">💾 Usa questa configurazione</button>
-                <button class="sb sk" id="fbReset" onclick="resetFirebaseConfig()" style="display:none">↩️ Torna alla configurazione di base</button>
                 <button class="sb" id="fbEnable" onclick="enableSync()" style="display:none">☁️ Porta questa lista online</button>
+                <details class="ss-det ss-adv" id="fbAdv" data-own>
+                    <summary>Per esperti: usare un proprio server</summary>
+                    <label class="ss-sub" for="fI">Incolla qui la configurazione di un tuo progetto Firebase (vedi README). Il link di invito la porterà con sé. Cambiandola esci dalla lista attuale.</label>
+                    <textarea id="fI" class="si" rows="7" placeholder='{"apiKey":"...","databaseURL":"..."}'></textarea>
+                    <button class="sb" onclick="saveFirebaseConfig()">💾 Usa questa configurazione</button>
+                    <button class="sb sk" id="fbReset" onclick="resetFirebaseConfig()" style="display:none">↩️ Torna alla configurazione di base</button>
+                </details>
             </details>
             <details class="ss-det">
                 <summary>⚠️ Cancellazione dati</summary>
@@ -3531,7 +3545,7 @@
                 <input type="file" id="bkF" accept=".json,application/json" style="display:none" onchange="onBackupFile(event)" aria-label="File di backup da importare">
             </details>
             <button class="sb sk" onclick="hideSettings();startOnboarding(true)">❓ Guida rapida</button>
-            <button class="sb sk" onclick="doLogout()" style="color:var(--r)">🚪 Esci dall'account</button>
+            <button class="sb sk" id="outBtn" onclick="doLogout()" style="color:var(--r)">🚪 Esci da questa lista</button>
         </div>
         <div class="sn" style="margin-top:16px;text-align:center;opacity:.5">v<span id="appV"></span></div>
     </div>
@@ -3660,7 +3674,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.32.0';
+        const APP_VERSION = '1.32.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -4362,7 +4376,8 @@
         }
 
         async function doLogout() {
-            if (!(await askConfirm('Uscire da questa lista su questo dispositivo?' + (db && listId ? ' I dati restano online: per rientrare servono il link e la password.' : ' In modalità locale catalogo, lista e dispensa di questo dispositivo vengono cancellati: fai prima un backup se ti servono.'), { title: '🚪 Esci', ok: 'Esci', danger: true }))) return;
+            const alone = db && listId && canManage() && typeof listPeople === 'function' && listPeople().some(u => !u.me);
+            if (!(await askConfirm((alone ? 'Sei il proprietario: se esci, gli altri non potranno cambiare le impostazioni finché qualcuno non ne prende il posto. Meglio passare prima la proprietà (👥 Persone nella lista).\n\n' : '') + 'Uscire da questa lista su questo dispositivo?' + (db && listId ? ' I dati restano online: per rientrare servono il link e la password.' : ' In modalità locale catalogo, lista e dispensa di questo dispositivo vengono cancellati: fai prima un backup se ti servono.'), { title: '🚪 Esci', ok: 'Esci', danger: true }))) return;
             ['lid', 'uN', 'lP', 'lPw', 'lPr', 'lCa', 'lPa', 'lAc', 'fbConf', 'stores', 'curStore', 'localOnly', 'migrateLocal'].forEach(k => localStorage.removeItem(k));
             // via anche le piantine: appartengono alla lista da cui si esce, non devono finire nella prossima
             Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k) || k === 'fTour' || k === 'shop').forEach(k => localStorage.removeItem(k));
@@ -6893,10 +6908,11 @@
             const localOnly = isLocalOnly();
             $('fbEnable').style.display = localOnly && validFbConfig(getFirebaseConfig()) ? '' : 'none';
             $('fbState').textContent = localOnly ? 'Questa lista è solo su questo dispositivo. Puoi portarla online per condividerla: i dati vengono caricati in una nuova lista sincronizzata.'
-                : custom ? 'In uso: configurazione personalizzata (' + (custom.projectId || custom.databaseURL) + ').'
-                : hasBase ? 'In uso: configurazione di base. La sincronizzazione funziona senza impostare nulla.'
-                    : 'Nessuna configurazione: l\'app funziona solo su questo dispositivo.';
+                : custom ? 'Attiva, su un server personalizzato (' + (custom.projectId || custom.databaseURL) + '): la lista si aggiorna da sola su tutti i dispositivi.'
+                : hasBase ? 'Attiva: la lista è online e si aggiorna da sola su tutti i dispositivi. Non c\'è nulla da impostare.'
+                    : 'Non disponibile: l\'app funziona solo su questo dispositivo.';
             $('fbReset').style.display = custom ? '' : 'none';
+            $('fbAdv').open = !!custom;
             $('fbReset').textContent = hasBase ? '↩️ Torna alla configurazione di base' : '↩️ Togli la configurazione (solo locale)';
             $('aColsI').value = aisleCols;
             $('maxSinceI').value = maxSinceLastDays;
