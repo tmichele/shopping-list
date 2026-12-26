@@ -3198,7 +3198,7 @@
             <h1>🛒</h1>
             <h2 id="aT">Lista Spesa</h2>
             <p id="aS">Crea una nuova lista</p>
-            <div class="ae" id="aE"></div><input type="text" id="aN" placeholder="Il tuo nome" maxlength="20" aria-label="Il tuo nome"><input
+            <div class="ae" id="aE"></div><input type="url" id="aL" placeholder="Link di invito" aria-label="Link di invito" autocomplete="off" autocapitalize="off" style="display:none"><input type="text" id="aN" placeholder="Il tuo nome" maxlength="20" aria-label="Il tuo nome"><input
                 type="password" id="aP" placeholder="Password lista (min 4)" aria-label="Password lista (min 4)">
             <div id="aCatBox">
                 <div class="ac-lbl" id="aCatL">Catalogo di partenza</div>
@@ -3537,7 +3537,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.30.0';
+        const APP_VERSION = '1.30.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -3734,17 +3734,46 @@
         // === Schermata di autenticazione ===
         function showAuth() {
             authMode = getHashListId() ? 'join' : 'create';
+            inviteOwner = '';
             updateAuthUI();
             $('AS').style.display = 'flex';
+            loadInviteOwner();
         }
 
-        function updateAuthUI() {
-            const isCreate = authMode === 'create';
-            $('aT').textContent = isCreate ? 'Crea Lista' : 'Accedi';
-            $('aS').textContent = isCreate ? 'Scegli nome e password' : 'Inserisci nome e password';
-            $('aB').textContent = isCreate ? '🛒 Crea' : '🔑 Accedi';
-            $('aG').textContent = isCreate ? 'Hai già un link? Accedi' : 'Crea nuova lista';
-            $('aE').textContent = '';
+        // Chi ha creato la lista dell'invito: serve a dire "stai entrando nella lista di …"
+        let inviteOwner = '';
+        function loadInviteOwner() {
+            const id = getHashListId();
+            if (!db || !id) return;
+            try {
+                db.ref('lists/' + id + '/meta/createdBy').once('value')
+                    .then(c => c && c.val() ? db.ref('lists/' + id + '/users/' + c.val() + '/name').once('value') : null)
+                    .then(n => { inviteOwner = (n && n.val()) || ''; if (inviteOwner && $('AS').style.display !== 'none' && getHashListId() === id) updateAuthUI(true); })
+                    .catch(() => { });
+            } catch (e) { }
+        }
+
+        // Tre situazioni: lista nuova, invito (link con la lista), rientro senza link
+        function authCase() {
+            if (authMode === 'create') return 'create';
+            const linked = getHashListId(), mine = !db && localStorage.getItem('lPr') ? localStorage.getItem('lid') : null;
+            if (mine && (!linked || linked === mine)) return 'back';      // la lista che sta già su questo dispositivo
+            return linked ? 'invite' : 'paste';
+        }
+
+        function updateAuthUI(keepError) {
+            const c = authCase(), isCreate = c === 'create';
+            $('aT').textContent = isCreate ? 'Crea una lista nuova' : c === 'back' ? 'Rientra nella tua lista' : 'Entra nella lista';
+            $('aS').textContent = isCreate ? 'Sarà la tua lista: poi inviti chi vuoi con Condividi 📤.'
+                : c === 'invite' ? (inviteOwner ? 'Stai entrando nella lista di ' + inviteOwner + '.' : 'Stai entrando in una lista condivisa.') + ' Ti servono un nome e la password che ti hanno dato.'
+                    : c === 'back' ? 'Inserisci il tuo nome e la password della lista.'
+                        : 'Incolla il link di invito che hai ricevuto, poi nome e password.';
+            $('aP').placeholder = isCreate ? 'Scegli una password (min 4)' : 'Password della lista';
+            $('aP').setAttribute('aria-label', $('aP').placeholder);
+            $('aL').style.display = c === 'paste' ? '' : 'none';
+            $('aB').textContent = isCreate ? '🛒 Crea la lista' : '🔑 Entra';
+            $('aG').textContent = isCreate ? 'Ti hanno invitato? Entra in una lista' : 'Crea invece una lista nuova';
+            if (!keepError) $('aE').textContent = '';
             // il catalogo di partenza si sceglie solo creando una lista nuova da zero
             $('aCatBox').style.display = isCreate && !localStorage.getItem('migrateLocal') ? '' : 'none';
             setStarter(starterCatalog);
@@ -3756,13 +3785,28 @@
             updateAuthUI();
         }
 
+        // Link di invito incollato a mano: ne ricava la lista (e l'eventuale configurazione)
+        function usePastedInvite() {
+            const m = /#(.*list=.+)$/.exec($('aL').value.trim());
+            if (!m) return false;
+            location.hash = m[1];
+            if (hashParams().get('cfg')) { location.reload(); return 'reload'; }   // la configurazione si applica all'avvio
+            return !!getHashListId();
+        }
+
         async function doAuth() {
             const name = $('aN').value.trim();
             const pin = $('aP').value.trim();
             const errorEl = $('aE');
 
-            if (!name) { errorEl.textContent = 'Inserisci nome'; return }
-            if (pin.length < 4) { errorEl.textContent = 'Min 4 caratteri'; return }
+            if (authCase() === 'paste') {
+                const r = usePastedInvite();
+                if (r === 'reload') return;
+                if (!r) { errorEl.textContent = 'Incolla il link di invito completo: deve contenere "#list="'; return }
+                loadInviteOwner();
+            }
+            if (!name) { errorEl.textContent = 'Inserisci il tuo nome'; return }
+            if (pin.length < 4) { errorEl.textContent = 'La password ha almeno 4 caratteri'; return }
 
             const pinHash = await hashPassword(pin);
 
