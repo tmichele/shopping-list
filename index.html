@@ -1268,6 +1268,54 @@
             display: none !important
         }
 
+        /* Persone nella lista */
+        .ppl-row {
+            padding: 10px 0;
+            border-bottom: 1px solid var(--grl)
+        }
+
+        .ppl-row:last-child {
+            border-bottom: 0
+        }
+
+        .ppl-name {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 15px
+        }
+
+        .ppl-tag {
+            font-size: 11px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--grb);
+            color: var(--tx2)
+        }
+
+        .ppl-tag.own {
+            background: var(--ob);
+            color: var(--o)
+        }
+
+        .ppl-act {
+            display: flex;
+            gap: 6px;
+            margin-top: 8px
+        }
+
+        .ppl-act .fed-btn {
+            min-height: 44px;
+            flex: 1
+        }
+
+        .ppl-del {
+            color: var(--r);
+            flex: 0 0 auto !important
+        }
+
         /* Password della lista */
         .pw-row {
             display: flex;
@@ -3429,6 +3477,11 @@
                 <button class="sb dz" data-own onclick="clearPantry()">🏠 Azzera le giacenze in dispensa</button>
                 <button class="sb dz" data-own onclick="clearHistory()">🧾 Cancella tutto lo storico spese</button>
             </details>
+            <details class="ss-det" id="pplDet" style="display:none">
+                <summary>👥 Persone nella lista <span id="pplN"></span></summary>
+                <div class="ss-sub" id="pplSub"></div>
+                <div id="pplBox"></div>
+            </details>
             <details class="ss-det" id="pwDet">
                 <summary>🔑 Password della lista</summary>
                 <div class="ss-sub">Serve a chi entra nella lista da un altro dispositivo, insieme al link.</div>
@@ -3572,7 +3625,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.30.2';
+        const APP_VERSION = '1.31.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -3916,6 +3969,7 @@
 
                 localStorage.removeItem('localOnly'); localStorage.setItem('modeSet', '1');
                 localStorage.setItem('lPw', pin);
+                if (kicked) { location.reload(); return; }      // rientro dopo una rimozione: si riparte puliti
                 $('AS').style.display = 'none';
                 $('hT').textContent = name;
                 listenFirebase();
@@ -5242,9 +5296,72 @@
             } catch (e) { }
         }
 
+        // === Persone nella lista ===========================================
+        let listUsers = {};       // users della lista: { uid: { name, seen, shop } }
+        let wasMember = false, kicked = false;
+
+        function listPeople() {
+            const me = myUid();
+            return Object.entries(listUsers).filter(([, u]) => u && u.name)
+                .map(([uid, u]) => ({ uid, name: u.name, me: uid === me, owner: uid === ownerUid }))
+                .sort((a, b) => (b.owner - a.owner) || (b.me - a.me) || a.name.localeCompare(b.name));
+        }
+
+        function renderPeople() {
+            const det = $('pplDet'); if (!det) return;
+            const online = !!(db && listId);
+            det.style.display = online ? '' : 'none';
+            if (!online) return;
+            const ppl = listPeople(), can = canManage();
+            $('pplN').textContent = '(' + ppl.length + ')';
+            $('pplSub').textContent = can ? (ppl.length > 1 ? 'Puoi togliere una persona dalla lista o passarle la proprietà.' : 'Per ora ci sei solo tu: invita qualcuno con Condividi 📤.')
+                : 'Chi usa questa lista insieme a te.';
+            $('pplBox').innerHTML = ppl.map(u => '<div class="ppl-row"><div class="ppl-name"><b>' + escapeHtml(u.name) + '</b>'
+                + (u.owner ? '<span class="ppl-tag own">👑 proprietario</span>' : '') + (u.me ? '<span class="ppl-tag">tu</span>' : '') + '</div>'
+                + (can && !u.me ? '<div class="ppl-act"><button class="fed-btn" onclick="giveOwnership(\'' + u.uid + '\')">👑 Passa la proprietà</button>'
+                    + '<button class="fed-btn ppl-del" onclick="removePerson(\'' + u.uid + '\')">Rimuovi</button></div>' : '')
+                + '</div>').join('');
+        }
+
+        async function removePerson(uid) {
+            if (!ownerOnly()) return;
+            const u = listUsers[uid]; if (!u || uid === myUid()) return;
+            if (!await askConfirm(u.name + ' non vedrà più la lista su quel dispositivo.\nConosce però la password: per impedirle di rientrare cambiala subito dopo (🔑 Password della lista).', { title: 'Togliere ' + u.name + ' dalla lista?', ok: 'Rimuovi', danger: true })) return;
+            try { await db.ref('lists/' + listId + '/users/' + uid).remove(); toast('👋 ' + u.name + ' non è più nella lista'); }
+            catch (e) { toast('❌ Non ci sono riuscito: ' + (e && e.message || e)); }
+        }
+
+        async function giveOwnership(uid) {
+            if (!ownerOnly()) return;
+            const u = listUsers[uid]; if (!u || uid === myUid()) return;
+            if (!await askConfirm('Da quel momento sarà ' + u.name + ' a decidere le impostazioni della lista, i negozi e la password. Tu resti nella lista come utilizzatore.', { title: 'Passare la proprietà a ' + u.name + '?', ok: 'Passa la proprietà' })) return;
+            try {
+                await db.ref('lists/' + listId + '/users/' + uid + '/seen').set(Date.now());     // così nessun altro può prenderne il posto
+                localStorage.removeItem('ownerOf');
+                await db.ref('lists/' + listId + '/meta/createdBy').set(uid);
+                toast('👑 Ora il proprietario è ' + u.name);
+            } catch (e) { toast('❌ Non ci sono riuscito: ' + (e && e.message || e)); }
+        }
+
+        // Il proprietario mi ha tolto dalla lista: si torna alla schermata d'ingresso
+        function removedFromList() {
+            kicked = true;
+            ['uN', 'lPw', 'ownerOf'].forEach(k => localStorage.removeItem(k));
+            if (shop.on) { shop.on = false; saveShop(); }
+            document.querySelectorAll('.mo.active').forEach(m => m.classList.remove('active'));
+            if (settingsOpen()) hideSettings();
+            if (!getHashListId() && listId) window.history.replaceState(null, '', location.pathname + '#list=' + listId);
+            showAuth();
+            $('aE').textContent = 'Il proprietario ti ha tolto da questa lista. Per rientrare ti serve la password attuale.';
+        }
+
         function listenPresence() {
             db.ref('lists/' + listId + '/users').on('value', snap => {
                 const me = myUid(), all = snap.val() || {}, now = Date.now();
+                listUsers = all;
+                if (me && all[me] && all[me].name) wasMember = true;
+                else if (wasMember) { wasMember = false; removedFromList(); }
+                renderPeople();
                 shoppers = Object.entries(all)
                     .filter(([uid, u]) => uid !== me && u && u.shop && u.shop.on && now - (u.shop.ts || 0) < PRESENCE_MAX_MS)
                     .map(([uid, u]) => ({ name: u.name || 'Qualcuno', done: u.shop.done || 0, last: u.shop.last || '', ts: u.shop.ts || 0 }));
@@ -5925,6 +6042,7 @@
                     : '🔒 Queste impostazioni le decide ' + (ownerName || 'il proprietario della lista') + ': qui vedi cosa è attivo.';
             });
             if ($('ownClaim')) $('ownClaim').style.display = canClaim() ? '' : 'none';
+            renderPeople();
         }
 
         // === Password della lista ==========================================
@@ -8109,7 +8227,7 @@
                 firebase.auth().signInAnonymously().then(() => {
                     const uid = firebase.auth().currentUser.uid;
                     db.ref('lists/' + listId + '/users/' + uid).once('value').then(snap => {
-                        if (snap.val()) {
+                        if (snap.val() && snap.val().name) {      // senza nome non è (più) una persona della lista
                             $('hT').textContent = snap.val().name || 'Spesa';
                             listenFirebase();
                         } else {
