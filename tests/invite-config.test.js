@@ -28,7 +28,7 @@ const OTHER = { apiKey: 'AIzaOther999', databaseURL: 'https://altra-default-rtdb
   await p.goto(origin.replace(/:\d+$/, ':' + new URL(p.url()).port) + '/index.html#list=Labc123&cfg=' + enc); await p.reload(); await p.waitForTimeout(900);
   const n1 = await p.evaluate(() => ({ conf: localStorage.getItem('fbConf'), hash: location.hash, auth: AS.style.display, title: aT.textContent, native: 0 }));
   ok('dispositivo nuovo: configurazione dell\'invito salvata senza domande', n1.conf && JSON.parse(n1.conf).databaseURL === CFG.databaseURL, n1.conf && n1.conf.slice(0, 40));
-  ok('link ripulito e schermata "Accedi" pronta', n1.hash === '#list=Labc123' && n1.auth === 'flex' && n1.title === 'Accedi', n1);
+  ok('link ripulito e schermata "Accedi" pronta', n1.hash === '#list=Labc123' && n1.auth === 'flex' && n1.title === 'Entra nella lista', n1);
   ok('la lista letta dal link è quella giusta anche con il parametro in più', await p.evaluate(() => getHashListId() === 'Labc123'));
   await done();
 
@@ -62,7 +62,7 @@ const OTHER = { apiKey: 'AIzaOther999', databaseURL: 'https://altra-default-rtdb
   ({ p, ok, done } = await open({ fresh: true }));
   await p.fill('#aN', 'Anna'); await p.fill('#aP', 'segreta'); await p.tap('#aB'); await p.waitForTimeout(500);
   await p.evaluate(() => { endOnboarding(); localStorage.removeItem('uN'); }); await p.reload(); await p.waitForTimeout(600);
-  ok('rientro in una lista locale: viene chiesta la password', await p.evaluate(() => AS.style.display === 'flex' && aT.textContent === 'Accedi'));
+  ok('rientro in una lista locale: viene chiesta la password', await p.evaluate(() => AS.style.display === 'flex' && aT.textContent === 'Rientra nella tua lista'));
   await p.fill('#aN', 'Anna'); await p.fill('#aP', 'sbagliata'); await p.tap('#aB'); await p.waitForTimeout(400);
   ok('password sbagliata: rifiutata', await p.evaluate(() => AS.style.display === 'flex' && aE.textContent === 'Password errata' && !localStorage.getItem('uN')));
   await p.fill('#aP', 'segreta'); await p.tap('#aB'); await p.waitForTimeout(500);

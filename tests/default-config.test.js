@@ -32,7 +32,7 @@ const { open, answer } = require('./lib');
   ok('"Porta questa lista online": spiega cosa succede', await p.evaluate(() => dlgX.textContent.includes('nome e password') && dlgOk.textContent === 'Porta online'));
   await answer(p, true); await p.waitForTimeout(900);
   const s1 = await p.evaluate(() => ({ auth: AS.style.display, title: aT.textContent, flag: localStorage.getItem('migrateLocal'), local: localStorage.getItem('localOnly'), data: Object.keys(JSON.parse(localStorage.getItem('lPr'))).length, lid: localStorage.getItem('lid') }));
-  ok('dopo la conferma: schermata "Crea Lista", dati locali conservati in attesa', s1.auth === 'flex' && s1.title === 'Crea Lista' && s1.flag === '1' && !s1.local && s1.data === 10 && !s1.lid, s1);
+  ok('dopo la conferma: schermata "Crea Lista", dati locali conservati in attesa', s1.auth === 'flex' && s1.title === 'Crea una lista nuova' && s1.flag === '1' && !s1.local && s1.data === 10 && !s1.lid, s1);
   // creazione online (Firebase simulato): i dati locali vengono caricati
   await p.evaluate(() => {
     window.__up = null;
