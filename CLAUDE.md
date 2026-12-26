@@ -14,6 +14,8 @@ Guida per Claude Code su questo repository.
 - Chi crea una lista online ne è il **proprietario** (`meta/createdBy`): le impostazioni della lista
   (`LIST_PREFS`, in `lists/{id}/settings`) e le azioni di gestione le decide lui (`canManage()`,
   `ownerOnly()`); gli altri le ereditano. Il controllo è solo nell'app, non nelle regole del database.
+- La piantina di un negozio si passa a un'altra lista con un link (`#plan=PL…`, copia in
+  `lists/PL…/plan`) o un file: vedi `buildPlan()` / `importPlan()`.
 - Hosting statico (GitHub Pages). Nessun backend.
 
 ## Convenzioni
