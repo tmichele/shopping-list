@@ -24,7 +24,9 @@ const mock = () => {
     window.firebase = { auth: () => ({ currentUser: { uid: me } }) };
     const m = window.__mk();
     window.__put('lists/demo/meta', { pinHash: 'x', createdBy: 'owner' });
-    window.__put('lists/demo/users', { owner: { name: 'Michele', seen: Date.now() }, guest: { name: 'Anna' }, kid: { name: 'Luca' }, ghost: { shop: { on: false } } });
+    const yest = new Date(); yest.setDate(yest.getDate() - 1); yest.setHours(9, 5, 0, 0);
+    window.__put('lists/demo/users', { owner: { name: 'Michele', seen: Date.now() }, guest: { name: 'Anna', mod: yest.getTime() }, kid: { name: 'Luca', mod: new Date(2025, 2, 7, 10, 0).getTime() }, ghost: { shop: { on: false } } });
+    lastModTouch = 0;
     localStorage.removeItem('ownerOf'); localStorage.removeItem('localOnly'); wasMember = false; kicked = false;
     db = m; listId = 'demo'; listenFirebase(); showSettings(); pplDet.open = true;
   }, me).then(() => p.waitForTimeout(300));
@@ -44,6 +46,17 @@ const mock = () => {
   await p.evaluate(() => { isConnected = true; updateConnectionBadge(); hideSettings(); cn.click(); }); await p.waitForTimeout(250);
   ok('toccando lo stato si apre Condividi', await p.evaluate(() => sM.classList.contains('active')));
   await p.evaluate(() => { closeModal('sM'); showSettings(); pplDet.open = true; }); await p.waitForTimeout(200);
+  // ultima modifica di ciascuno
+  const mods = await p.evaluate(() => Object.fromEntries([...document.querySelectorAll('#pplBox .ppl-row')].map(r => [r.querySelector('b').textContent, r.querySelector('.ppl-mod').textContent])));
+  ok('per ogni persona la data dell\'ultima modifica: ieri con l\'ora, date vecchie con giorno, mese e anno', mods.Anna === 'Ultima modifica: ieri alle 9:05' && mods.Luca === 'Ultima modifica: 7 mar 2025', mods);
+  ok('chi non ha ancora modificato nulla: "Nessuna modifica registrata"', mods.Michele === 'Nessuna modifica registrata', mods);
+  await p.evaluate(() => { thresholdsEnabled = true; checkAllThresholds(); }); await p.waitForTimeout(150);
+  ok('ciò che l\'app fa da sola (riordino automatico) non conta come modifica', await p.evaluate(() => !window.__get('lists/demo/users/owner/mod')));
+  await p.evaluate(() => { addToCart('p3'); }); await p.waitForTimeout(250);
+  const m2 = await p.evaluate(() => ({ ts: window.__get('lists/demo/users/owner/mod'), row: [...document.querySelectorAll('#pplBox .ppl-row')].find(r => r.textContent.includes('Michele')).querySelector('.ppl-mod').textContent }));
+  ok('una mia modifica alla Lista aggiorna subito la mia riga: "oggi alle …"', Date.now() - m2.ts < 5000 && /^Ultima modifica: oggi alle \d{1,2}:\d{2}$/.test(m2.row), m2);
+  await p.evaluate(() => { window.__w = 0; const o = db.ref; db.ref = path => { const r = o(path); if (path.endsWith('/mod')) { const s = r.set; r.set = v => { window.__w++; return s(v); }; } return r; }; addToCart('p4'); addToCart('p5'); removeFromCart('p4'); }); await p.waitForTimeout(150);
+  ok('modifiche ravvicinate non riscrivono la data ogni volta', await p.evaluate(() => window.__w === 0));
   ok('i pulsanti stanno nello schermo', await p.evaluate(() => [...document.querySelectorAll('#pplBox button')].every(b => { const q = b.getBoundingClientRect(); return q.right <= innerWidth && q.height >= 44; })));
   await p.evaluate(() => { removePerson('kid'); }); await answer(p, false); await p.waitForTimeout(150);
   ok('rimozione annullata: Luca resta', await p.evaluate(() => !!window.__get('lists/demo/users/kid')));
