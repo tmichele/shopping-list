@@ -1336,6 +1336,15 @@
             margin-top: 4px
         }
 
+        .f-cold {
+            margin: 2px 0 12px
+        }
+
+        .f-cold input {
+            width: 22px;
+            height: 22px
+        }
+
         /* Condividi */
         .sh-row {
             display: flex;
@@ -3504,6 +3513,8 @@
             </div>
             <div class="fg"><label for="fC">Categoria</label><input type="text" id="fC" list="dL"
                     placeholder="Scegli o scrivi"><datalist id="dL"></datalist></div>
+            <label class="adv-row f-cold"><input type="checkbox" id="fFr" onchange="this.dataset.touched='1'"><span><b>❄️ Va tenuto al freddo</b>
+                    Nel percorso si prende per ultimo. Segue la corsia, se è tra quelle al freddo</span></label>
             <details class="f-more" id="fMore">
                 <summary>Altri dettagli <span id="fMoreH"></span></summary>
                 <div class="fg"><label for="fP">Prezzo €</label><input type="number" id="fP" step="0.10" inputmode="decimal" placeholder="2.50"></div>
@@ -3590,6 +3601,11 @@
                     <input type="number" id="aColsI" class="si mig-in" min="1" max="30" placeholder="2">
                     <button class="sb mig-btn" data-own onclick="saveAisleCols()">Salva</button>
                 </div>
+            </div>
+            <label class="ss-sub" for="coldI">❄️ Corsie e zone al freddo (frigo, surgelati): nel percorso si prendono per ultime</label>
+            <div class="mig-row">
+                <input type="text" id="coldI" class="si" placeholder="es. BF, SU, 12" autocomplete="off" autocapitalize="characters" style="flex:1" onkeydown="if(event.key==='Enter')saveColdAisles()">
+                <button class="sb mig-btn" data-own onclick="saveColdAisles()">Salva</button>
             </div>
             <div class="ss-sub" id="aColsFree" style="display:none">Disposizione libera attiva: l'ordine della Lista segue il percorso sulla piantina.</div>
             <label class="ss-sub" data-own>Migrazione corsie: sposta tutti i prodotti da una corsia a un'altra</label>
@@ -3777,7 +3793,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.36.0';
+        const APP_VERSION = '1.37.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -4152,7 +4168,7 @@
         // lists/{lista}/layouts/{negozio} con la data dell'ultima modifica:
         // vince la più recente. Chi riceve una piantina più nuova la applica
         // subito; chi ne ha una più nuova di quella online la pubblica.
-        const LAYOUT_KEYS = ['aCols', 'aLayout', 'aFree', 'aMode'];
+        const LAYOUT_KEYS = ['aCols', 'aLayout', 'aFree', 'aMode', 'aCold'];
         const lk = (key, sid) => sid === MAIN_STORE ? key : key + '@' + sid;
         const layoutTs = sid => parseInt(localStorage.getItem(lk('aTs', sid))) || 0;
 
@@ -4162,6 +4178,7 @@
                 grid: localStorage.getItem(lk('aLayout', sid)) || '',     // JSON come testo: Firebase non conserva i buchi degli array
                 free: localStorage.getItem(lk('aFree', sid)) || '',
                 mode: localStorage.getItem(lk('aMode', sid)) === 'free' ? 'free' : 'grid',
+                cold: localStorage.getItem(lk('aCold', sid)) || '',       // corsie e zone al freddo ('' = quelle di default)
                 ts: layoutTs(sid)
             };
         }
@@ -4172,6 +4189,7 @@
             put('aLayout', typeof L.grid === 'string' ? L.grid : '');
             put('aFree', typeof L.free === 'string' ? L.free : '');
             put('aMode', L.mode === 'free' ? 'free' : 'grid');
+            put('aCold', typeof L.cold === 'string' ? L.cold : '');
             localStorage.setItem(lk('aTs', sid), String(L.ts || 0));
         }
 
@@ -4208,7 +4226,7 @@
                     aisleCols = parseInt(localStorage.getItem(sk('aCols'))) || 2;
                     loadAisleLayout();
                     clearFreeTourPin();
-                    if ($('sS').style.display === 'block') { $('aColsI').value = aisleCols; applySettingsVisibility(); }
+                    if ($('sS').style.display === 'block') { $('aColsI').value = aisleCols; $('coldI').value = coldListText(); applySettingsVisibility(); }
                     if ($('aisleM').classList.contains('active') && !aisleEditing && !freeEditing) renderAisleMap();
                     render();
                     toast('🗺️ Piantina aggiornata da un altro dispositivo');
@@ -4251,7 +4269,7 @@
             const id = 's' + Date.now().toString(36);
             // Il nuovo negozio parte dalla piantina di quello attivo: poi si modifica
             const copy = {};
-            ['aCols', 'aLayout', 'aFree', 'aMode'].forEach(k => { copy[k] = localStorage.getItem(sk(k)); });
+            ['aCols', 'aLayout', 'aFree', 'aMode', 'aCold'].forEach(k => { copy[k] = localStorage.getItem(sk(k)); });
             stores[id] = { name };
             saveStoresLocal();
             if (db && listId) db.ref('lists/' + listId + '/stores/' + id).set({ name });
@@ -4285,7 +4303,7 @@
             });
             delete stores[id];
             saveStoresLocal();
-            ['aCols', 'aLayout', 'aFree', 'aMode', 'aTs'].forEach(k => localStorage.removeItem(k + '@' + id));
+            ['aCols', 'aLayout', 'aFree', 'aMode', 'aCold', 'aTs'].forEach(k => localStorage.removeItem(k + '@' + id));
             if (db && listId) { db.ref('lists/' + listId + '/layouts/' + id).remove(); db.ref('lists/' + listId + '/stores/' + id).remove(); }
             else saveLocal();
             renderStoreUI();
@@ -4298,6 +4316,7 @@
             if (!sel) return;
             sel.innerHTML = storeIds().map(id => '<option value="' + id + '"' + (id === curStore ? ' selected' : '') + '>' + escapeHtml(storeName(id)) + '</option>').join('');
             $('storeDel').style.display = curStore === MAIN_STORE ? 'none' : '';
+            if ($('coldI') && document.activeElement !== $('coldI')) $('coldI').value = coldListText();      // ogni negozio ha il suo elenco
         }
 
         // Scelta del negozio dalla Lista (compare solo se ce n'è più di uno)
@@ -4356,11 +4375,11 @@
         // spese reali, negozi) e le impostazioni di questo dispositivo (piantine,
         // funzioni attive, aspetto). Password e configurazione Firebase restano fuori.
         const BACKUP_PREFS = ['advFeat', 'consEst', 'listPhotos', 'mapTab', 'maxSince', 'pantryTab', 'quickAisle', 'remind', 'scheme', 'suggestTab', 'thEnabled', 'txt', 'curStore', 'hand'];
-        const isLayoutKey = k => /^(aCols|aLayout|aFree|aMode)(@.+)?$/.test(k);
+        const isLayoutKey = k => /^(aCols|aLayout|aFree|aMode|aCold)(@.+)?$/.test(k);
 
         function buildBackup() {
             const prods = {};
-            products.forEach(x => { prods[x.id] = { n: x.n, c: x.c, pr: x.pr, no: x.no || '', ph: x.ph || '', th: x.th || 0, ...posData(x) }; });
+            products.forEach(x => { prods[x.id] = { n: x.n, c: x.c, pr: x.pr, no: x.no || '', ph: x.ph || '', th: x.th || 0, ...(x.fr != null ? { fr: x.fr } : {}), ...posData(x) }; });
             const device = {};
             for (let i = 0; i < localStorage.length; i++) {
                 const k = localStorage.key(i);
@@ -4505,7 +4524,7 @@
             if (!(await askConfirm((alone ? 'Sei il proprietario: se esci, gli altri non potranno cambiare le impostazioni finché qualcuno non ne prende il posto. Meglio passare prima la proprietà (👥 Persone nella lista).\n\n' : '') + 'Uscire da questa lista su questo dispositivo?' + (db && listId ? ' I dati restano online: per rientrare servono il link e la password.' : ' In modalità locale catalogo, lista e dispensa di questo dispositivo vengono cancellati: fai prima un backup se ti servono.'), { title: '🚪 Esci', ok: 'Esci', danger: true }))) return;
             ['lid', 'uN', 'lP', 'lPw', 'lName', 'lPr', 'lCa', 'lPa', 'lAc', 'fbConf', 'stores', 'curStore', 'localOnly', 'migrateLocal'].forEach(k => localStorage.removeItem(k));
             // via anche le piantine: appartengono alla lista da cui si esce, non devono finire nella prossima
-            Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k) || k === 'fTour' || k === 'shop').forEach(k => localStorage.removeItem(k));
+            Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aCold|aTs)(@.+)?$/.test(k) || k === 'fTour' || k === 'shop').forEach(k => localStorage.removeItem(k));
             location.hash = '';
             location.reload();
         }
@@ -4616,7 +4635,7 @@
 
         function saveLocal() {
             const p = {};
-            products.forEach(x => { p[x.id] = { n: x.n, c: x.c, pr: x.pr, no: x.no, ph: x.ph || '', th: x.th, ...posData(x) } });
+            products.forEach(x => { p[x.id] = { n: x.n, c: x.c, pr: x.pr, no: x.no, ph: x.ph || '', th: x.th, ...(x.fr != null ? { fr: x.fr } : {}), ...posData(x) } });
             localStorage.setItem('lPr', JSON.stringify(p));
             localStorage.setItem('lCa', JSON.stringify(cart));
             localStorage.setItem('lPa', JSON.stringify(pantry));
@@ -5095,6 +5114,10 @@
                 ['fN', 'fA', 'fP', 'fC', 'fO', 'fSe', 'fTh'].forEach(x => $(x).value = '');
                 if (currentCategory !== 'Tutti') $('fC').value = currentCategory;
             }
+            // freddo: la scelta salvata, oppure quella dedotta (e si aggiorna mentre si compila)
+            const fr = $('fFr'), pe = isEdit ? products.find(x => x.id === id) : null;
+            fr.dataset.touched = pe && pe.fr != null ? '1' : '';
+            fr.checked = pe ? isCold(pe) : false;
             updatePhotoPreview();
             // "Altri dettagli": chiusi per un prodotto nuovo, aperti se c'è già qualcosa
             // dentro; il titolo dice cosa contengono.
@@ -5122,7 +5145,9 @@
             const prev = id ? products.find(x => x.id === id) : null;
             const pos = { a0: prev ? prev.a0 : aisle, se0: prev ? prev.se0 : sector, st: prev && prev.st ? { ...prev.st } : undefined };
             setPos(pos, aisle, sector);
-            const data = { n: name, c: category, pr: price, no: notes, ph: formPhoto || '', th: threshold, ...posData(pos) };
+            // freddo: si salva solo una scelta esplicita; altrimenti resta dedotto
+            const fr = $('fFr').dataset.touched === '1' ? ($('fFr').checked ? 1 : 0) : null;
+            const data = { n: name, c: category, pr: price, no: notes, ph: formPhoto || '', th: threshold, ...(fr != null ? { fr } : {}), ...posData(pos) };
 
             if (db && listId) {
                 touchMod();
@@ -5325,7 +5350,13 @@
             rebuildAisleRank();
         }
 
+        // Piantina a griglia (senza percorso calcolato): le corsie segnate "al freddo"
+        // vanno dopo le altre, subito prima dei banchi, mantenendo il loro ordine.
         function aisleOrder(aisle) {
+            const v = aisleOrderBase(aisle);
+            return !freeModeActive() && v >= 0 && v < 9000 && coldList().has(coldCode(aisle)) ? 9000 + v / 10 : v;
+        }
+        function aisleOrderBase(aisle) {
             // Modalità libera con un percorso calcolato: la Lista segue l'ordine
             // ottimizzato delle tappe (incluse le zone BF/BP quando hanno pezzi).
             if (freeModeActive()) {
@@ -5369,6 +5400,37 @@
             SU: ['❄️', 'Surgelati', '#1565C0']
         };
         function isZoneCode(a) { return /^[A-Za-z]/.test(String(a == null ? '' : a)); }
+        // Prodotti da tenere al freddo (frigo o surgelati): nel giro si prendono per
+        // ultimi. Vale la scelta fatta nella scheda prodotto (fr: 1 sì, 0 no);
+        // altrimenti conta la corsia o zona in cui sta: l'elenco di quelle "al freddo"
+        // è un'impostazione del negozio (Impostazioni → Negozio), che viaggia con
+        // la piantina. Senza elenco valgono i banchi refrigerati più comuni.
+        const COLD_DEFAULT = ['BF', 'BP', 'GA', 'MA', 'SU'];
+        const coldCode = a => { const t = String(a == null ? '' : a).trim().toUpperCase().replace(/[^0-9A-Z]/g, ''); if (!t) return ''; return /^[A-Z]/.test(t) ? t : String(parseInt(t)); };
+        let coldCache = { raw: undefined, sid: '', set: null };
+        function coldList() {
+            const raw = localStorage.getItem(sk('aCold'));
+            if (coldCache.raw !== raw || coldCache.sid !== curStore) {
+                let arr = null;
+                try { arr = raw ? JSON.parse(raw) : null; } catch (e) { }
+                coldCache = { raw, sid: curStore, set: new Set((Array.isArray(arr) ? arr : COLD_DEFAULT).map(coldCode).filter(x => x && x !== 'NaN')) };
+            }
+            return coldCache.set;
+        }
+        function coldListText() { return [...coldList()].sort((x, y) => (/^\d/.test(x) ? 1 : 0) - (/^\d/.test(y) ? 1 : 0) || (parseInt(x) - parseInt(y)) || x.localeCompare(y)).join(', '); }
+        function guessCold(p) { const k = coldCode(typeof effectiveAisle === 'function' && p.id ? effectiveAisle(p) : p.a); return !!k && coldList().has(k); }
+        function isCold(p) { return !!p && (p.fr === 1 || p.fr === 0 ? p.fr === 1 : guessCold(p)); }
+
+        function saveColdAisles() {
+            if (!ownerOnly()) { $('coldI').value = coldListText(); return; }
+            const arr = [...new Set($('coldI').value.split(/[\s,;]+/).map(coldCode).filter(x => x && x !== 'NaN'))];
+            localStorage.setItem(sk('aCold'), JSON.stringify(arr));
+            $('coldI').blur(); $('coldI').value = coldListText();
+            layoutChanged();
+            if (!shop.on) clearFreeTourPin();      // il giro si ripianifica con il nuovo elenco
+            render();
+            toast(arr.length ? '❄️ Al freddo: ' + coldListText() : '❄️ Nessuna corsia segnata al freddo');
+        }
         function zoneIcon(a) { return ZONES[a] ? ZONES[a][0] : '🏷️'; }
         function zoneName(a) { return ZONES[a] ? ZONES[a][1] : 'Zona ' + a; }
         function zoneColor(a) { return ZONES[a] ? ZONES[a][2] : '#5D4037'; }
@@ -5518,7 +5580,7 @@
                         + (ph ? '<img class="li-ph" src="' + ph + '" alt="">' : '')
                         + '<div class="lin">'
                         + '<div class="lnm">' + escapeHtml(item.n) + '</div>'
-                        + '<div class="ld">' + escapeHtml(item.c) + (sec ? ' · 📍 ' + sec : '') + (item.no ? ' · ' + escapeHtml(item.no) : '') + cartOrigin(item.id) + '</div>'
+                        + '<div class="ld">' + escapeHtml(item.c) + (sec ? ' · 📍 ' + sec : '') + (item.no ? ' · ' + escapeHtml(item.no) : '') + (isCold(item) ? ' · <span title="Da tenere al freddo" aria-label="freddo">❄️</span>' : '') + cartOrigin(item.id) + '</div>'
                         + (item._dup ? '<div class="ld gs-n">❓ Corsia dedotta (' + escapeHtml(item._g.why) + ')</div>'
                             : item._g ? '<div class="ld gs-n">💡 Forse in ' + aisleLabel(item._g.a).replace(/^\S+ /, '') + ': lo trovi anche lì in Lista</div>' : '')
                         + (pantryTab && pantryQty > 0 ? '<div class="ld"><span class="ab dp">🏠 ' + pantryQty + ' in dispensa</span></div>' : '')
@@ -6258,6 +6320,12 @@
         }
         const tabScroll = {};
 
+        // Scheda prodotto: finché non lo si tocca, "al freddo" segue ciò che si scrive
+        $('fA').addEventListener('input', () => {
+            const fr = $('fFr');
+            if (fr.dataset.touched !== '1') fr.checked = guessCold({ a: $('fA').value });
+        });
+
         // === Ricerca ===
         $('sI').addEventListener('input', e => {
             searchQuery = e.target.value;
@@ -6391,7 +6459,7 @@
             const online = !!(db && listId), can = canManage();
             document.body.classList.toggle('not-owner', !can);
             Object.values(LIST_PREFS).forEach(d => { const el = $(d.box); if (el) el.disabled = !can; });
-            ['aColsI', 'lnI'].forEach(id => { if ($(id)) $(id).disabled = !can; });
+            ['aColsI', 'lnI', 'coldI'].forEach(id => { if ($(id)) $(id).disabled = !can; });
             if ($('aisleBtn')) $('aisleBtn').textContent = can ? '🗺️ Disposizione delle corsie' : '🗺️ Vedi la disposizione delle corsie';
             document.querySelectorAll('.own-note').forEach((el, i) => {
                 el.style.display = online && (can || i === 0) ? '' : 'none';      // all'utilizzatore basta dirlo una volta
@@ -6416,7 +6484,7 @@
             const L = layoutFromLocal(curStore), pos = {};
             products.forEach(x => { const k = planKey(x.n); if (k && x.a) pos[k] = { a: String(x.a), se: x.se || '' }; });
             return { app: 'lista-spesa', kind: 'plan', v: 1, name: curStore === MAIN_STORE ? (listName || storeName(curStore)) : storeName(curStore), by: localStorage.getItem('uN') || '', ts: Date.now(),
-                layout: { cols: L.cols, grid: L.grid, free: L.free, mode: L.mode }, pos };
+                layout: { cols: L.cols, grid: L.grid, free: L.free, mode: L.mode, cold: L.cold }, pos };
         }
 
         function planProblem(pl) {
@@ -6501,7 +6569,7 @@
                 + '\n\nCome nuovo negozio non tocca nulla di ciò che hai già.',
                 { title: '📥 Importare questa piantina?', ok: '➕ Aggiungi come nuovo negozio', alt: 'Sostituisci «' + storeName(curStore) + '»' });
             if (!ans) return false;
-            const layout = { cols: pl.layout.cols, grid: pl.layout.grid, free: pl.layout.free, mode: pl.layout.mode, ts: Date.now() };
+            const layout = { cols: pl.layout.cols, grid: pl.layout.grid, free: pl.layout.free, mode: pl.layout.mode, cold: pl.layout.cold, ts: Date.now() };
             let sid = curStore;
             if (ans !== 'alt') {
                 sid = 's' + Date.now().toString(36);
@@ -7378,6 +7446,7 @@
             $('remI').checked = remindOn;
             $('paI').checked = pantryTab;
             $('lnI').value = listName;
+            $('coldI').value = coldListText();
             pwShown.pwBoxSet = false;
             renderPwBox('pwBoxSet');
             applyOwnership();
@@ -7735,7 +7804,7 @@
                 .forEach((z, i) => shapes.push({ n: z, x: 6 + i * 50, y: 2, w: 44, h: 16 }));
             const placed = new Set(shapes.map(sh => String(sh.n)));
             const stops = [];
-            Object.keys(lc.secs).filter(k => placed.has(k)).forEach(k => ['I', 'C', 'F'].forEach(se => { if (lc.secs[k][se]) stops.push({ key: k, se }); }));
+            Object.keys(lc.secs).filter(k => placed.has(k)).forEach(k => ['I', 'C', 'F'].forEach(se => { if (lc.secs[k][se]) stops.push(lc.cold[k] && lc.cold[k][se] ? { key: k, se, cold: true } : { key: k, se }); }));
             stops.sort((a, b) => (aisleOrder(a.key) - aisleOrder(b.key)) || (sectorOrder({ a: a.key, se: a.se }) - sectorOrder({ a: b.key, se: b.se })));
             const at = shop.on && shop.at ? shop.at : null;
             const route = stops.length ? computeFreeRoute(stops, stops.map(st => st.key + '|' + st.se), shapes, at) : null;
@@ -8127,6 +8196,11 @@
         // "Di poco diversi": quanta strada in più si accetta, rispetto al giro più
         // corto trovato, in cambio di un percorso con meno svolte.
         let ROUTE_SLACK = 0.05;
+        // Prodotti freddi: ogni passo fatto con un prodotto freddo nel carrello pesa
+        // come ROUTE_COLD_W passi in più. Così le tappe fredde scivolano verso la
+        // fine del giro, o almeno sul tratto di ritorno, senza allungare la strada
+        // oltre ROUTE_COLD_SLACK rispetto al giro più corto.
+        let ROUTE_COLD_W = 0.5, ROUTE_COLD_SLACK = 0.25;
         function freeField(world, sources) {
             const n = FREE_GW * FREE_GH, blocked = world.blocked, weight = world.weight;
             const cost = new Float64Array(n * 4).fill(Infinity);
@@ -8377,6 +8451,17 @@
             };
 
             const steps = t => { let sum = 0; for (let i = 0; i < t.length; i++) sum += L[t[i]][t[(i + 1) % t.length]].n; return sum; };
+            // Passi fatti con il freddo nel carrello: per ogni tappa fredda, la strada
+            // che resta da lì fino all'uscita.
+            const isColdNode = stops.map(st => !!st.cold), hasCold = isColdNode.some(Boolean), anyCold = ROUTE_COLD_W > 0 && hasCold;
+            const exposure = t => {
+                if (!hasCold) return 0;
+                let rem = 0, sum = 0;
+                for (let i = t.length - 1; i >= 1; i--) { rem += L[t[i]][t[(i + 1) % t.length]].n; if (isColdNode[t[i] - 1]) sum += rem; }
+                return sum;
+            };
+            // "Lunghezza" del giro tenendo conto del freddo: senza prodotti freddi coincide con i passi
+            const len = t => steps(t) + ROUTE_COLD_W * exposure(t);
             // Svolte e inversioni di un giro (lungo i tratti e alle tappe)
             const bends = t => {
                 let turns = 0, uturns = 0;
@@ -8415,7 +8500,7 @@
                 extra.forEach(i => {
                     const node = i + 1; let bi = tour.length, bc = Infinity;
                     for (let k = 1; k <= tour.length; k++) {
-                        const c = cost(tour.slice(0, k).concat([node], tour.slice(k)));
+                        const nt = tour.slice(0, k).concat([node], tour.slice(k)), c = cost(nt) + ROUTE_COLD_W * exposure(nt);
                         if (c < bc) { bc = c; bi = k; }
                     }
                     tour.splice(bi, 0, node);
@@ -8458,15 +8543,23 @@
                 // corto) vince quello con meno svolte e inversioni; a parità, il più corto.
                 const shortest = optimize(steps, nn);
                 const cands = [shortest];
+                const costC = t => cost(t) + ROUTE_COLD_W * exposure(t);
                 if (ROUTE_TURN_W > 0 || ROUTE_UTURN_W > 0) cands.push(optimize(cost, shortest), optimize(cost, nn));
-                const minSteps = Math.min(...cands.map(steps));
-                tour = cands.filter(t => steps(t) <= minSteps * (1 + ROUTE_SLACK) + 1e-9)
-                    .map(t => ({ t, b: bends(t), s: steps(t), g: straightness(t) }))
+                if (anyCold) {
+                    // punto di partenza "freddo in fondo": prima le altre tappe nell'ordine più corto, poi le fredde
+                    const coldLast = shortest.filter(x => x === 0 || !isColdNode[x - 1]).concat(shortest.filter(x => x !== 0 && isColdNode[x - 1]));
+                    cands.push(optimize(len, shortest), optimize(len, coldLast), optimize(costC, shortest), optimize(costC, coldLast), optimize(costC, nn));
+                }
+                const capSteps = Math.min(...cands.map(steps)) * (1 + (anyCold ? ROUTE_COLD_SLACK : ROUTE_SLACK)) + 1e-9;
+                const pool = cands.filter(t => steps(t) <= capSteps);
+                const minSteps = Math.min(...pool.map(len));      // con il freddo: la miglior "lunghezza" ammessa
+                tour = pool.filter(t => len(t) <= minSteps * (1 + ROUTE_SLACK) + 1e-9)
+                    .map(t => ({ t, b: bends(t), s: len(t), g: straightness(t) }))
                     .sort((x, y) => (x.b.turns + 2 * x.b.uturns) - (y.b.turns + 2 * y.b.uturns) || x.s - y.s || y.g - x.g)[0].t;
                 // Rifinitura: ultime mosse che migliorano nell'ordine svolte, passi,
                 // rettilinei — senza mai uscire dalla tolleranza sulla strada.
                 if (ROUTE_STRAIGHT && (ROUTE_TURN_W > 0 || ROUTE_UTURN_W > 0)) {
-                    const key = t => { const b = bends(t); return [b.turns + 2 * b.uturns, steps(t), -straightness(t)]; };
+                    const key = t => { const b = bends(t); return [b.turns + 2 * b.uturns, len(t), -straightness(t), steps(t)]; };
                     const lt = (x, y) => x[0] !== y[0] ? x[0] < y[0] : x[1] !== y[1] ? x[1] < y[1] : x[2] < y[2];
                     const maxSteps = minSteps * (1 + ROUTE_SLACK) + 1e-9;
                     let best = key(tour), improved = true, guard = 0;
@@ -8475,7 +8568,7 @@
                         for (let i = 1; i < tour.length - 1 && !improved; i++) {
                             for (let j = i + 1; j < tour.length; j++) {
                                 const nt = tour.slice(0, i).concat(tour.slice(i, j + 1).reverse(), tour.slice(j + 1)), k = key(nt);
-                                if (k[1] <= maxSteps && lt(k, best)) { tour = nt; best = k; improved = true; break; }
+                                if (k[1] <= maxSteps && k[3] <= capSteps && lt(k, best)) { tour = nt; best = k; improved = true; break; }
                             }
                         }
                     }
@@ -8542,7 +8635,7 @@
                     p = [sh.x + sh.w / 2, sh.y + sh.h / 2];
                     polyPts.push(p);
                 }
-                order.push({ key: st.key, se: st.se, p });
+                order.push(st.cold ? { key: st.key, se: st.se, p, cold: true } : { key: st.key, se: st.se, p });
             });
             const back = legs[legs.length - 1];
             const returnPts = back ? smooth(back.map(pt)) : null;
@@ -8552,7 +8645,7 @@
                 if (rank[st.key] == null) rank[st.key] = i;
                 (sectorRank[st.key] = sectorRank[st.key] || {})[st.se] = i;
             });
-            return { order, rank, sectorRank, polyPts, returnPts, turns, uturns, straight, dist: totalCells * FREE_CS, shelves: world.shelves, here: startCell !== ent ? pt(startCell) : null };
+            return { order, rank, sectorRank, polyPts, returnPts, turns, uturns, straight, coldSteps: exposure(tour), dist: totalCells * FREE_CS, shelves: world.shelves, here: startCell !== ent ? pt(startCell) : null };
         }
 
         // === Corsia dedotta per i prodotti senza corsia ====================
@@ -8598,7 +8691,7 @@
 
         // Pezzi della Lista per corsia/zona e per settore (I/C/F, default Centro)
         function freeListCounts() {
-            const counts = {}, secs = {}; let other = 0;
+            const counts = {}, secs = {}, cold = {}; let other = 0;
             Object.entries(cart).forEach(([id, d]) => {
                 const p = products.find(x => x.id === id); if (!p) return;
                 if (shop.on && shop.skip && shop.skip.indexOf(id) >= 0) return;   // "Non c'è": fuori dal giro
@@ -8607,8 +8700,9 @@
                 counts[key] = (counts[key] || 0) + q;
                 const se = stopSectorOf(p);
                 (secs[key] = secs[key] || {})[se] = (secs[key][se] || 0) + q;
+                if (isCold(p)) (cold[key] = cold[key] || {})[se] = true;
             });
-            return { counts, secs, other };
+            return { counts, secs, other, cold };
         }
 
         // Percorso in cache: si ricalcola solo se cambiano le tappe o la disposizione.
@@ -8628,11 +8722,11 @@
         function getFreeRoute() {
             if (!freeModeActive()) return null;
             const placed = new Set(aisleFreeLayout.shapes.map(s => String(s.n)));
-            const secs = freeListCounts().secs;
+            const lc0 = freeListCounts(), secs = lc0.secs;
             const stops = [];
             Object.keys(secs).sort().forEach(k => {
                 if (!placed.has(k)) return;
-                ['I', 'C', 'F'].forEach(se => { if (secs[k][se]) stops.push({ key: k, se }); });
+                ['I', 'C', 'F'].forEach(se => { if (secs[k][se]) stops.push(lc0.cold[k] && lc0.cold[k][se] ? { key: k, se, cold: true } : { key: k, se }); });
             });
             const shapesSig = 'v2' + FREE_W + 'x' + FREE_H + JSON.stringify(aisleFreeLayout.shapes);   // v2 = corsie percorribili
             if (!stops.length) { clearFreeTourPin(); return null; }
@@ -8790,7 +8884,7 @@
             const offMap = Object.keys(counts).filter(k => !r || r.rank[k] == null);
             let h = '<div class="stcard"><h3>🗺️ Mappa del negozio</h3>'
                 + '<div class="sug-sub">' + (r
-                    ? pieces + (pieces === 1 ? ' pezzo' : ' pezzi') + ' in ' + r.order.length + (r.order.length === 1 ? ' tappa' : ' tappe') + ' · circa ' + meters + ' m ' + (r.here ? 'ancora da fare' : 'andata e ritorno · ' + (r.turns + r.uturns) + ' svolte') + '.'
+                    ? pieces + (pieces === 1 ? ' pezzo' : ' pezzi') + ' in ' + r.order.length + (r.order.length === 1 ? ' tappa' : ' tappe') + ' · circa ' + meters + ' m ' + (r.here ? 'ancora da fare' : 'andata e ritorno · ' + (r.turns + r.uturns) + ' svolte') + '.' + (r.order.some(o => o.cold) ? ' ❄️ Freddo verso la fine.' : '')
                     : 'Nessun percorso: la Lista non ha prodotti posizionati sulla piantina.') + '</div>'
                 + '<div class="map-wrap' + (mapZoom ? ' z' : '') + '" id="mapWrap" ondblclick="mapToggleZoom()">' + freeSvg({ shapes: o.shapes, route: r, sel: r && mapSel != null && mapSel < r.order.length ? mapSel : null }) + '</div>'
                 + '<button class="map-zoom" onclick="mapToggleZoom()" aria-pressed="' + (mapZoom ? 'true' : 'false') + '">' + (mapZoom ? '🔍 Riduci la piantina' : '🔍 Ingrandisci la piantina') + '</button>'
@@ -8802,7 +8896,7 @@
                         .filter(x => x.p && stopKeyOf(x.p) === st.key && stopSectorOf(x.p) === st.se);
                     const isZone = isZoneCode(st.key);
                     return '<div class="map-step' + (i === 0 ? ' nx' : '') + (mapSel === i ? ' sel' : '') + '" role="button" tabindex="0" onclick="mapSelect(' + i + ')" onkeydown="if(event.key===\'Enter\')mapSelect(' + i + ')"><b>' + (i + 1) + '</b><div><div class="ms-t">' + aisleLabel(st.key)
-                        + (isZone ? '' : ' · ' + sectorLabel(st.se)) + (i === 0 ? ' <em>prossima</em>' : '') + '</div>'
+                        + (isZone ? '' : ' · ' + sectorLabel(st.se)) + (st.cold ? ' <span title="Prodotti da tenere al freddo" aria-label="freddo">❄️</span>' : '') + (i === 0 ? ' <em>prossima</em>' : '') + '</div>'
                         + items.map(x => '<div class="ms-item" data-id="' + x.p.id + '">'
                             + '<button class="ms-take" onclick="event.stopPropagation();mapTake(\'' + x.p.id + '\',this)" aria-label="Segna ' + escapeHtml(x.p.n) + ' come preso">✓</button>'
                             + '<span>' + escapeHtml(x.p.n) + (x.q > 1 ? ' <b>×' + x.q + '</b>' : '') + (x.p.a ? '' : ' ❓') + '</span></div>').join('')
@@ -8908,7 +9002,7 @@
                     .then(yes => {
                         if (!yes) { window.history.replaceState(null, '', location.pathname + '#list=' + localStorage.getItem('lid')); init(); return; }
                         ['lid', 'uN', 'lP', 'lPw', 'lName', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour', 'localOnly'].forEach(k => localStorage.removeItem(k));
-                        Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k)).forEach(k => localStorage.removeItem(k));
+                        Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aCold|aTs)(@.+)?$/.test(k)).forEach(k => localStorage.removeItem(k));
                         location.reload();
                     });
                 return true;
@@ -8920,7 +9014,7 @@
             const apply = () => {
                 // la lista di prima sta su un altro database: qui si riparte dall'invito
                 ['lid', 'uN', 'lP', 'lPw', 'lName', 'lPr', 'lCa', 'lPa', 'lAc', 'lHi', 'stores', 'curStore', 'shop', 'fTour', 'localOnly'].forEach(k => localStorage.removeItem(k));
-                Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aTs)(@.+)?$/.test(k)).forEach(k => localStorage.removeItem(k));
+                Object.keys(localStorage).filter(k => /^(aCols|aLayout|aFree|aMode|aCold|aTs)(@.+)?$/.test(k)).forEach(k => localStorage.removeItem(k));
                 if (sameFbConfig(c, DEFAULT_FB_CONFIG)) localStorage.removeItem('fbConf'); else localStorage.setItem('fbConf', JSON.stringify(c));
                 clean();
                 location.reload();

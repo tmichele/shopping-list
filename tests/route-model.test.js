@@ -5,14 +5,14 @@ const store = {};
 global.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
 global.FREE_W = 360; global.FREE_H = 240;
 global.freeModeActive = () => true; global.render = () => {}; global.toast = () => {};
-global.products = []; global.cart = {}; global.aisleFreeLayout = null; global.shop = { on: false }; global.diceCoeff = () => 0; global.isZoneCode = a => /^[A-Za-z]/.test(String(a == null ? '' : a));
+global.products = []; global.cart = {}; global.aisleFreeLayout = null; global.shop = { on: false }; global.diceCoeff = () => 0; global.isCold = p => !!p.cold; global.isZoneCode = a => /^[A-Za-z]/.test(String(a == null ? '' : a));
 eval(mod + `
-global.T = { setS: v => { ROUTE_STRAIGHT = v; }, straightenPath, pathRuns, setW: (a, b, sl) => { ROUTE_TURN_W = a; ROUTE_UTURN_W = b; if (sl != null) ROUTE_SLACK = sl; }, freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
+global.T = { setC: (w, sl) => { ROUTE_COLD_W = w; if (sl != null) ROUTE_COLD_SLACK = sl; }, setS: v => { ROUTE_STRAIGHT = v; }, straightenPath, pathRuns, setW: (a, b, sl) => { ROUTE_TURN_W = a; ROUTE_UTURN_W = b; if (sl != null) ROUTE_SLACK = sl; }, freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
 let fails = 0;
 const ok = (name, cond, extra) => { console.log((cond ? '  ✔ ' : '  ✘ ') + name + (extra !== undefined ? ' → ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
 const inRect = (p, r, m = 0) => p[0] >= r.x - m && p[0] <= r.x + r.w + m && p[1] >= r.y - m && p[1] <= r.y + r.h + m;
 const pathClear = (pts, world) => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / Math.max(1, n), y = a[1] + (b[1] - a[1]) * k / Math.max(1, n); if (world.blocked[Math.min(59, Math.floor(y / 4)) * 90 + Math.min(89, Math.floor(x / 4))]) return [x, y]; } } return null; };
-const setList = items => { products = items.map((it, i) => ({ id: 'p' + i, n: 'P' + i, a: String(it[0]), se: it[1] || '' })); cart = {}; products.forEach(p => { cart[p.id] = { qty: 1 }; }); T.clear(); };
+const setList = items => { products = items.map((it, i) => ({ id: 'p' + i, n: 'P' + i, a: String(it[0]), se: it[1] || '', cold: !!it[2] })); cart = {}; products.forEach(p => { cart[p.id] = { qty: 1 }; }); T.clear(); };
 
 // Piantina del bozzetto: 4 colonne da 2 corsie, corsia 9 isolata, banco frigo
 const shapes = [{n:1,x:297,y:124,w:28,h:88},{n:2,x:297,y:28,w:28,h:88},{n:3,x:232,y:124,w:28,h:88},{n:4,x:232,y:28,w:28,h:88},{n:5,x:167,y:124,w:28,h:88},{n:6,x:167,y:28,w:28,h:88},{n:7,x:102,y:124,w:28,h:88},{n:8,x:102,y:28,w:28,h:88},{n:9,x:37,y:72,w:28,h:96},{n:'BF',x:16,y:16,w:64,h:44}];
@@ -131,6 +131,56 @@ const pair = items => { T.setS(false); setList(items); const a = T.getFreeRoute(
   ok('il tracciato resta sempre nei corridoi', dirty === 0, dirty);
   ok('in una parte significativa dei casi i rettilinei si allungano davvero', up >= 20, up);
 }
+console.log('Prodotti freddi verso la fine del giro');
+// Stesso elenco con e senza l'attenzione al freddo
+const coldPair = items => { T.setC(0); setList(items); const a = T.getFreeRoute(); T.setC(0.5); setList(items); const b = T.getFreeRoute(); return [a, b]; };
+const keyOf = o => o.key + o.se;
+{
+  aisleFreeLayout = { shapes };
+  // la corsia 1 è la più vicina all'ingresso: senza freddo si prende per prima
+  const items = [[1, 'C', true], [3, 'C'], [5, 'C'], [7, 'C'], [9, 'C']];
+  const [a, b] = coldPair(items);
+  ok('senza attenzione al freddo la corsia vicina all\'ingresso è la prima tappa', keyOf(a.order[0]) === '1C', a.order.map(keyOf));
+  ok('con il freddo: la tappa fredda diventa l\'ultima, sul ritorno verso l\'uscita', keyOf(b.order[b.order.length - 1]) === '1C' && b.order[b.order.length - 1].cold === true, b.order.map(keyOf));
+  ok('e i passi fatti con il freddo nel carrello crollano', b.coldSteps < a.coldSteps * 0.3, [a.coldSteps, b.coldSteps]);
+  ok('senza allungare la strada oltre il 25%', b.dist <= a.dist * 1.25, [a.dist, b.dist]);
+  ok('il tracciato resta nei corridoi', pathClear(b.polyPts, world) === null && pathClear(b.returnPts, world) === null);
+  // freddo lontano dall'uscita: non si può prendere per ultimo senza un giro assurdo → almeno sul ritorno
+  const far = [[1, 'C'], [3, 'C'], [5, 'C'], [7, 'C'], [9, 'C', true], ['BF', '', true]];
+  const [c, d] = coldPair(far);
+  const posOf = (r, k) => r.order.findIndex(o => keyOf(o) === k) / (r.order.length - 1);
+  ok('freddo in fondo al negozio: si va prima a prendere il resto, il freddo sta nella seconda metà del giro', posOf(d, '9C') >= 0.5 && posOf(d, 'BFC') >= 0.5 && d.coldSteps <= c.coldSteps, { senza: c.order.map(keyOf), con: d.order.map(keyOf), passi: [c.coldSteps, d.coldSteps] });
+  ok('anche qui la strada in più resta entro il 25%', d.dist <= c.dist * 1.25, [c.dist, d.dist]);
+  // nessun prodotto freddo: tutto come prima
+  T.setC(0); setList([[1, 'C'], [4, 'F'], [7, 'I'], [9, 'C']]); const n0 = T.getFreeRoute();
+  T.setC(0.5); setList([[1, 'C'], [4, 'F'], [7, 'I'], [9, 'C']]); const n1 = T.getFreeRoute();
+  ok('senza prodotti freddi il giro non cambia', n0.order.map(keyOf).join() === n1.order.map(keyOf).join() && n1.coldSteps === 0 && n0.dist === n1.dist);
+  // tutti freddi: nessun vantaggio possibile, niente giri strani
+  const [e, f] = coldPair([[1, 'C', true], [3, 'C', true], [5, 'C', true]]);
+  ok('tutte le tappe fredde: la strada non peggiora di oltre il 25%', f.dist <= e.dist * 1.25 && f.coldSteps <= e.coldSteps, [e.dist, f.dist]);
+}
+{
+  // 120 liste a caso con una o due tappe fredde
+  let seed = 23; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  let less = 0, more = 0, tooLong = 0, sumA = 0, sumB = 0, extra = 0, dirty = 0, later = 0, n = 0;
+  for (let t = 0; t < 120; t++) {
+    const k = 4 + Math.floor(rnd() * 6), items = [], used = {};
+    while (items.length < k) { const sh = shapes[Math.floor(rnd() * shapes.length)], se = ['I', 'C', 'F'][Math.floor(rnd() * 3)]; if (used[sh.n + se]) continue; used[sh.n + se] = 1; items.push([sh.n, se, false]); }
+    const nc = 1 + Math.floor(rnd() * 2); for (let i = 0; i < nc; i++) items[Math.floor(rnd() * items.length)][2] = true;
+    const [a, b] = coldPair(items);
+    n++; sumA += a.coldSteps; sumB += b.coldSteps; extra += b.dist / a.dist - 1;
+    if (b.coldSteps < a.coldSteps) less++; else if (b.coldSteps > a.coldSteps) more++;
+    if (b.dist > a.dist * 1.25 + 1e-9) tooLong++;
+    if (pathClear(b.polyPts, world) !== null || pathClear(b.returnPts, world) !== null) dirty++;
+    const avgPos = r => { const c = r.order.map((o, i) => o.cold ? i / Math.max(1, r.order.length - 1) : -1).filter(x => x >= 0); return c.reduce((x, y) => x + y, 0) / c.length; };
+    if (avgPos(b) >= avgPos(a) - 1e-9) later++;
+  }
+  ok('su 120 liste: i passi con il freddo nel carrello non aumentano quasi mai e in media si dimezzano', more <= 3 && sumB <= sumA * 0.6, { meno: less, più: more, media: (sumB / sumA).toFixed(2) });
+  ok('su 120 liste: mai oltre il 25% di strada in più, in media pochi punti', tooLong === 0 && extra / n <= 0.10, (extra / n * 100).toFixed(1) + '% in media');
+  ok('le tappe fredde finiscono più tardi nel giro (o restano dov\'erano)', later >= 110, later);
+  ok('tracciati sempre nei corridoi', dirty === 0, dirty);
+}
+T.setC(0.5, 0.25);
 aisleFreeLayout = { shapes };
 setList([[1, 'C'], [3, 'C'], [5, 'C'], [7, 'C']]); { const r0 = T.getFreeRoute().order.map(o => o.key).join(''); delete cart.p1; const r1 = T.getFreeRoute().order.map(o => o.key).join(''); ok('spesa in corso: togliere una tappa non rimescola le altre', r1 === r0.replace('3', ''), [r0, r1]); }
 
