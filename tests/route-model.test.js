@@ -180,6 +180,21 @@ const keyOf = o => o.key + o.se;
   ok('le tappe fredde finiscono più tardi nel giro (o restano dov\'erano)', later >= 110, later);
   ok('tracciati sempre nei corridoi', dirty === 0, dirty);
 }
+console.log('Ripartenza da dove ci si trova');
+{
+  aisleFreeLayout = { shapes };
+  const st = [{ key: '1', se: 'C' }, { key: '3', se: 'C' }, { key: '5', se: 'C' }, { key: '7', se: 'C' }];
+  const fromDoor = T.computeFreeRoute(st, null, shapes, null);
+  const fromNine = T.computeFreeRoute(st, null, shapes, { key: '9', se: 'C' });
+  ok('dall\'ingresso si parte dalla corsia 1', fromDoor.order[0].key === '1' && !fromDoor.fromHere, fromDoor.order.map(o => o.key));
+  ok('ripianificando dalla corsia 9 (in fondo) si parte dalla più vicina, la 7, e si torna verso l\'uscita', fromNine.fromHere && fromNine.order.map(o => o.key).join('') === '7531', fromNine.order.map(o => o.key));
+  ok('il tracciato parte dalla posizione attuale e resta nei corridoi', inRect(fromNine.polyPts[0], sh('9')) && pathClear(fromNine.polyPts, world) === null && pathClear(fromNine.returnPts, world) === null, fromNine.polyPts[0]);
+  ok('la strada stimata è quella che resta, non l\'intero giro', fromNine.dist < fromDoor.dist, [fromNine.dist, fromDoor.dist]);
+  const pinned = T.computeFreeRoute(st, ['1|C', '3|C', '5|C', '7|C'], shapes, { key: '9', se: 'C' });
+  ok('con l\'ordine bloccato la posizione non rimescola le tappe', pinned.order.map(o => o.key).join('') === '1357' && !pinned.fromHere);
+  const mid = T.computeFreeRoute([{ key: '1', se: 'C' }, { key: '5', se: 'I' }, { key: '5', se: 'F' }, { key: '9', se: 'C' }], null, shapes, { key: '5', se: 'C' });
+  ok('ripartendo da metà corsia 5 si finiscono prima le tappe della stessa corsia', mid.order.slice(0, 2).every(o => o.key === '5'), mid.order.map(o => o.key + o.se));
+}
 T.setC(0.5, 0.25);
 aisleFreeLayout = { shapes };
 setList([[1, 'C'], [3, 'C'], [5, 'C'], [7, 'C']]); { const r0 = T.getFreeRoute().order.map(o => o.key).join(''); delete cart.p1; const r1 = T.getFreeRoute().order.map(o => o.key).join(''); ok('spesa in corso: togliere una tappa non rimescola le altre', r1 === r0.replace('3', ''), [r0, r1]); }

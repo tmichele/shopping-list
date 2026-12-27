@@ -3793,7 +3793,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.37.0';
+        const APP_VERSION = '1.37.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -4822,18 +4822,26 @@
                     lastPurchaseUndo = { id: id, qty: qty, ts: trip.ts };
                 }
                 completing.delete(id);
+                let replan = false;
                 if (shop.on) {
                     shop.done++; lastTaken = product ? product.n : '';
                     if (shop.skip) shop.skip = shop.skip.filter(x => x !== id);
                     const k = product && product.a ? stopKeyOf(product) : null;   // senza corsia: si saprà dopo la conferma
-                    if (k) shop.at = { key: k, se: stopSectorOf(product) };
+                    if (k) {
+                        // Preso fuori ordine (non era la prossima tappa): da qui in poi
+                        // il giro si ricalcola partendo da dove ci si trova adesso.
+                        const se = stopSectorOf(product), r = freeModeActive() ? getFreeRoute() : null, head = r && r.order[0];
+                        replan = !!(head && r.order.length > 1 && !(head.key === k && head.se === se) && r.order.some(o => o.key === k && o.se === se));
+                        shop.at = { key: k, se };
+                    }
                     saveShop();
                 }
                 delete cart[id];
+                if (replan) clearFreeTourPin();
                 removeCartItem(id);
                 checkThreshold(id);
                 if (noAisle) askFoundAisle(product, guess);
-                else if (product) toast('✓ ' + product.n + ' acquistato', '↩️ Annulla', undoLastPurchase);
+                else if (product) toast('✓ ' + product.n + ' acquistato' + (replan ? ' · 🔄 percorso ricalcolato da qui' : ''), '↩️ Annulla', undoLastPurchase);
             }, 300);
         }
 
@@ -8414,6 +8422,16 @@
             const entField = fcache.ent || (fcache.ent = freeField(world, [ent]));
             const m = stops.length;
 
+            // Punto di partenza del tracciato: l'ultima tappa fatta ("sei qui") o l'ingresso
+            let startCell = ent;
+            if (startStop && byKey[startStop.key]) {
+                const st0 = freeStopTargets(world, byKey[startStop.key], startStop.se).filter(c => entField.steps[c] >= 0);
+                if (st0.length) startCell = st0.reduce((b, c) => entField.steps[c] < entField.steps[b] ? c : b, st0[0]);
+            }
+            // Giro da ripianificare a spesa iniziata (nessun ordine bloccato): si parte
+            // da dove si è, non dall'ingresso, e si finisce comunque all'uscita.
+            const fromHere = startCell !== ent && !(pinOrder && pinOrder.length);
+
             // Tratti tra i nodi (0 = ingresso, 1..m = tappe): per ognuno lunghezza in
             // celle, numero di svolte, direzione di partenza e direzione d'arrivo.
             const dirOf = (a, b) => { const d = b - a; return d === -1 ? 0 : d === 1 ? 2 : d < 0 ? 1 : 3; };
@@ -8434,6 +8452,9 @@
                     if (bc >= 0) setLeg(j + 1, i + 1, legOf(fields[i].path(bc)));
                 }
             }
+            // Ripartenza da "sei qui": i tratti in uscita dal nodo 0 partono dalla posizione
+            // attuale; quelli di rientro al nodo 0 restano verso l'uscita del negozio.
+            if (fromHere) for (let i = 0; i < m; i++) L[0][i + 1] = fields[i].steps[startCell] >= 0 ? legOf(fields[i].path(startCell)) : NOLEG;
             // Costo di un tratto: passi + svolte lungo il tratto
             const D = L.map(row => row.map(l => l.n >= BIG ? BIG : l.n + ROUTE_TURN_W * l.turns));
             for (let i = 0; i <= m; i++) D[i][i] = 0;
@@ -8590,12 +8611,6 @@
                 return out;
             };
 
-            // Punto di partenza del tracciato: l'ultima tappa fatta ("sei qui") o l'ingresso
-            let startCell = ent;
-            if (startStop && byKey[startStop.key]) {
-                const st0 = freeStopTargets(world, byKey[startStop.key], startStop.se).filter(c => entField.steps[c] >= 0);
-                if (st0.length) startCell = st0.reduce((b, c) => entField.steps[c] < entField.steps[b] ? c : b, st0[0]);
-            }
             // Celle di ogni tratto (null = tappa irraggiungibile), più il ritorno all'ingresso
             let cur = startCell;
             const legs = orderIdx.map(si => {
@@ -8645,7 +8660,7 @@
                 if (rank[st.key] == null) rank[st.key] = i;
                 (sectorRank[st.key] = sectorRank[st.key] || {})[st.se] = i;
             });
-            return { order, rank, sectorRank, polyPts, returnPts, turns, uturns, straight, coldSteps: exposure(tour), dist: totalCells * FREE_CS, shelves: world.shelves, here: startCell !== ent ? pt(startCell) : null };
+            return { order, rank, sectorRank, polyPts, returnPts, turns, uturns, straight, coldSteps: exposure(tour), fromHere, dist: totalCells * FREE_CS, shelves: world.shelves, here: startCell !== ent ? pt(startCell) : null };
         }
 
         // === Corsia dedotta per i prodotti senza corsia ====================
