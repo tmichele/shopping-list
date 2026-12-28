@@ -48,7 +48,7 @@ exports.open = async (opts = {}) => {
   // aggirando il blocco delle richieste), richieste HTTP bloccate a livello di
   // contesto, WebSocket chiusi. done() verifica che l'SDK non sia stato caricato.
   const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: opts.dark ? 'dark' : 'light', serviceWorkers: 'block' });
-  await ctx.route(/gstatic|firebase|googleapis/, r => r.abort());
+  await ctx.route(/gstatic|firebase|googleapis|openfoodfacts/, r => r.abort());
   if (ctx.routeWebSocket) await ctx.routeWebSocket(/firebase|googleapis/, ws => ws.close());
   const p = await ctx.newPage(); const errs = [];
   p.on('pageerror', e => errs.push(String(e)));

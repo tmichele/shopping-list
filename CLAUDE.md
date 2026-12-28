@@ -16,6 +16,9 @@ Guida per Claude Code su questo repository.
   `ownerOnly()`); gli altri le ereditano. Il controllo è solo nell'app, non nelle regole del database.
 - La piantina di un negozio si passa a un'altra lista con un link (`#plan=PL…`, copia in
   `lists/PL…/plan`) o un file: vedi `buildPlan()` / `importPlan()`.
+- Nuovo prodotto da foto (`scanProductPhoto()`): codice a barre con `BarcodeDetector` e ricerca su
+  Open Food Facts (va inviato solo il numero del codice), altrimenti OCR locale con Tesseract.js.
+  Nei test sono simulati: nessuna chiamata esterna.
 - Hosting statico (GitHub Pages). Nessun backend.
 
 ## Convenzioni

@@ -1336,6 +1336,89 @@
             margin-top: 4px
         }
 
+        .cnt-act {
+            display: flex;
+            gap: 6px
+        }
+
+        .abtn.sec {
+            background: var(--w);
+            color: var(--g);
+            border: 1px solid var(--g)
+        }
+
+        .f-src {
+            font-size: 12px;
+            color: var(--tx2);
+            background: var(--grb);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin-bottom: 10px
+        }
+
+        .f-ask {
+            font-size: 13px;
+            background: var(--ob);
+            border-left: 4px solid var(--o);
+            border-radius: 10px;
+            padding: 8px 10px;
+            margin: -4px 0 12px;
+            line-height: 1.4
+        }
+
+        .f-ask .fed-btn {
+            display: block;
+            margin-top: 6px;
+            min-height: 44px;
+            width: 100%
+        }
+
+        .scan-o {
+            position: fixed;
+            inset: 0;
+            z-index: 400;
+            background: rgba(0, 0, 0, .45);
+            align-items: center;
+            justify-content: center;
+            padding: 24px
+        }
+
+        .scan-c {
+            background: var(--w);
+            border-radius: 16px;
+            padding: 20px;
+            width: min(320px, 100%);
+            text-align: center;
+            font-size: 15px;
+            font-weight: 600
+        }
+
+        .scan-c .mb {
+            margin: 14px 0 0
+        }
+
+        .scan-sp {
+            width: 34px;
+            height: 34px;
+            margin: 0 auto 12px;
+            border: 4px solid var(--grl);
+            border-top-color: var(--g);
+            border-radius: 50%;
+            animation: scanSpin 1s linear infinite
+        }
+
+        @keyframes scanSpin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .scan-sp {
+                animation: none
+            }
+        }
+
         .f-cold {
             margin: 2px 0 12px
         }
@@ -3450,7 +3533,8 @@
                     autocomplete="off" aria-label="Cerca prodotto"><button class="sclr" aria-label="Cancella ricerca" id="sC" onclick="clearSearch()">✕</button></div>
         </div>
         <div class="chips" id="ch"></div>
-        <div class="cnt"><span id="cT"></span><button class="abtn" onclick="showProductForm()">＋ Nuovo</button></div>
+        <div class="cnt"><span id="cT"></span><span class="cnt-act"><button class="abtn sec" onclick="$('ppF').click()" aria-label="Nuovo prodotto da una foto">📷 Da foto</button><button class="abtn" onclick="showProductForm()">＋ Nuovo</button></span></div>
+        <input type="file" id="ppF" accept="image/*" style="display:none" onchange="onProductPhoto(event)" aria-label="Foto del prodotto da aggiungere">
         <div id="pL"></div>
     </div>
     <div id="lP" class="page">
@@ -3501,6 +3585,7 @@
     <div class="mo" role="dialog" aria-modal="true" id="pM" onclick="if(event.target===this)closeModal('pM')">
         <div class="md">
             <h2 id="pT">Nuovo Prodotto</h2><input type="hidden" id="pI">
+            <div class="f-src" id="fSrc" style="display:none"></div>
             <div class="fg"><label for="fN">Nome</label><input type="text" id="fN" placeholder="es. Pasta Barilla"></div>
             <div class="fr">
                 <div class="fg"><label for="fA">Corsia</label><input type="text" id="fA" placeholder="5, BF, FV…"></div>
@@ -3511,6 +3596,7 @@
                         <option value="F">Fine (lato Nord)</option>
                     </select></div>
             </div>
+            <div class="f-ask" id="fAsk" style="display:none"></div>
             <div class="fg"><label for="fC">Categoria</label><input type="text" id="fC" list="dL"
                     placeholder="Scegli o scrivi"><datalist id="dL"></datalist></div>
             <label class="adv-row f-cold"><input type="checkbox" id="fFr" onchange="this.dataset.touched='1'"><span><b>❄️ Va tenuto al freddo</b>
@@ -3726,6 +3812,9 @@
             <button class="mb s" id="aisleClose" onclick="closeModal('aisleM')">Chiudi</button>
         </div>
     </div>
+    <div class="scan-o" id="scanO" role="status" aria-live="polite" style="display:none">
+        <div class="scan-c"><div class="scan-sp" aria-hidden="true"></div><div id="scanT"></div><button class="mb s" onclick="cancelProductScan()">Annulla</button></div>
+    </div>
     <div class="mo" role="dialog" aria-modal="true" id="rcM" onclick="if(event.target===this)closeModal('rcM')">
         <div class="md">
             <h2>🧾 Scansiona scontrino</h2>
@@ -3793,7 +3882,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.37.1';
+        const APP_VERSION = '1.38.0';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -5065,28 +5154,163 @@
         // KB e sta comodamente nel Realtime Database / localStorage come data-URL.
         let formPhoto = '';
 
-        function pickPhoto(e) {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            const img = new Image();
-            const url = URL.createObjectURL(file);
-            img.onload = () => {
-                const MAX = 240;
-                const sc = Math.min(1, MAX / Math.max(img.width, img.height));
-                const cv = document.createElement('canvas');
-                cv.width = Math.max(1, Math.round(img.width * sc));
-                cv.height = Math.max(1, Math.round(img.height * sc));
-                cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-                formPhoto = cv.toDataURL('image/jpeg', 0.72);
-                URL.revokeObjectURL(url);
-                updatePhotoPreview();
-            };
-            img.onerror = () => { URL.revokeObjectURL(url); toast('❌ Immagine non valida'); };
-            img.src = url;
-            e.target.value = '';
+        function photoToDataUrl(file) {
+            return new Promise((res, rej) => {
+                const img = new Image();
+                const url = URL.createObjectURL(file);
+                img.onload = () => {
+                    const MAX = 240;
+                    const sc = Math.min(1, MAX / Math.max(img.width, img.height));
+                    const cv = document.createElement('canvas');
+                    cv.width = Math.max(1, Math.round(img.width * sc));
+                    cv.height = Math.max(1, Math.round(img.height * sc));
+                    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+                    URL.revokeObjectURL(url);
+                    res(cv.toDataURL('image/jpeg', 0.72));
+                };
+                img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('immagine non valida')); };
+                img.src = url;
+            });
         }
 
-        function removePhoto() { formPhoto = ''; updatePhotoPreview(); }
+        function pickPhoto(e) {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (!file) return;
+            photoToDataUrl(file).then(d => { formPhoto = d; updatePhotoPreview(); refreshFormMore(); }).catch(() => toast('❌ Immagine non valida'));
+        }
+
+        // === Nuovo prodotto da una foto ====================================
+        // Dalla foto della confezione si ricavano i campi principali:
+        //  1. codice a barre (dove il browser sa leggerlo) → nome, marca, formato e
+        //     categoria da Open Food Facts, a cui viene inviato solo il numero del codice;
+        //  2. altrimenti il nome si legge dall'etichetta (OCR sul dispositivo);
+        //  3. categoria, corsia probabile e prezzo si deducono dai prodotti simili.
+        // La foto diventa la foto del prodotto. La scheda si apre precompilata e
+        // chiede in che corsia si trova; nulla viene salvato senza conferma.
+        let scanToken = 0, scanAsk = false, scanAskOk = false;
+        const OFF_CAT = { 'milk and dairy products': 'Latticini', 'beverages': 'Bevande', 'fruits and vegetables': 'Frutta e Verdura', 'cereals and potatoes': 'Pasta e Cereali', 'sugary snacks': 'Dolci', 'salty snacks': 'Snack', 'fish meat eggs': 'Carne e Pesce', 'fat and sauces': 'Condimenti', 'composite foods': 'Piatti pronti', 'alcoholic beverages': 'Bevande' };
+
+        function showScan(msg) { $('scanT').textContent = msg; $('scanO').style.display = 'flex'; }
+        function hideScan() { $('scanO').style.display = 'none'; }
+        function cancelProductScan() { scanToken++; hideScan(); }
+
+        function onProductPhoto(e) {
+            const file = e.target.files && e.target.files[0];
+            e.target.value = '';
+            if (file) scanProductPhoto(file);
+        }
+
+        async function detectBarcode(file) {
+            if (!('BarcodeDetector' in window)) return '';
+            const bmp = await createImageBitmap(file);
+            const found = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(bmp);
+            const code = found && found[0] && String(found[0].rawValue || '').replace(/\D/g, '');
+            return code && code.length >= 8 ? code : '';
+        }
+
+        async function lookupBarcode(code) {
+            const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
+            try {
+                const r = await fetch('https://world.openfoodfacts.org/api/v2/product/' + code + '.json?fields=product_name,product_name_it,brands,quantity,pnns_groups_1', { signal: ctl.signal });
+                const j = await r.json();
+                const pr = j && j.status === 1 && j.product;
+                if (!pr) return null;
+                let n = String(pr.product_name_it || pr.product_name || '').trim();
+                const brand = String(pr.brands || '').split(',')[0].trim();
+                if (!n) return null;
+                if (brand && n.toLowerCase().indexOf(brand.toLowerCase()) < 0) n += ' ' + brand;
+                return { n: n.slice(0, 60), q: String(pr.quantity || '').trim().slice(0, 30), c: OFF_CAT[String(pr.pnns_groups_1 || '').toLowerCase()] || '', code };
+            } finally { clearTimeout(timer); }
+        }
+
+        // Nome dall'etichetta: le scritte più grandi della confezione sono quasi sempre il nome
+        function labelNameFromLines(lines) {
+            const good = (lines || []).map(l => ({ t: String(l.text || '').replace(/[^0-9A-Za-zÀ-ÿ'%.,\- ]+/g, ' ').replace(/\s+/g, ' ').trim(), h: l.bbox ? l.bbox.y1 - l.bbox.y0 : 0, y: l.bbox ? l.bbox.y0 : 0, c: l.confidence || 0 }))
+                .filter(l => l.c >= 55 && (l.t.match(/[A-Za-zÀ-ÿ]/g) || []).length >= 3 && l.t.length <= 40);
+            if (!good.length) return '';
+            const top = good.slice().sort((a, b) => b.h - a.h)[0];
+            const near = good.filter(l => l !== top && l.h >= top.h * 0.6).sort((a, b) => Math.abs(a.y - top.y) - Math.abs(b.y - top.y))[0];
+            const parts = near ? [top, near].sort((a, b) => a.y - b.y) : [top];
+            const txt = parts.map(l => l.t).join(' ').toLowerCase().slice(0, 50).trim();
+            return txt.charAt(0).toUpperCase() + txt.slice(1);
+        }
+
+        async function readLabelName(file, my) {
+            await loadTesseract();
+            const { data } = await Tesseract.recognize(file, 'ita', {
+                logger: m => { if (my === scanToken && m.status === 'recognizing text') showScan('🔎 Leggo l\'etichetta… ' + Math.round(m.progress * 100) + '%'); }
+            });
+            return labelNameFromLines(data && data.lines);
+        }
+
+        async function scanProductPhoto(file) {
+            const my = ++scanToken;
+            showScan('📷 Preparo la foto…');
+            let photo = '';
+            try { photo = await photoToDataUrl(file); } catch (e) { hideScan(); toast('❌ Immagine non valida'); return; }
+            let info = null;
+            try {
+                showScan('🔎 Cerco il codice a barre…');
+                const code = await detectBarcode(file);
+                if (code && my === scanToken) { showScan('🌐 Codice ' + code + ': cerco il prodotto…'); info = await lookupBarcode(code); if (info) info.src = 'barcode'; }
+            } catch (e) { info = null; }
+            if (my !== scanToken) return;
+            if (!info) {
+                try { showScan('🔎 Leggo l\'etichetta…'); const n = await readLabelName(file, my); if (n) info = { n, src: 'label' }; } catch (e) { }
+            }
+            if (my !== scanToken) return;
+            hideScan();
+            openScannedProduct(info, photo);
+        }
+
+        function openScannedProduct(info, photo) {
+            const name = info && info.n ? info.n : '';
+            // già a catalogo? si apre quello, senza creare un doppione
+            const dup = name && products.map(q => ({ q, s: planKey(q.n) === planKey(name) ? 1 : diceCoeff(name, q.n) })).filter(x => x.s >= 0.85).sort((x, y) => y.s - x.s)[0];
+            if (dup) {
+                showProductForm(dup.q.id);
+                if (!formPhoto) { formPhoto = photo; updatePhotoPreview(); refreshFormMore(); }
+                toast('ℹ️ «' + dup.q.n + '» è già a catalogo: l\'ho aperto');
+                return;
+            }
+            showProductForm();
+            const g = name ? guessProductFields(name) : null;
+            $('fN').value = name;
+            $('fC').value = (g && g.c) || (info && info.c) || $('fC').value;
+            if (info && info.q) $('fO').value = info.q;
+            if (g && g.pr) $('fP').value = g.pr;
+            formPhoto = photo; updatePhotoPreview(); refreshFormMore();
+            const src = $('fSrc');
+            src.style.display = '';
+            src.textContent = !info ? '📷 Non sono riuscito a leggere il nome: scrivilo tu. La foto è già nella scheda.'
+                : info.src === 'barcode' ? '✅ Letto dal codice a barre (Open Food Facts): controlla e completa.'
+                    : '🔎 Nome letto dall\'etichetta: controllalo, può contenere errori.';
+            // la corsia va chiesta: la proposta dedotta si accetta con un tocco
+            scanAsk = true; scanAskOk = false;
+            const ask = $('fAsk');
+            ask.style.display = '';
+            ask.innerHTML = '<b>📍 In che corsia lo trovi?</b> Scrivila qui sopra' + (g && g.a
+                ? ', oppure:<button type="button" class="fed-btn" onclick="useScanAisle(\'' + g.a + '\',\'' + (g.se || '') + '\')">' + aisleLabel(g.a).replace(/^\S+ /, '') + (g.from && g.from[0] ? ' · come «' + escapeHtml(g.from[0]) + '»' : '') + '</button>'
+                : '.');
+            setTimeout(() => { (name ? $('fA') : $('fN')).focus(); }, 80);
+        }
+
+        function useScanAisle(a, se) {
+            $('fA').value = a; $('fSe').value = se || '';
+            $('fA').dispatchEvent(new Event('input'));
+            $('fAsk').innerHTML = '<b>📍 ' + aisleLabel(a).replace(/^\S+ /, '') + '</b> — puoi cambiarla qui sopra.';
+        }
+
+        function removePhoto() { formPhoto = ''; updatePhotoPreview(); refreshFormMore(); }
+
+        // "Altri dettagli": chiusi per un prodotto nuovo, aperti se c'è già qualcosa
+        // dentro; il titolo dice cosa contengono.
+        function refreshFormMore(setOpen) {
+            const filled = [parseFloat($('fP').value) > 0 && 'prezzo', $('fO').value.trim() && 'note', formPhoto && 'foto', thresholdsEnabled && parseInt($('fTh').value) > 0 && 'scorta minima'].filter(Boolean);
+            if (setOpen) $('fMore').open = filled.length > 0;
+            $('fMoreH').textContent = filled.length ? '· ' + filled.join(', ') : '· prezzo, note, foto' + (thresholdsEnabled ? ', scorta minima' : '');
+        }
 
         function updatePhotoPreview() {
             $('fPhPrev').innerHTML = formPhoto ? '<img src="' + formPhoto + '" alt="foto prodotto">' : '';
@@ -5127,11 +5351,9 @@
             fr.dataset.touched = pe && pe.fr != null ? '1' : '';
             fr.checked = pe ? isCold(pe) : false;
             updatePhotoPreview();
-            // "Altri dettagli": chiusi per un prodotto nuovo, aperti se c'è già qualcosa
-            // dentro; il titolo dice cosa contengono.
-            const filled = [parseFloat($('fP').value) > 0 && 'prezzo', $('fO').value.trim() && 'note', formPhoto && 'foto', thresholdsEnabled && parseInt($('fTh').value) > 0 && 'scorta minima'].filter(Boolean);
-            $('fMore').open = filled.length > 0;
-            $('fMoreH').textContent = filled.length ? '· ' + filled.join(', ') : '· prezzo, note, foto' + (thresholdsEnabled ? ', scorta minima' : '');
+            refreshFormMore(true);
+            scanAsk = false; scanAskOk = false;
+            $('fSrc').style.display = 'none'; $('fAsk').style.display = 'none';
             $('pM').classList.add('active');
         }
 
@@ -5147,6 +5369,11 @@
 
             if (!name) { toast('❌ Nome!'); return }
             if (!category) { toast('❌ Categoria!'); return }
+            if (scanAsk && !scanAskOk && !aisleInput) {
+                askConfirm('Non hai indicato la corsia. Puoi salvarlo lo stesso: comparirà tra i prodotti senza corsia e l\'app te la chiederà quando lo prendi.', { title: '📍 In che corsia lo trovi?', ok: 'Salva senza corsia' })
+                    .then(y => { if (y) { scanAskOk = true; saveProduct(); } else $('fA').focus(); });
+                return;
+            }
 
             const aisle = aisleInput.replace(/[^0-9A-Z]/g, '');
             // Corsia e settore valgono per il negozio attivo; gli altri negozi restano com'erano
