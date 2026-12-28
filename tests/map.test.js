@@ -28,5 +28,13 @@ const { open } = require('./lib');
   ok('anteprima della disposizione con il nuovo disegno', await p.evaluate(() => document.querySelectorAll('#aisleMapBody svg rect[fill="#8D8D8D"]').length > 4));
   await p.evaluate(() => { if (shop.on) { shop.on = false; shop.at = null; saveShop(); } mapTab = true; applyMapTab(); goToTab('map'); }); await p.waitForTimeout(400);
   ok('la Mappa riporta anche quante svolte ha il giro', await p.evaluate(() => /andata e ritorno · \d+ svolte/.test(maP.textContent)));
+  // tracciato in gradiente: rosso alla partenza, verde all'arrivo
+  const hueOf = c => parseInt((String(c).match(/hsl\((\d+)/) || [])[1]);
+  const gr = await p.evaluate(() => { const L = [...document.querySelectorAll('#maP svg .map-route line')].map(l => l.getAttribute('stroke')); const pins = [...document.querySelectorAll('#maP svg .map-pin')].map(c => c.getAttribute('fill')); const badges = [...document.querySelectorAll('#maP .map-step > b')].map(b => b.style.background); return { n: L.length, first: L[0], last: L[L.length - 1], all: L, pins, badges, key: document.querySelector('#maP .map-key').textContent, grad: [...document.querySelectorAll('#maP .map-key i')].some(i => i.style.background.includes('gradient')), fr: getFreeRoute() ? getFreeRoute().order.map(o => o.f) : null }; });
+  const hues = gr.all.map(hueOf);
+  ok('il tracciato è fatto di tanti trattini colorati', gr.n >= 20, gr.n);
+  ok('parte rosso e arriva verde, senza mai tornare indietro di colore', hueOf(gr.first) <= 8 && hueOf(gr.last) >= 115 && hues.every((h, i) => i === 0 || h >= hues[i - 1]), [gr.first, gr.last]);
+  ok('le tappe sulla piantina e i numeri nell\'elenco hanno il colore del loro punto del percorso', gr.pins.length >= 2 && hueOf(gr.pins[0]) < hueOf(gr.pins[gr.pins.length - 1]) && hueOf(gr.pins[gr.pins.length - 1]) >= 115 && gr.badges.length === gr.pins.length && gr.badges.every(b => /hsl|rgb/.test(b)), [gr.pins, gr.badges]);
+  ok('la legenda mostra il gradiente e ne spiega il verso', gr.grad && gr.key.includes('dall\'inizio alla fine'), gr.key);
   await done();
 })();
