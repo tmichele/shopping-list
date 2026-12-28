@@ -19,7 +19,13 @@ const { open, answer } = require('./lib');
   const scan = () => p.evaluate(async () => { await scanProductPhoto(await window.__photo()); }).then(() => p.waitForTimeout(300));
   const form = () => p.evaluate(() => ({ open: pM.classList.contains('active'), title: pT.textContent, n: fN.value, c: fC.value, a: fA.value, o: fO.value, pr: fP.value, photo: formPhoto.slice(0, 22), src: fSrc.checkVisibility() ? fSrc.textContent : '', ask: fAsk.checkVisibility() ? fAsk.textContent : '', askBtn: (fAsk.querySelector('button') || {}).textContent || '', more: fMoreH.textContent, scanning: scanO.style.display }));
 
-  ok('nel Catalogo c\'è "Da foto" accanto a "Nuovo", dentro lo schermo', await p.evaluate(() => { const b = [...document.querySelectorAll('#cP .abtn')]; return b.length === 2 && b[0].textContent.includes('Da foto') && b.every(x => x.getBoundingClientRect().right <= innerWidth) && ppF.accept === 'image/*'; }));
+  const bar = await p.evaluate(() => { const b = [...document.querySelectorAll('#cP .abtn')]; return { txt: b.map(x => x.textContent), fits: b.every(x => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().left >= 0), oneRow: new Set(b.map(x => Math.round(x.getBoundingClientRect().top))).size === 1, cam: ppC.getAttribute('capture'), camAcc: ppC.accept, gal: ppF.hasAttribute('capture'), labels: b.map(x => x.getAttribute('aria-label') || x.textContent) }; });
+  ok('nel Catalogo: "Scatta", galleria e "Nuovo" su una riga, dentro lo schermo', bar.txt.length === 3 && bar.txt[0].includes('Scatta') && bar.fits && bar.oneRow, bar);
+  ok('"Scatta" apre direttamente la fotocamera posteriore; la galleria resta disponibile a parte', bar.cam === 'environment' && bar.camAcc === 'image/*' && bar.gal === false && bar.labels[1].includes('galleria'), bar);
+  let clicked = '';
+  await p.evaluate(() => { window.__clk = ''; ppC.click = () => { window.__clk += 'C'; }; ppF.click = () => { window.__clk += 'F'; }; });
+  await p.tap('#cP .abtn'); await p.tap('#cP .abtn:nth-of-type(2)');
+  ok('i due pulsanti aprono ciascuno il suo ingresso', await p.evaluate(() => window.__clk === 'CF'));
 
   // ---------- 1. codice a barre riconosciuto ----------
   await p.evaluate(() => { window.__barcode = '8001234567890'; window.__off = { status: 1, product: { product_name_it: 'Yogurt bianco intero', brands: 'Fattoria Rossi, Altro', quantity: '2 x 125 g', pnns_groups_1: 'Milk and dairy products' } }; });

@@ -3533,7 +3533,9 @@
                     autocomplete="off" aria-label="Cerca prodotto"><button class="sclr" aria-label="Cancella ricerca" id="sC" onclick="clearSearch()">✕</button></div>
         </div>
         <div class="chips" id="ch"></div>
-        <div class="cnt"><span id="cT"></span><span class="cnt-act"><button class="abtn sec" onclick="$('ppF').click()" aria-label="Nuovo prodotto da una foto">📷 Da foto</button><button class="abtn" onclick="showProductForm()">＋ Nuovo</button></span></div>
+        <div class="cnt"><span id="cT"></span><span class="cnt-act"><button class="abtn sec" onclick="$('ppC').click()" aria-label="Scatta una foto per aggiungere un prodotto">📷 Scatta</button><button class="abtn sec" onclick="$('ppF').click()" aria-label="Aggiungi un prodotto da una foto della galleria" title="Da una foto della galleria">🖼️</button><button class="abtn" onclick="showProductForm()">＋ Nuovo</button></span></div>
+        <!-- capture: sul telefono apre direttamente la fotocamera posteriore -->
+        <input type="file" id="ppC" accept="image/*" capture="environment" style="display:none" onchange="onProductPhoto(event)" aria-label="Scatta la foto del prodotto da aggiungere">
         <input type="file" id="ppF" accept="image/*" style="display:none" onchange="onProductPhoto(event)" aria-label="Foto del prodotto da aggiungere">
         <div id="pL"></div>
     </div>
@@ -3882,7 +3884,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.38.0';
+        const APP_VERSION = '1.38.1';
         // === Stato globale ===
         let products = [];
         let cart = {};
