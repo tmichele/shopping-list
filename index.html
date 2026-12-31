@@ -3884,7 +3884,7 @@
             document.querySelectorAll('#aCat button').forEach(b => { const on = b.dataset.v === starterCatalog; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
             $('aCatH').textContent = starterCatalog === 'empty' ? 'Nessun prodotto: li aggiungi tu man mano.' : DF.length + ' prodotti comuni per cominciare: li modifichi o li togli quando vuoi.';
         }
-        const APP_VERSION = '1.38.2';
+        const APP_VERSION = '1.38.3';
         // === Stato globale ===
         let products = [];
         let cart = {};
@@ -8453,7 +8453,10 @@
                 }
                 return top;
             };
-            const K = 32768;
+            // La coda impacchetta costo e stato in un numero solo: K deve superare il
+            // numero di stati (celle × 4 direzioni), che cresce con le dimensioni del
+            // negozio. Con un valore fisso i negozi ingranditi mandavano in tilt i percorsi.
+            let K = 32768; while (K <= n * 4) K *= 2;
             sources.forEach(c => {
                 if (c < 0 || blocked[c]) return;
                 for (let d = 0; d < 4; d++) if (cost[c * 4 + d] !== 0) { cost[c * 4 + d] = 0; stepsS[c * 4 + d] = 0; push(c * 4 + d); }
@@ -8672,18 +8675,24 @@
                 return { n: cells.length - 1, turns, dep, arr: prev, runs: pathRuns(cells).map(r => r.n) };
             };
             const L = Array.from({ length: m + 1 }, () => new Array(m + 1).fill(NOLEG));
+            // Tappa irraggiungibile a piedi (corsia chiusa da scaffali o banchi): il tratto
+            // si stima con la distanza a griglia tra i due punti. Un numero enorme renderebbe "quasi
+            // uguali" tutti i giri e l'ordine verrebbe scelto solo dalle svolte.
+            const cellXY = c => [c % FREE_GW, (c / FREE_GW) | 0];
+            const nodeCell = k => k === 0 ? ent : (targets[k - 1][0] != null ? targets[k - 1][0] : ent);
+            const guessLeg = (a, b) => { const p = cellXY(nodeCell(a)), q = cellXY(nodeCell(b)), n = Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) + 8; return { n, turns: 2, dep: -1, arr: -1, runs: [n], guess: true }; };
             const setLeg = (a, b, leg) => { L[a][b] = leg; L[b][a] = { n: leg.n, turns: leg.turns, dep: flip(leg.arr), arr: flip(leg.dep), runs: leg.runs.slice().reverse() }; };
             for (let i = 0; i < m; i++) {
-                if (fields[i].steps[ent] >= 0) setLeg(0, i + 1, legOf(fields[i].path(ent)));
+                setLeg(0, i + 1, fields[i].steps[ent] >= 0 ? legOf(fields[i].path(ent)) : guessLeg(0, i + 1));
                 for (let j = i + 1; j < m; j++) {
                     let bc = -1;
                     for (const c of targets[j]) { const v = fields[i].steps[c]; if (v >= 0 && (bc < 0 || v < fields[i].steps[bc])) bc = c; }
-                    if (bc >= 0) setLeg(j + 1, i + 1, legOf(fields[i].path(bc)));
+                    setLeg(j + 1, i + 1, bc >= 0 ? legOf(fields[i].path(bc)) : guessLeg(j + 1, i + 1));
                 }
             }
             // Ripartenza da "sei qui": i tratti in uscita dal nodo 0 partono dalla posizione
             // attuale; quelli di rientro al nodo 0 restano verso l'uscita del negozio.
-            if (fromHere) for (let i = 0; i < m; i++) L[0][i + 1] = fields[i].steps[startCell] >= 0 ? legOf(fields[i].path(startCell)) : NOLEG;
+            if (fromHere) for (let i = 0; i < m; i++) L[0][i + 1] = fields[i].steps[startCell] >= 0 ? legOf(fields[i].path(startCell)) : guessLeg(0, i + 1);
             // Costo di un tratto: passi + svolte lungo il tratto
             const D = L.map(row => row.map(l => l.n >= BIG ? BIG : l.n + ROUTE_TURN_W * l.turns));
             for (let i = 0; i <= m; i++) D[i][i] = 0;

@@ -7,7 +7,7 @@ global.FREE_W = 360; global.FREE_H = 240;
 global.freeModeActive = () => true; global.render = () => {}; global.toast = () => {};
 global.products = []; global.cart = {}; global.aisleFreeLayout = null; global.shop = { on: false }; global.diceCoeff = () => 0; global.isCold = p => !!p.cold; global.isZoneCode = a => /^[A-Za-z]/.test(String(a == null ? '' : a));
 eval(mod + `
-global.T = { setC: (w, sl) => { ROUTE_COLD_W = w; if (sl != null) ROUTE_COLD_SLACK = sl; }, setS: v => { ROUTE_STRAIGHT = v; }, straightenPath, pathRuns, setW: (a, b, sl) => { ROUTE_TURN_W = a; ROUTE_UTURN_W = b; if (sl != null) ROUTE_SLACK = sl; }, freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
+global.T = { setStoreSize, setC: (w, sl) => { ROUTE_COLD_W = w; if (sl != null) ROUTE_COLD_SLACK = sl; }, setS: v => { ROUTE_STRAIGHT = v; }, straightenPath, pathRuns, setW: (a, b, sl) => { ROUTE_TURN_W = a; ROUTE_UTURN_W = b; if (sl != null) ROUTE_SLACK = sl; }, freeWorld, freeShelfRects, computeFreeRoute, getFreeRoute, freeField, aisleAxis, freeAisleTargets, clear: () => { freeRouteCache = { sig: '', data: null }; localStorage.removeItem('fTour'); } };`);
 let fails = 0;
 const ok = (name, cond, extra) => { console.log((cond ? '  ✔ ' : '  ✘ ') + name + (extra !== undefined ? ' → ' + JSON.stringify(extra) : '')); if (!cond) fails++; };
 const inRect = (p, r, m = 0) => p[0] >= r.x - m && p[0] <= r.x + r.w + m && p[1] >= r.y - m && p[1] <= r.y + r.h + m;
@@ -222,4 +222,29 @@ setList(many.map(m => [m.n, '']));
 const t0 = Date.now(); rr = T.getFreeRoute(); const ms = Date.now() - t0, w3 = T.freeWorld(many);
 ok('20 corsie strette: tutte raggiunte, tracciato libero', rr.order.length === 20 && pathClear(rr.polyPts, w3) === null && rr.order.every(o => inRect(o.p, many.find(s => String(s.n) === o.key))));
 ok('tempo di calcolo accettabile', ms < 400, ms + ' ms');
+console.log('Negozio ingrandito');
+// Regressione: oltre circa 8000 celle (es. 480x320) la coda dei percorsi confondeva
+// gli stati e l'ordine delle tappe usciva a caso, con strada stimata zero.
+for (const [w, h] of [[360, 240], [480, 320], [600, 400], [720, 480]]) {
+  T.setStoreSize(w, h);
+  const big = [1, 3, 5, 7].map((n, i) => ({ n, x: w - 70 - i * (w / 5), y: 40, w: 28, h: h - 100 }));
+  const wBig = T.freeWorld(big), t1 = Date.now();
+  const rb = T.computeFreeRoute(big.map(s => ({ key: String(s.n), se: 'C' })), null, big, null), ms = Date.now() - t1;
+  const clearBig = pts => { for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1], n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, y = a[1] + (b[1] - a[1]) * k / n; if (wBig.blocked[Math.floor(y / 4) * (w / 4) + Math.floor(x / 4)]) return false; } } return true; };
+  ok('negozio ' + w + 'x' + h + ': tappe in ordine dall\'ingresso, strada stimata sensata, tracciato nei corridoi', rb.order.map(o => o.key).join('') === '1357' && rb.dist > w && rb.dist < 6 * (w + h) && clearBig(rb.polyPts) && clearBig(rb.returnPts), { ordine: rb.order.map(o => o.key).join(''), dist: rb.dist });
+  ok('negozio ' + w + 'x' + h + ': calcolo in tempi accettabili', ms < 1500, ms + ' ms');
+}
+T.setStoreSize(360, 240);
+{
+  // una tappa irraggiungibile (corsia 11 chiusa da quattro banchi, vicino all'ingresso) non deve rimescolare le altre
+  const closed = [{ n: 1, x: 300, y: 60, w: 28, h: 120 }, { n: 3, x: 230, y: 60, w: 28, h: 120 }, { n: 5, x: 160, y: 60, w: 28, h: 120 },
+    { n: 11, x: 262, y: 202, w: 20, h: 20 }, { n: 'ZA', x: 250, y: 190, w: 44, h: 12 }, { n: 'ZB', x: 250, y: 222, w: 44, h: 12 }, { n: 'ZC', x: 250, y: 202, w: 12, h: 20 }, { n: 'ZD', x: 282, y: 202, w: 12, h: 20 }];
+  const three = [{ key: '1', se: 'C' }, { key: '3', se: 'C' }, { key: '5', se: 'C' }];
+  const base = T.computeFreeRoute(three, null, closed, null);
+  const withClosed = T.computeFreeRoute(three.concat([{ key: '11', se: 'C' }]), null, closed, null);
+  // le altre tappe, nell'ordine in cui escono con la tappa chiusa in mezzo: quanta strada fanno davvero?
+  const seq = withClosed.order.filter(o => o.key !== '11').map(o => o.key + '|' + o.se);
+  const real = T.computeFreeRoute(three, seq, closed, null);
+  ok('una tappa irraggiungibile non manda a spasso le altre: la loro strada resta quella del giro più corto (±10%)', withClosed.order.length === 4 && real.dist <= base.dist * 1.1, { senza: base.order.map(o => o.key), con: withClosed.order.map(o => o.key), strada: [base.dist, real.dist] });
+}
 console.log(fails ? 'FALLITI: ' + fails : 'TUTTO OK'); process.exit(fails ? 1 : 0);
